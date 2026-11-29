@@ -82,9 +82,9 @@ Jede Aktion steht als JSON-Zeile im Log (Zeit, Seminar, Anmeldenummer, Aktion, E
 |---|---|---|
 | 1. Login | wie [ISC-News-Bot](300k0-isc-news-bot.md#ablauf-eines-laufs) | `LOGIN_FAILED`, `LOGIN_UNEXPECTED` |
 | 2. Gliederung | Ziel-EDV `1002011` einstellen | `WRONG_GLIEDERUNG` |
-| 3. Liste | Teilnehmerliste des Seminars lesen (wartet auf das Nachladen), Meldeschluss, Beginn und Zahlungsziel aus der Seite | `FORM_CHANGED` (Spalten nicht erkannt, Liste unvollständig) |
+| 3. Liste | Teilnehmerliste des Seminars lesen (wartet auf echte Zeilen, lädt die Seite einmal neu, bevor eine leere Liste gilt), Meldeschluss, Beginn und Zahlungsziel aus der Seite | `FORM_CHANGED` (Spalten nicht erkannt, Liste unvollständig) |
 | 4. Details | je Teilnehmer, der Details braucht: Teilnehmerseite öffnen (Rechnungsnummern, Statushistorie) | Fehler nur für diesen Teilnehmer |
-| 5. Rechnungsliste | `Seminar → Finanzen` mit Jahr (Jahr des Beginns) und Seminar filtern, Fälligkeit und Status lesen | `FORM_CHANGED` |
+| 5. Rechnungsliste | `Seminar → Finanzen` mit Jahr (Jahr des Beginns) und Seminar filtern, warten bis sich die Liste gegenüber dem Stand vor dem Filtern geändert hat und stabil ist, Fälligkeit und Status lesen | `FORM_CHANGED` (Liste ändert sich nicht oder ist unvollständig) |
 | 6. Plan | je Teilnehmer entscheiden (reine Logik, Tabelle oben) | — |
 | 7. Ausführen | nur ohne Dry-Run: Zahlungsziel, Rechnung, Status | je Teilnehmer `SAVE_UNCONFIRMED` oder `STATE_CHANGED` |
 | 8. Aufräumen | Zahlungsziel zurücksetzen, abmelden, Browser schließen | `zahlungszielZurueckgesetzt: false` in der Antwort |
@@ -331,7 +331,8 @@ npm test
 | Pod in `ImagePullBackOff` | Image-Tag noch `sha-0000000` oder GHCR-Paket privat |
 | Pod in `CreateContainerConfigError` | SealedSecret nicht versiegelt oder nicht entschlüsselbar |
 | n8n bekommt `401` nach Token-Wechsel | Pod hat den alten Token in der Umgebung, siehe [Gleichzeitigkeit beim Rollout](#secrets-anlegen-und-versiegeln) |
-| Lauf meldet 0 Teilnehmer, obwohl welche da sind | Der Bot hat die Liste vor dem Nachladen gelesen. In neueren Ständen wartet er auf echte Zeilen. Bei altem Image neu bauen |
+| Lauf meldet 0 Teilnehmer, obwohl welche da sind | Das ISC hat die Liste nicht rechtzeitig geliefert (Platzhalter `no-records-found`). Der Bot lädt die Seite einmal neu und akzeptiert erst eine zweite leere Antwort als leer. Bei einem Image ohne diese Korrektur (vor 2026-11-29) neu bauen. Tritt es weiter auf, im ISC prüfen, ob der Account das Seminar sehen darf |
+| Alle Teilnehmer `manuell` mit „Rechnung des Teilnehmers nicht in der Rechnungsliste gefunden“ | Der Bot hat die Liste vor dem Filtern gelesen (das ISC zeigt nach dem Filtern kurz noch fremde Seminare) oder der Account sieht die Finanzübersicht nicht. Aktuelle Stände warten auf die geänderte Liste. Beim ISC-Account prüfen, ob unter Seminar → Finanzen die Rechnungen des Seminars erscheinen |
 | `SEMINAR_NOT_ALLOWED` | Seminar nicht in `SEMINAR_IDS`, siehe [Seminar freischalten](#seminar-freischalten) |
 | `VALIDATION_FAILED` „Schreiben ist nicht freigeschaltet“ | `SCHREIBEN_ERLAUBT` steht auf `false` |
 | Teilnehmer `manuell`: Rechnung existiert schon mit späterer Fälligkeit | Nachrücker kann nicht mehr sofort zahlen. Rechnung im ISC von Hand anpassen oder neu anlegen |
@@ -344,8 +345,9 @@ npm test
 
 ## Teststand
 
-- **Mock-Tests:** 27 Unit-Tests (Entscheidungslogik, Datum, Parser, Konfiguration, Allowlist, Validierung) und 9 Browser-Tests gegen einen Mock-ISC (Dry-Run, echter Lauf, Doppellauf, Erinnerung und Mahnung, Fehlerisolierung, Allowlist, Login-Fehler). Der Mock lädt die Teilnehmerliste verzögert.
-- **Echtes ISC (Testseminar 388524, 29.11.2026):** Dry-Run und ein echter Lauf mit einem Nachrücker: Zahlungsziel 0 gesetzt, Rechnung angelegt (Fälligkeit am selben Tag), Status „Bestätigt durch Verwalter“ gesetzt, Zahlungsziel zurück auf 14, Bestätigungs-Mail im Verlauf des Teilnehmers.
+- **Mock-Tests:** 27 Unit-Tests (Entscheidungslogik, Datum, Parser, Konfiguration, Allowlist, Validierung) und 11 Browser-Tests gegen einen Mock-ISC (Dry-Run, echter Lauf, Doppellauf, Erinnerung und Mahnung, Fehlerisolierung, Allowlist, Login-Fehler, langsame Rechnungsliste, Teilnehmerliste, die erst nach dem Neuladen kommt). Der Mock lädt die Teilnehmerliste verzögert und zeigt vor dem Filtern fremde Rechnungen wie das ISC.
+- **Echtes ISC (Testseminar 388524, 29.11.2026):** Dry-Run und ein echter Lauf mit einem Nachrücker: Zahlungsziel 0 gesetzt, Rechnung angelegt (Fälligkeit am selben Tag), Status „Bestätigt durch Verwalter“ gesetzt, Zahlungsziel zurück auf 14, Bestätigungs-Mail im Verlauf des Teilnehmers. Beide Läufe liefen mit einem persönlichen ISC-Account, nicht mit dem RPA-Account.
+- **Echtes ISC mit dem RPA-Account (2026-11-29, nur Dry-Run):** Der Account sieht Seminar, Teilnehmerliste, Rechnungsliste, „Status setzen“ und „Gebühren/Rechnungen zuordnen“. Der Dry-Run liest beide Teilnehmer samt Fälligkeit der Rechnungen und plant mit `--stichtag` eine Zahlungserinnerung. Ob der Account auch schreiben darf (Rechnung anlegen, Status setzen), ist nicht erprobt.
 - **Container:** Das Image baut, startet mit schreibgeschütztem Dateisystem (uid 1000), `/healthz` und `/readyz` antworten, Allowlist und Schreibschalter greifen.
 - **Noch nicht im echten ISC erprobt:** Erinnerung, Mahnung, der Pfad vor dem Meldeschluss und ein Lauf aus dem Cluster über n8n.
 
