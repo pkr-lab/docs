@@ -125,7 +125,7 @@ Die Datenmigration von TECH nach PROD steht in [60030](60030-argocd-und-bootstra
 
 - **Paperless-ngx** wurde am 2026-09-19 von TECH kopiert. Der v3-Sprung ging von `2.20.15` (Zwischenschritt, siehe `git log`) aus: Die Konfiguration war schon sauber
   für v3 (`PAPERLESS_SECRET_KEY` und `PAPERLESS_DBENGINE` gesetzt, keine deprecated Env-Vars, keine Verschlüsselung im Einsatz), der Such-Index baut sich beim ersten
-  Start automatisch neu auf (Whoosh → tantivy). `PAPERLESS_URL` (öffentliche Adresse hinter dem Reverse-Proxy) setzt `CSRF_TRUSTED_ORIGINS` und `ALLOWED_HOSTS`. Ohne sie scheitert das Login
+  Start automatisch neu auf (Whoosh → tantivy). `PAPERLESS_URL` (öffentliche Adresse hinter dem Reverse-Proxy) setzt `CSRF_TRUSTED_ORIGINS` und `ALLOWED_HOSTS`. Ab Paperless 3.5 akzeptiert `ALLOWED_HOSTS` dann nur noch den Host aus der URL und `localhost`; die httpGet-Probes des Charts senden die Pod-IP als Host und bekämen 400, deshalb steht `PAPERLESS_ALLOWED_HOSTS: "*"` in den Values (Verhalten wie vor 3.5). Ohne sie scheitert das Login
   mit „CSRF verification failed / Origin checking failed“ (TLS endet im Traefik, Django sieht HTTP). OCR: Deutsch plus Englisch (`deu+eng`, weitere per `deu+eng+fra`), ein
   Worker/Thread reicht für den Heimbetrieb. Der `SECRET_KEY` gehört in ein SealedSecret, ein fester Platzhalter ist nur vorläufig und nach dem Deploy sofort zu ersetzen.
 
