@@ -114,6 +114,7 @@ kubectl -n argocd get applications.argoproj.io | grep -v 'Synced.*Healthy'
 | alamos-relay | [300i0](../3-apps-workloads/300i0-alamos-relay.md#fehlerbehebung) |
 | Logging | [300j0](../3-apps-workloads/300j0-logging.md#fehlerbehebung) |
 | isc-news-bot | [300k0](../3-apps-workloads/300k0-isc-news-bot.md#troubleshooting) |
+| isc-rechnungs-bot | [300y0](../3-apps-workloads/300y0-isc-rechnungs-bot.md#troubleshooting) |
 | Instagram-Post per Mail | [300l0](../3-apps-workloads/300l0-instagram-post-per-mail.md#fehlerbehebung) |
 | ISC Urkunden melden | [300m0](../3-apps-workloads/300m0-isc-urkunden-melden.md#troubleshooting) |
 | Headlamp | [300n0](../3-apps-workloads/300n0-headlamp.md#fehlersuche) |
