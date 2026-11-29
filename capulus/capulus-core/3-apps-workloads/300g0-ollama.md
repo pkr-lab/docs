@@ -219,6 +219,8 @@ Die Nachricht an das Modell besteht aus zwei Teilen.
 3. `## Zu beantwortende E-Mail`
 4. Schlusssatz: nur den Antworttext ausgeben
 
+**Briefform des Entwurfs.** Der Entwurf folgt der Geschäftsbrief-Folge: Anrede mit Komma, Leerzeile, Dank-Satz, Leerzeile, Inhalt. Nach der Anrede mit Komma schreibt der Dank-Satz klein weiter („Guten Tag Frau Becker,“ → „vielen Dank für Ihre Nachricht.“), der Inhalt beginnt als neuer Absatz groß. Grußformel und Signatur setzt Zammad. Die Regeln stehen im Systemprompt und in den Beispielen, zusätzlich erzwingt `ensureThanks` in `lib/prompt.js` (nach `stripClosing`, nur Kanal E-Mail) das Ergebnis: fehlt der Dank-Satz, fügt es „vielen Dank für Ihre bzw. deine Nachricht.“ ein (Sie oder du aus dem Antworttext), ein vorhandener Dank-Satz wird nach einer Anrede mit Komma kleingeschrieben und durch eine Leerzeile abgesetzt. Ohne erkennbare Anrede-Zeile bleibt die Antwort unverändert. Die Leerzeilen im Entwurf setzt anschließend der Node `Antwortentwurf extrahieren` (`absaetzeSetzen`), die Absätze werden dort zu `<p>` für Zammad. Hintergrund: Der Dank-Satz war am 2026-11-06 aus den Beispielen entfernt worden (zu redundant), die KI ließ ihn danach meist weg.
+
 Das Firmenwissen steht am Ende der System-Nachricht und damit vor dem Mail-Verlauf, der in der User-Nachricht kommt. Eigene Dateien über `OLLAMA_SYSTEM_PROMPT_FILE` und `OLLAMA_EXAMPLES_FILE`. Änderungen an den Prompts gehören ins Repo (ConfigMap), das Aktualisieren im Pod dauert nach dem ArgoCD-Sync rund eine Minute, ein Neustart ist nicht nötig.
 
 ---
