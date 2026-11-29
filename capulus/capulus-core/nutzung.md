@@ -11,6 +11,7 @@ python3 scripts/check-token-register.py
 (cd argocd/apps/tech/carplay-api/src && go build ./... && go vet ./... && go test ./... && go mod tidy -diff)
 (cd argocd/apps/tech/isc-news-bot && npm ci && npm test)
 (cd argocd/apps/tech/isc-rechnungs-bot && npm ci && npm test)
+(cd argocd/apps/tech/isc-manager-bot && npm ci && npm test)
 helm template argocd/apps/<cluster>/<app> | kubeconform -strict -ignore-missing-schemas -summary
 ```
 
@@ -74,7 +75,7 @@ Ein schlanker VictoriaMetrics-+-Grafana-Stack lebt unter `argocd/apps/tech/monit
 | **Host-Metriken** | `prometheus-node-exporter` als DaemonSet auf den TECH-Knoten, `node_exporter` auf `prod-vm`/`entw-vm`, smartctl-Exporter für die Platten |
 | **Cluster-Metriken** | kubelet/cAdvisor, kube-apiserver, kube-state-metrics, CoreDNS |
 | **Alerts** | Default-kube-prometheus-Rules; ntfy-Alertmanager-Bridge |
-| **Dashboards** | Ordner *Hardware* (Mainboard, Übersicht mit Waben, Server-Detail, Speicher & Lebensdauer), *Anwendungen (TECH)* (nur Rhein-Pegel), Node Exporter Full, VictoriaMetrics + Kubernetes Views, siehe [Hardware-Monitoring](../capulus-ansible/2-betrieb-hardware/20060-hardware-monitoring.md) |
+| **Dashboards** | Ordner *Hardware* (Mainboard, Übersicht mit Waben, Server-Detail, Speicher & Lebensdauer), *OG Andernach* (Rhein-Pegel, NINA-Warnlage), Node Exporter Full, VictoriaMetrics + Kubernetes Views, siehe [Hardware-Monitoring](../capulus-ansible/2-betrieb-hardware/20060-hardware-monitoring.md) |
 
 </details>
 

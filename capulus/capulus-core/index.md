@@ -312,7 +312,8 @@ Die Spalte *Cluster* zeigt, wo die App läuft (Ordner unter `argocd/apps/`).
 | [Paperless-ngx](3-apps-workloads/30050-paperless-ngx.md) | PROD | Dokumentenmanagement mit OCR — Briefe, Rechnungen, Verträge scannen und durchsuchen |
 | [n8n](3-apps-workloads/30070-n8n.md) | TECH | Low-Code-Automatisierung — Dienste verknüpfen ohne Programmieren |
 | [Uptime Kuma](3-apps-workloads/30080-uptime-kuma.md) | TECH | Status-Seite und Alerting für alle Dienste |
-| [Rhein-Dashboard](3-apps-workloads/30090-rhein-dashboard.md) | TECH | Grafana: Pegelonline, DWD-Warnungen, ELWIS, Hochwasservorhersage RLP |
+| [Rhein-Dashboard](3-apps-workloads/30090-rhein-dashboard.md) | TECH | Grafana: Pegelonline mit Nachbarstationen, Wettervorschau, ELWIS, Hochwasservorhersage RLP |
+| [NINA-Warnlage](3-apps-workloads/30098-nina-warnlage.md) | TECH | Grafana: aktive NINA-Warnmeldungen (MoWaS, Katwarn, DWD, Hochwasser) je Landkreis für DLRG und Katastrophenschutz |
 | [Vaultwarden](3-apps-workloads/300a0-vaultwarden.md) | TECH | Bitwarden-kompatibler Passwort-Manager für Browser/Mobile-Clients |
 | [Nextcloud](3-apps-workloads/300b0-nextcloud.md) | PROD | Datei-Sync, Kalender, Kontakte |
 | [Immich](3-apps-workloads/300c0-immich.md) | PROD | Foto-/Video-Backup vom Handy inkl. Gesichtserkennung, eigener NAS-Storage-Export |
@@ -324,6 +325,8 @@ Die Spalte *Cluster* zeigt, wo die App läuft (Ordner unter `argocd/apps/`).
 | [ALAMOS-Einsatzalarm → Zammad](3-apps-workloads/300h0-alamos-einsatz-zammad.md) | TECH | n8n-Workflow: Einsatzalarm wird zum Zammad-Ticket |
 | [ALAMOS-Webhook-Relay](3-apps-workloads/300i0-alamos-relay.md) | TECH | Öffentlicher Mini-Proxy vor n8n, damit ALAMOS den Einsatzalarm-Webhook erreicht, ohne n8n selbst öffentlich zu machen |
 | [ISC-News-Bot](3-apps-workloads/300k0-isc-news-bot.md) | TECH | News im DLRG ISC per API anlegen (Playwright-RPA), aufgerufen aus n8n, cluster-intern |
+| [ISC-Manager-Bot](3-apps-workloads/300x0-isc-manager-bot.md) | TECH | Person aus SEWOBE ins ISC übertragen (Playwright-RPA mit eigenem TOTP), aufgerufen aus n8n, cluster-intern |
+| [Plaudi](3-apps-workloads/300y0-plaudi.md) | PROD | Selbst gehosteter Chat mit Claude, Anmeldung per Passwort und Mail-Code, Mailversand über ticket-gate |
 | [Instagram-Post per Mail](3-apps-workloads/300l0-instagram-post-per-mail.md) | TECH | n8n-Workflow: Mail mit JSON und Bildern wird zum Instagram-Beitrag (Graph API), Bilder kurz über einen einzelnen öffentlichen Pfad für Meta |
 | [ISC-Rechnungs-Bot](3-apps-workloads/300y0-isc-rechnungs-bot.md) | TECH | Rechnung, Zahlungserinnerung und Mahnung für freigegebene ISC-Seminare (Playwright-RPA), Dry-Run als Standard, aufgerufen aus n8n, cluster-intern |
 | [ISC-Urkunden melden](3-apps-workloads/300m0-isc-urkunden-melden.md) | TECH | n8n-Workflow + ISC-News-Bot: donnerstags 17:30–20:00 neue Seepferdchen-, Schwimmabzeichen- und Juniorretter-Urkunden per Mail |

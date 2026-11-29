@@ -122,6 +122,7 @@ kubectl -n paperless-ngx cp \
 | `persistence.data.size` | Datenbank + Thumbnails + Caches | `20Gi` |
 | `env.PAPERLESS_OCR_LANGUAGE` | Tesseract-Sprachcodes | `deu+eng` |
 | `env.PAPERLESS_URL` | Öffentliche URL für Links | `https://paperless.prod.homeserver` |
+| `env.PAPERLESS_ALLOWED_HOSTS` | Zulässige Host-Header, `*` lässt jeden zu | `*` |
 | `resources.limits.memory` | RAM-Limit (OCR ist speicherhungrig) | `2Gi` |
 
 ---
@@ -144,6 +145,7 @@ kubectl -n paperless-ngx exec deploy/paperless-ngx -- document_exporter ../expor
 | Dokumente im Consume-Ordner werden nicht aufgenommen | Datei im falschen PVC oder Rechte (Benutzer 1000), Consumer-Fehler | Log lesen (`consumer`), Rechte im PVC prüfen, Abschnitt „Dokumente einreichen“ |
 | OCR liefert falsche Sprache | `PAPERLESS_OCR_LANGUAGE`/`PAPERLESS_OCR_LANGUAGES` passt nicht | auf `deu+eng` bzw. `deu eng` setzen |
 | Weboberfläche: falsche Links (`http://…`) | `PAPERLESS_URL` falsch | `https://paperless.prod.homeserver` |
+| Pod wird nach Update auf 3.5.x nie `Ready`, Probe liefert 400 | Mit gesetztem `PAPERLESS_URL` akzeptiert Paperless nur noch dessen Host und `localhost`, die Kubelet-Probes senden die Pod-IP als Host | `env.PAPERLESS_ALLOWED_HOSTS: "*"` |
 | Seite nicht erreichbar | Ingress, DNS, NetworkPolicy (`default-ingress` lässt nur den Namespace selbst, `kube-system` und `extraIngressNamespaces` zu) | `kubectl -n paperless-ngx get ingress,networkpolicy`, Namespace des Aufrufers (zum Beispiel n8n) in `networkPolicy.extraIngressNamespaces` eintragen |
 | n8n erreicht Paperless nicht | NetworkPolicy blockt n8n | wie oben, Abschnitt „n8n-Integration“ |
 | Redis-Fehler im Log (`Connection refused`) | Redis-Sidecar nicht bereit | `kubectl logs … -c redis`, PVC `redis` prüfen |
