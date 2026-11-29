@@ -97,7 +97,9 @@ Semaphore läuft im TECH-Cluster und führt dieselben Playbooks per Zeitplan ode
 make render-bootstrap CORE_DIR=../capulus-core
 ```
 
-Ohne `CORE_DIR` bricht das Target mit einer Fehlermeldung ab. Anschließend in capulus-core committen.
+Ohne `CORE_DIR` bricht das Target mit einer Fehlermeldung ab, der Parameter heißt `CORE_DIR` und nicht `DIR`. Anschließend in capulus-core committen.
+
+Das Rendern ändert nur die Datei im Repo. Das AppProject im Hub ändert sich erst, wenn die Rolle läuft (`make argocd`) oder `argocd/bootstrap/projects.yaml` per `kubectl apply` angewendet ist, vorher mit `kubectl diff` prüfen. Bis dahin steht eine neue App mit neuem Namespace auf `Sync Unknown` ([Rolle argocd](rollen/argocd.md#fehlersuche)).
 
 ---
 
