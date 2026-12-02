@@ -32,10 +32,10 @@ Jeder Lauf startet mit zwei frischen Browser-Kontexten (ISC und SEWOBE, keine ge
 | 2. Gliederung | Aktive Gliederung prüfen, bei Bedarf auf EDV `1002011` umschalten | `WRONG_GLIEDERUNG` |
 | 3. SEWOBE-Login | Benutzer und Passwort, dann zweiter Faktor | `LOGIN_FAILED`, `TOTP_FAILED` |
 | 4. SEWOBE-Suche | Suche nach „Vorname Nachname“, exakter Namensvergleich auf „Nachname, Vorname“ | `SEWOBE_NO_MATCH` (kein exakter Treffer), `SEWOBE_AMBIGUOUS` (mehrere aktive Treffer) |
-| 5. SEWOBE-Daten | Person öffnen, Felder lesen, Datum von `TT.MM.JJJJ` nach ISO umrechnen | `SEWOBE_DATA_INVALID` (Pflichtfeld fehlt oder ungültig) |
+| 5. SEWOBE-Daten | Person öffnen, Felder inklusive Telefon, Mobil, E-Mail und Eintritt (Widget „Mitgliedsdaten“) lesen, Datum von `TT.MM.JJJJ` nach ISO umrechnen | `SEWOBE_DATA_INVALID` (Pflichtfeld fehlt oder ungültig) |
 | 6. ISC-Abgleich | Personenliste lesen (im Browser gefiltert), nur nach DLRG-Manager-Id, danach Vorname + Name + Geburtsdatum | `ISC_CONFLICT`, `ISC_AMBIGUOUS` |
 | 7. Plan | Vergleich Soll gegen Ist, nur geänderte Felder, leere SEWOBE-Felder überschreiben nichts | `GESCHLECHT_FEHLT`, `LAND_UNBEKANNT` |
-| 8. Speichern | Grunddaten, Adresse, Mitgliedschaft, danach Gegenprüfung im ISC. Bei `dryRun` entfällt der Schritt | `SAVE_FAILED`, `SAVE_UNCONFIRMED`, `FORM_INVALID` |
+| 8. Speichern | Grunddaten, Adresse, Kontakte, Mitgliedschaft (mit Mitgliedsnummer und Eintritt), danach je Schritt Gegenprüfung im ISC. Bei `dryRun` entfällt der Schritt | `SAVE_FAILED`, `SAVE_UNCONFIRMED`, `FORM_INVALID` |
 | 9. Abmelden | In beiden Systemen, Kontexte und Browser schließen, auch bei Fehlern | — |
 
 **Zweiter Faktor.** Der Bot erzeugt den 6-stelligen Code selbst aus dem Base32-Secret `SEWOBE_TOTP_SECRET` (Bibliothek `otpauth`, SHA-1, 30 s). Bleiben weniger als 5 Sekunden im Zeitfenster, wartet er auf das nächste. Lehnt SEWOBE den Code ab, versucht er es genau einmal mit dem Code des nächsten Fensters, danach `TOTP_FAILED`. Derselbe Code wird nie zweimal gesendet.
@@ -52,6 +52,8 @@ Jeder Lauf startet mit zwei frischen Browser-Kontexten (ISC und SEWOBE, keine ge
 | Gar kein Treffer | neu anlegen |
 
 Die Id ist die DLRG-Manager-Id, in SEWOBE die 13-stellige Mitgliedsnummer. Namen werden getrimmt, Leerraum zusammengefasst und ohne Groß-/Kleinschreibung verglichen.
+
+**Nacharbeit nach dem Anlegen.** Nach der Neuanlage liest der Bot die Person aus dem ISC zurück und gleicht sie noch einmal mit SEWOBE ab. Was das Formular „Neue Person“ nicht übernommen hat (Id, Mitgliedsnummer und Eintritt der Mitgliedschaft, Kontakte), wird dabei nachgetragen. Findet er die neue Person nicht über die Id, aber über Name und Geburtsdatum, setzt er die Id in dieser Nacharbeit.
 
 **Idempotenz.** Beim Anlegen wird die Id gleich mitgesetzt. Dieselbe Mail ein zweites Mal findet die Person über die Id und endet mit `unchanged`, ohne Schreibzugriff. Gleichzeitige Anfragen laufen nacheinander.
 
@@ -88,12 +90,12 @@ Alle Endpunkte außer `/healthz` und `/readyz` verlangen `Authorization: Bearer 
 | `dryRun` | Wurde nur geprüft |
 | `changedFields` | Bei `created` und `updated`: Namen der Felder, nie Werte |
 | `diff` | **Nur bei `dryRun`:** Liste aus Feld, alter und neuer Wert |
-| `warnings` | `GESCHLECHT_NICHT_GESETZT`, wenn die Anrede in SEWOBE kein Geschlecht liefert |
+| `warnings` | `GESCHLECHT_NICHT_GESETZT`, wenn die Anrede in SEWOBE kein Geschlecht liefert. `TELEFON_UNGUELTIG`, `MOBIL_UNGUELTIG`, `EMAIL_UNGUELTIG`, wenn der SEWOBE-Wert nicht übertragbar ist (er wird ausgelassen) |
 | `reason` | Bei `skipped` und `error`: Grund im Klartext |
 | `errorCode`, `step`, `error`, `details` | Bei `error`: Code, Schritt, Meldung, Feldnamen oder Zähler |
 | `durationMs` | Laufzeit |
 
-`changedFields` enthält je nach Fall `vorname`, `nachname`, `geburtsdatum`, `geschlecht`, `dlrgManagerId`, `strasse`, `plz`, `ort`, `land`, `mitgliedschaft`.
+`changedFields` enthält je nach Fall `vorname`, `nachname`, `geburtsdatum`, `geschlecht`, `dlrgManagerId`, `strasse`, `plz`, `ort`, `land`, `telefon`, `mobil`, `email`, `mitgliedschaft`, `mitgliedschaftsnummer`, `eintritt`.
 
 ### Neue Mitglieder erkennen
 
@@ -143,13 +145,17 @@ Der Bot speichert keinen Stand. Die zuletzt bekannte Nummer hält der n8n-Workfl
 | Anrede „Frau“ | Geschlecht weiblich | |
 | Anrede „Divers“ | Geschlecht divers | Nur gesetzt, weil es in SEWOBE gesetzt ist |
 | Anrede „Keine Anrede“ oder leer | — | Bestehende Person: Geschlecht bleibt, Warnung `GESCHLECHT_NICHT_GESETZT`. Neue Person: `GESCHLECHT_FEHLT`, es wird nicht angelegt |
-| Mitgliedsnummer (13 Ziffern) | DLRG-Manager-Id | Abgleichsschlüssel |
+| Mitgliedsnummer (13 Ziffern) | DLRG-Manager-Id und Mitgliedsnummer der Mitgliedschaft | Abgleichsschlüssel. Im ISC trägt der Bot sie an beiden Stellen ein |
 | Straße | Straße & Nr. | Mehrzeilig wird auf eine Zeile gebracht |
 | PLZ, Ort | PLZ, Ort | |
 | Land | Land | Auswahl über den Anzeigenamen („Deutschland“), unbekannt → `LAND_UNBEKANNT`, auch im Dry-Run |
-| — | DLRG-Mitgliedschaft, Gliederung „Ortsgruppe Andernach e.V.“ | Immer, aber nur wenn noch keine existiert |
+| Eintritt (Widget „Mitgliedsdaten“) | Eintritt der Mitgliedschaft | Nur wenn SEWOBE ein gültiges Datum liefert, sonst bleibt der ISC-Wert |
+| Telefon 1 | Kontakt „Festnetz (privat)“ | Muss mindestens eine Ziffer enthalten |
+| Mobil | Kontakt „Handy“ | Muss mindestens eine Ziffer enthalten |
+| E-Mail (primär) | Kontakt „E-Mail“ | Muss wie `x@y.z` aussehen. Telefon 2, Fax und die zweite E-Mail werden nicht übertragen |
+| — | DLRG-Mitgliedschaft, Gliederung „Ortsgruppe Andernach e.V.“ | Immer. Fehlt sie, wird sie angelegt, sonst werden fehlende Mitgliedsnummer und Eintritt in der vorhandenen ergänzt |
 
-Regeln für alle Felder: Leere SEWOBE-Felder überschreiben nie einen ISC-Wert. Gespeichert wird nur, was sich unterscheidet. Die Adresse ist die neueste „Private Anschrift“ der Person, sie wird an Ort und Stelle geändert, nicht dupliziert. Gibt es keine, wird eine angelegt, aber nur wenn SEWOBE Adressdaten liefert.
+Regeln für alle Felder: Leere SEWOBE-Felder überschreiben nie einen ISC-Wert. Gespeichert wird nur, was sich unterscheidet. Kontakte werden je Typ verglichen (E-Mail ohne Groß-/Kleinschreibung): Gibt es im ISC schon einen Eintrag des Typs, wird er geändert, sonst eine Zeile ergänzt. Weitere ISC-Kontakte bleiben unberührt. Die Adresse ist die neueste „Private Anschrift“ der Person, sie wird an Ort und Stelle geändert, nicht dupliziert. Gibt es keine, wird eine angelegt, aber nur wenn SEWOBE Adressdaten liefert.
 
 **Nicht aktive Personen.** Nur Personen mit dem Status „aktiv“ werden übertragen. Alle anderen Status (zum Beispiel ausgetreten, passiv, gekündigt) ergeben `skipped` mit Begründung. Die Standardsuche in SEWOBE blendet ausgeschiedene Personen teils aus, dann endet der Lauf mit `SEWOBE_NO_MATCH`.
 
@@ -157,7 +163,7 @@ Regeln für alle Felder: Leere SEWOBE-Felder überschreiben nie einen ISC-Wert. 
 
 ## Dry-Run
 
-Mit `dryRun: true` läuft alles außer Speichern, Anlegen und Mitgliedschaft: beide Logins, Suche, Abgleich, Plan. Die Antwort enthält `diff` mit Feld, altem und neuem Wert. Der Diff steht **nur** in der Antwort, nie in den Logs. Der Dry-Run erkennt auch `LAND_UNBEKANNT` und `GESCHLECHT_FEHLT`.
+Mit `dryRun: true` läuft alles außer Speichern, Anlegen, Kontakten und Mitgliedschaft: beide Logins, Suche, Abgleich, Plan. Die Antwort enthält `diff` mit Feld, altem und neuem Wert. Der Diff steht **nur** in der Antwort, nie in den Logs. Der Dry-Run erkennt auch `LAND_UNBEKANNT` und `GESCHLECHT_FEHLT`.
 
 ---
 
@@ -264,7 +270,9 @@ Datei: `argocd/apps/tech/n8n/workflows/isc-manager-bot-neue-mitglieder.json` (ID
 
 **Static-Data.** n8n speichert sie nur bei Läufen durch den Trigger. Manuelle Testläufe aus dem Editor merken die Nummer nicht. Ob ein Deploy per PUT ohne `staticData` die gemerkte Nummer behält, ist nicht geprüft: nach dem Einspielen `letzteNummer` kontrollieren und notfalls `startNummer` neu setzen.
 
-**Reaktion.** Der Workflow meldet nur. Der Übertrag ins ISC läuft weiter über den Mail-Pfad oder das Formular des Sync-Workflows.
+**Abgleich ins ISC.** Nach der Meldung überträgt der Workflow jedes **aktive** neue Mitglied einzeln per `POST /sync` (Vorname und Nachname aus „Nachname, Vorname“, dazu die Mitgliedsnummer als Filter, Timeout 420 s je Person). Die Nodes „Mitglieder aufteilen“, „Person abgleichen“, „Abgleich auswerten“, „ntfy Abgleich vorbereiten“ und „ntfy Abgleich“ melden das Ergebnis je Person (`angelegt`, `ergaenzt`, `unveraendert`, `uebersprungen` mit den geänderten Feldnamen oder `FEHLER` mit Code und Schritt) über „Publish: Benachrichtigung“ (ntfy, Mattermost, Mail). Bei Fehlern ist die Priorität `high`. Im Testformular läuft der Abgleich als Dry-Run und speichert nichts, die Meldung zeigt die Felder, die ein echter Lauf ändern würde.
+
+Die gemerkte `letzteNummer` wird schon vor dem Abgleich fortgeschrieben. Ein fehlgeschlagener Abgleich wird deshalb nicht automatisch wiederholt, sondern nur gemeldet: Ursache beheben und die Person über das Test-Formular des Sync-Workflows (Testlauf „Nein“) oder die Mail erneut übertragen.
 
 ---
 
@@ -305,7 +313,8 @@ SMOKE_VORNAME=… SMOKE_NACHNAME=… npm run smoke
 | `GESCHLECHT_FEHLT` | Neue Person, Anrede „Keine Anrede“ oder leer | In SEWOBE die Anrede pflegen |
 | `LAND_UNBEKANNT` | Land in SEWOBE heißt im ISC anders | Land in SEWOBE prüfen |
 | `FORM_CHANGED` | Seite im ISC oder SEWOBE hat sich geändert | Selektor anpassen, siehe oben |
-| `SAVE_UNCONFIRMED` | ISC hat nicht bestätigt oder zeigt nach dem Speichern andere Werte | Person im ISC prüfen, Lauf wiederholen (idempotent) |
+| `SAVE_UNCONFIRMED` | ISC hat nicht bestätigt oder zeigt nach dem Speichern andere Werte (Schritt `isc-save`, `isc-address`, `isc-contacts`, `isc-membership`) | Person im ISC prüfen, Lauf wiederholen (idempotent) |
+| Person im ISC ohne Mitgliedsnummer und ohne Eintritt, obwohl sie in SEWOBE steht | Die Person kam über das Anmeldeformular ins ISC (Adresse und Kontakte vorhanden, Mitgliedschaft ohne Nummer), der Bot lief für sie nicht oder scheiterte | Ergebnis des Abgleichs in der ntfy-Meldung prüfen, Person über das Test-Formular des Sync-Workflows übertragen |
 | `BUSY` (429) | Anderer Lauf aktiv | n8n wiederholt später |
 | `/members/new` meldet nie Treffer | SEWOBE-Suche findet keine Nummern oder `startNummer` liegt über allen vergebenen Nummern | Nummer von Hand in SEWOBE suchen, `after` auf eine bekannte Nummer setzen |
 | Meldung „Keine Startnummer“ | Erststart ohne `startNummer` und ohne gemerkte Nummer | `startNummer` im Node „Konfiguration“ eintragen |
