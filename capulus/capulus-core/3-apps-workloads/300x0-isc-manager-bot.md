@@ -35,7 +35,7 @@ Jeder Lauf startet mit zwei frischen Browser-Kontexten (ISC und SEWOBE, keine ge
 | 5. SEWOBE-Daten | Person öffnen, Felder inklusive Telefon, Mobil, E-Mail und Eintritt (Widget „Mitgliedsdaten“) lesen, Datum von `TT.MM.JJJJ` nach ISO umrechnen | `SEWOBE_DATA_INVALID` (Pflichtfeld fehlt oder ungültig) |
 | 6. ISC-Abgleich | Personenliste lesen (im Browser gefiltert), nur nach DLRG-Manager-Id, danach Vorname + Name + Geburtsdatum | `ISC_CONFLICT`, `ISC_AMBIGUOUS` |
 | 7. Plan | Vergleich Soll gegen Ist, nur geänderte Felder, leere SEWOBE-Felder überschreiben nichts | `GESCHLECHT_FEHLT`, `LAND_UNBEKANNT` |
-| 8. Speichern | Grunddaten, Adresse, Kontakte, Mitgliedschaft (mit Mitgliedsnummer und Eintritt), danach je Schritt Gegenprüfung im ISC. Bei `dryRun` entfällt der Schritt | `SAVE_FAILED`, `SAVE_UNCONFIRMED`, `FORM_INVALID` |
+| 8. Speichern | Grunddaten, Adresse, Mitgliedschaft (mit Mitgliedsnummer und Eintritt), Kontakte, danach je Schritt Gegenprüfung im ISC. Bei `dryRun` entfällt der Schritt | `SAVE_FAILED`, `SAVE_UNCONFIRMED`, `FORM_INVALID` |
 | 9. Abmelden | In beiden Systemen, Kontexte und Browser schließen, auch bei Fehlern | — |
 
 **Zweiter Faktor.** Der Bot erzeugt den 6-stelligen Code selbst aus dem Base32-Secret `SEWOBE_TOTP_SECRET` (Bibliothek `otpauth`, SHA-1, 30 s). Bleiben weniger als 5 Sekunden im Zeitfenster, wartet er auf das nächste. Lehnt SEWOBE den Code ab, versucht er es genau einmal mit dem Code des nächsten Fensters, danach `TOTP_FAILED`. Derselbe Code wird nie zweimal gesendet.
@@ -95,7 +95,7 @@ Alle Endpunkte außer `/healthz` und `/readyz` verlangen `Authorization: Bearer 
 | `errorCode`, `step`, `error`, `details` | Bei `error`: Code, Schritt, Meldung, Feldnamen oder Zähler |
 | `durationMs` | Laufzeit |
 
-`changedFields` enthält je nach Fall `vorname`, `nachname`, `geburtsdatum`, `geschlecht`, `dlrgManagerId`, `strasse`, `plz`, `ort`, `land`, `telefon`, `mobil`, `email`, `mitgliedschaft`, `mitgliedschaftsnummer`, `eintritt`.
+`changedFields` enthält je nach Fall `vorname`, `nachname`, `geburtsdatum`, `geschlecht`, `dlrgManagerId`, `strasse`, `plz`, `ort`, `land`, `mobil` (auch für die Festnetznummer als Rückfall), `email`, `mitgliedschaft`, `mitgliedschaftsnummer`, `eintritt`.
 
 ### Neue Mitglieder erkennen
 
@@ -150,12 +150,12 @@ Der Bot speichert keinen Stand. Die zuletzt bekannte Nummer hält der n8n-Workfl
 | PLZ, Ort | PLZ, Ort | |
 | Land | Land | Auswahl über den Anzeigenamen („Deutschland“), unbekannt → `LAND_UNBEKANNT`, auch im Dry-Run |
 | Eintritt (Widget „Mitgliedsdaten“) | Eintritt der Mitgliedschaft | Nur wenn SEWOBE ein gültiges Datum liefert, sonst bleibt der ISC-Wert |
-| Telefon 1 | Kontakt „Festnetz (privat)“ | Muss mindestens eine Ziffer enthalten |
+| Telefon 1 | Kontakt „Handy“ (Rückfall) | Nur wenn SEWOBE kein Mobil liefert **und** die Person im ISC noch kein Handy hat. Das ISC verwirft den Typ „Festnetz (privat)“ beim Speichern ohne Fehlermeldung, deshalb kann die Nummer nur als Handy eingetragen werden. Ein vorhandenes Handy ersetzt sie nie |
 | Mobil | Kontakt „Handy“ | Muss mindestens eine Ziffer enthalten |
 | E-Mail (primär) | Kontakt „E-Mail“ | Muss wie `x@y.z` aussehen. Telefon 2, Fax und die zweite E-Mail werden nicht übertragen |
 | — | DLRG-Mitgliedschaft, Gliederung „Ortsgruppe Andernach e.V.“ | Immer. Fehlt sie, wird sie angelegt, sonst werden fehlende Mitgliedsnummer und Eintritt in der vorhandenen ergänzt |
 
-Regeln für alle Felder: Leere SEWOBE-Felder überschreiben nie einen ISC-Wert. Gespeichert wird nur, was sich unterscheidet. Kontakte werden je Typ verglichen (E-Mail ohne Groß-/Kleinschreibung): Gibt es im ISC schon einen Eintrag des Typs, wird er geändert, sonst eine Zeile ergänzt. Weitere ISC-Kontakte bleiben unberührt. Die Adresse ist die neueste „Private Anschrift“ der Person, sie wird an Ort und Stelle geändert, nicht dupliziert. Gibt es keine, wird eine angelegt, aber nur wenn SEWOBE Adressdaten liefert.
+Regeln für alle Felder: Leere SEWOBE-Felder überschreiben nie einen ISC-Wert. Gespeichert wird nur, was sich unterscheidet. Kontakte werden auf den SEWOBE-Stand gebracht: Gibt es im ISC schon einen Eintrag des Typs (Handy, E-Mail), wird er mit dem SEWOBE-Wert überschrieben, sonst wird eine Zeile ergänzt. Ein leeres SEWOBE-Feld löscht nichts. Verglichen wird E-Mail ohne Groß-/Kleinschreibung (`googlemail.com` und `gmail.com` gelten als gleich, das ISC schreibt die Domain beim Speichern um) und Telefon nur nach Ziffern und `+`, die Gruppierung der Leerzeichen zählt nicht, gleiche Nummern werden also nicht neu geschrieben. Weitere ISC-Kontakte desselben Typs und anderer Typen bleiben unberührt. Die Adresse ist die neueste „Private Anschrift“ der Person, sie wird an Ort und Stelle geändert, nicht dupliziert. Gibt es keine, wird eine angelegt, aber nur wenn SEWOBE Adressdaten liefert.
 
 **Nicht aktive Personen.** Nur Personen mit dem Status „aktiv“ werden übertragen. Alle anderen Status (zum Beispiel ausgetreten, passiv, gekündigt) ergeben `skipped` mit Begründung. Die Standardsuche in SEWOBE blendet ausgeschiedene Personen teils aus, dann endet der Lauf mit `SEWOBE_NO_MATCH`.
 
@@ -270,7 +270,7 @@ Datei: `argocd/apps/tech/n8n/workflows/isc-manager-bot-neue-mitglieder.json` (ID
 
 **Static-Data.** n8n speichert sie nur bei Läufen durch den Trigger. Manuelle Testläufe aus dem Editor merken die Nummer nicht. Ob ein Deploy per PUT ohne `staticData` die gemerkte Nummer behält, ist nicht geprüft: nach dem Einspielen `letzteNummer` kontrollieren und notfalls `startNummer` neu setzen.
 
-**Abgleich ins ISC.** Nach der Meldung überträgt der Workflow jedes **aktive** neue Mitglied einzeln per `POST /sync` (Vorname und Nachname aus „Nachname, Vorname“, dazu die Mitgliedsnummer als Filter, Timeout 420 s je Person). Der Node „Person abgleichen“ arbeitet mit Batchgröße 1, sonst gingen alle Anfragen gleichzeitig an den Bot (nur ein Lauf gleichzeitig, der Rest endet mit `BUSY`). Die Nodes „Mitglieder aufteilen“, „Person abgleichen“, „Abgleich auswerten“, „ntfy Abgleich vorbereiten“ und „ntfy Abgleich“ melden das Ergebnis je Person (`angelegt`, `ergaenzt`, `unveraendert`, `uebersprungen` mit den geänderten Feldnamen oder `FEHLER` mit Code und Schritt) über „Publish: Benachrichtigung“ (ntfy, Mattermost, Mail). Bei Fehlern ist die Priorität `high`. Im Testformular läuft der Abgleich als Dry-Run und speichert nichts, die Meldung zeigt die Felder, die ein echter Lauf ändern würde.
+**Abgleich ins ISC.** Nach der Meldung überträgt der Workflow jedes **aktive** neue Mitglied einzeln per `POST /sync` (Vorname und Nachname aus „Nachname, Vorname“, dazu die Mitgliedsnummer als Filter, Timeout 420 s je Person). Die Personen laufen in einer Schleife („Je Person“, Loop Over Items mit Größe 1) nacheinander durch „Person abgleichen“, denn der Bot bearbeitet nur einen Lauf gleichzeitig und antwortet Wartenden nach `LOCK_WAIT_MS` mit `BUSY`. Die Nodes „Mitglieder aufteilen“, „Je Person“, „Person abgleichen“, „Abgleich auswerten“, „ntfy Abgleich vorbereiten“ und „ntfy Abgleich“ melden das Ergebnis je Person (`angelegt`, `ergaenzt`, `unveraendert`, `uebersprungen` mit den geänderten Feldnamen oder `FEHLER` mit Code und Schritt) über „Publish: Benachrichtigung“ (ntfy, Mattermost, Mail). Bei Fehlern ist die Priorität `high`. Im Testformular läuft der Abgleich als Dry-Run und speichert nichts, die Meldung zeigt die Felder, die ein echter Lauf ändern würde.
 
 Die gemerkte `letzteNummer` wird schon vor dem Abgleich fortgeschrieben. Ein fehlgeschlagener Abgleich wird deshalb nicht automatisch wiederholt, sondern nur gemeldet: Ursache beheben und die Person über das Test-Formular des Sync-Workflows (Testlauf „Nein“) oder die Mail erneut übertragen.
 
