@@ -62,9 +62,10 @@ Tabelle mit Wetterlage (WMO-Code als Text), Höchst- und Tiefsttemperatur, Regen
 
 ### ELWIS — Schifffahrtsmeldungen
 
-Text-Panel mit direkten Links zu:
-- Schifffahrtsmeldungen Rhein (Sperrungen, Baustellen)
-- Fahrwassertiefe Rhein
+Kein Panel, sondern der Link **ELWIS Schifffahrtsmeldungen** oben im Dashboard. Er führt auf die Nachrichten für die Binnenschifffahrt
+(`https://www.elwis.de/DE/dynamisch/Nfb/`) mit Sperrungen, Anordnungen und Einschränkungen. Die Suche ist ein Webformular mit Sicherheits-Token und
+bietet keine JSON- oder RSS-Schnittstelle, die Meldungen fürs Einsatzgebiet kommen deshalb über das ELWIS-Abo und n8n ins Dashboard.
+Das Feld „Schifffahrt“ im Banner (frei oder Hochwassermarke) rechnet nur aus dem Pegel.
 
 ### Hochwasservorhersage RLP
 
