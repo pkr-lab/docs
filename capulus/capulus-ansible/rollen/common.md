@@ -99,6 +99,7 @@ swapon --show; cat /var/run/reboot-required
 | Statische IP greift nicht oder Host verschwindet | Netplan-Konfiguration fehlerhaft, `wait_for` auf neue IP läuft ab | Konsole am Gerät, `sudo netplan try`, `/etc/netplan/` |
 | `reboot required`-Warnung im Lauf | Kernel- oder libc-Update; `auto_reboot_if_required` ist aus oder Lauf kommt von Semaphore | manuell neu starten (Reihenfolge bei Workern beachten, [Cluster Power Manager](../2-betrieb-hardware/20020-cluster-power-manager.md)) |
 | k3s startet wegen Swap nicht | Swap war aktiv | Rolle entfernt Swap aus `/etc/fstab`, `swapon --show` prüfen |
+| ufw-Task scheitert mit `ERROR: initcaps` und `CHAIN_DEL failed … chain ufw-caps-test…` | Wettlauf: ufw legt zum Test eine Kette an, während vermutlich k3s (kube-router-Netzwerkrichtlinien) die Filtertabelle neu schreibt und sie dabei entfernt; tritt kurz nach einem k3s-Start auf | die ufw-Tasks wiederholen bis zu dreimal; schlägt es weiterhin fehl, Lauf einfach erneut starten |
 
 Allgemeine Fehlersuche: [Host-Troubleshooting](../a-betriebssystem/a0040-troubleshooting.md), [zentrale Fehlersuche](../../capulus-core/2-betrieb-hardware/20070-troubleshooting-zentral.md).
 
