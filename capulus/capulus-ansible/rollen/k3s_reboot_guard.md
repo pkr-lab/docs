@@ -31,5 +31,6 @@ Mit zwei etcd-Mitgliedern nimmt ein Neustart des einen Servers, während der and
 |---|---|---|
 | „Neustart von … nicht freigegeben“ | Peer nicht `Ready`, etcd nicht ok oder Peer erst kurz online | `kubectl get nodes`, `kubectl get --raw=/readyz/etcd` auf dem Peer, später erneut ausführen |
 | `k3s-upgrade.yml` bricht ab | derselbe Grund, dort ist die Freigabe Pflicht | Peer zuerst reparieren |
+| `'item' is undefined` an „Peer-Node auf Ready prüfen“ auf einem Host außerhalb von `k3s_servers`, Neustart unterbleibt | alter Stand der Rolle vor dem Fix, Ansible wertet `delegate_to` auch bei übersprungenem Block aus | aktuellen `origin/main` holen, dann bekommt der Host die Freigabe ohne Prüfung |
 
 [Alle Rollen](index.md)
