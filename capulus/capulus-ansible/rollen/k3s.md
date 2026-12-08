@@ -48,6 +48,7 @@ Defaults aus `defaults/main.yml`. Überschreiben in `group_vars/` oder `host_var
 | `k3s_ufw_etcd_extra_peers` | `[]` | zusätzliche etcd-Peers (Port 2379–2380), später ControlPlane-2 |
 | `k3s_helm_release` | `v3.22.1` | – |
 | `k3s_helm_arch` | `{{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }}` | – |
+| `k3s_kubelet_image_gc_high_threshold`, `k3s_kubelet_image_gc_low_threshold` | `70`, `60` (in `group_vars/all.yml`) | kubelet löscht ungenutzte Images ab 70 % Plattenbelegung, bis 60 % erreicht sind. Gilt auch für die Rolle `k3s_agent`. Wirkt erst nach einem manuellen Neustart von k3s. Unter `kubelet-arg` gehören nur Werte, die kubelet als Kommandozeilen-Flag kennt; `image-maximum-gc-age` ist keins und legt k3s lahm |
 
 ## Ablauf (Modus `join`, Ergänzungen)
 
@@ -116,6 +117,7 @@ sudo cat /etc/rancher/k3s/config.yaml
 | Task „Wait for k3s API server“ läuft ab | k3s startet nicht (Port 6443) | `journalctl -u k3s`, [k3s: Fehlersuche](../../capulus-core/b-kubernetes-gitops/b0000-k3s.md#fehlersuche), [Troubleshooting](../a-betriebssystem/a0040-troubleshooting.md) |
 | Installer-Prüfsumme stimmt nicht | `k3s_installer_sha256` passt nicht zur gepinnten URL (`k3s_installer_url`) | URL und Prüfsumme gemeinsam aktualisieren ([60020](../6-hintergruende/60020-ansible-rollen.md)) |
 | Node bleibt nicht `Ready` | CNI, Netzwerk, Kernelmodule | `kubectl describe node`, `k3s check-config` |
+| k3s startet nach einem Neustart in einer Schleife neu, im Journal `failed to parse kubelet flag: unknown flag: --…` und danach `failed to create crd 'addons.k3s.cattle.io': context canceled` | ungültiger Eintrag unter `kubelet-arg` in `/etc/rancher/k3s/config.yaml` | Zeile aus der Config entfernen (vorher sichern), `sudo systemctl restart k3s`, danach die Variable im Repo korrigieren, damit Ansible sie nicht wieder einträgt |
 | Audit-Log fehlt | `k3s_audit_log_enabled` aus | [Secrets-Encryption und Audit-Log](../d-sicherheit/d0050-secrets-encryption-audit-log.md#fehlersuche) |
 | `kubectl` meldet `permission denied` auf `k3s.yaml` | kubeconfig nicht in `~/.kube/config` kopiert oder `KUBECONFIG` nicht gesetzt | Shell neu starten (`/etc/environment`, `.bashrc`) |
 | `k3s_version` ist leer (Modus `init`/`join`) | die Rolle verlangt eine festgeschriebene Version | `k3s_version` in `group_vars/k3s_servers.yml` und `group_vars/k3s_agents.yml` setzen |
