@@ -71,6 +71,15 @@ Text-Panel mit direkten Links zu:
 Text-Panel mit Meldestufen-Referenz und Link zum LUWG-Portal
 (Hochwasservorhersage 24–48h).
 
+### ELWIS-Meldungen im Dashboard
+
+Die Nachrichten für die Binnenschifffahrt kommen über das ELWIS-Abo per Mail in n8n an. Der Workflow `ELWIS: Sperrungen -> Meldung` wertet sie aus und hält die Meldungen für Rhein-km 595–635 (oder mit Nennung von Andernach) vor ([n8n-Doku](30070-n8n.md#beispiel-workflow-elwis-sperrungen--meldung)). Das Dashboard liest sie über `http://n8n.n8n.svc.cluster.local/webhook/elwis-meldungen`:
+
+- **Banner, drittes Feld „ELWIS Rhein-km 595–635“:** Keine Meldung (grün), Einschränkung (gelb), Teilsperrung (orange), Gesperrt (rot). Ist n8n nicht erreichbar, steht dort „ELWIS-Lage nicht abrufbar“.
+- **Tabelle „ELWIS — Schifffahrtsmeldungen Rhein-km 595–635“** direkt unter dem Banner: Durchfahrt (farbig), Strecke, Einschränkung, Grund, Gültig ab/bis, Hinweis und NfB-Nummer. Ein Klick auf die NfB-Nummer öffnet die Nachricht in ELWIS. Angekündigte Meldungen stehen grau mit „ab …“ in der Tabelle. Ohne Meldung zeigt die Tabelle „Keine ELWIS-Meldungen für Rhein-km 595–635“.
+
+Die Anzeige gilt immer für das Einsatzgebiet Andernach, auch wenn oben ein anderer Einsatzort gewählt ist. Das Feld „Schifffahrt“ im Banner rechnet weiter nur aus den Hochwassermarken des Pegels.
+
 ---
 
 ## Technische Umsetzung
@@ -99,6 +108,7 @@ www.hochwasser.rlp.de
 opendata.dwd.de
 warnung.bund.de
 api.open-meteo.com
+n8n.n8n.svc.cluster.local   (http, clusterintern, ELWIS-Lage)
 ```
 
 Weitere Hosts können in `argocd/apps/tech/monitoring/templates/datasource-infinity.yaml`
