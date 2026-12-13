@@ -148,7 +148,7 @@ Die App muss auf dem iPad installiert und das Thema abonniert sein, damit eine M
 
 ## iPad-Liste pflegen
 
-Welche iPads es gibt und zu welcher Gruppe sie gehören, steht in der Datenbank `nanomdm`, nicht in den Workflows: `automation.ipad_group` (Schlüssel, Name, optionales ntfy-Topic) und `automation.ipad` (Seriennummer, Anzeigename, Gruppe, `enabled`). Hat ein iPad einen Namen (`name`, zum Beispiel `Seepferdchen`), ist es zusätzlich einzeln wählbar. Die Workflows 10 und 12 lesen die Tabellen bei jedem Lauf. „Alle iPads“ meint weiter alle in NanoMDM angemeldeten Geräte, unabhängig von dieser Liste.
+Welche iPads es gibt und zu welcher Gruppe sie gehören, steht in der Datenbank `nanomdm`, nicht in den Workflows: `automation.ipad_group` (Schlüssel, Name, optionales ntfy-Topic) und `automation.ipad` (Seriennummer, Anzeigename, Gruppe, `enabled`). Hat ein iPad einen Namen (`name`, zum Beispiel `Seepferdchen`), ist es zusätzlich einzeln wählbar. Die Workflows 10 und 12 lesen die Tabellen bei jedem Lauf. „Alle iPads“ meint bei Push, Sperren und App-Installation weiter alle in NanoMDM angemeldeten Geräte, unabhängig von dieser Liste. Profile und Hintergrund gehen dagegen nur an iPads, deren Konfiguration sie enthält ([Konfigurationen](#konfigurationen)).
 
 ```bash
 kubectl -n mdm exec deploy/mdm-postgres -- psql -U postgres -d nanomdm -c "select g.name as gruppe, i.serial_number, i.name, i.enabled from automation.ipad_group g left join automation.ipad i on i.group_key = g.key order by 1, 2"
@@ -195,6 +195,56 @@ EOSQL
 ```
 
 Das Backup (`nanomdm.dump`) enthält die Tabellen mit, ein Restore bringt die Liste zurück.
+
+### Konfigurationen
+
+Über den Gruppen steht die **Konfiguration**: iPad → Gruppe → Konfiguration. Sie bestimmt, welche Profile, Standard-Apps und Zeitpläne ein iPad bekommt. Ein iPad ohne Eintrag in `automation.ipad`, ohne Gruppe oder in einer Gruppe ohne Konfiguration bekommt **nichts** automatisch.
+
+| Konfiguration (`ipad_config.key`) | Gruppen | Inhalt |
+|---|---|---|
+| `ausbildung-schwimmtraining` (Ausbildung-Schwimmtraining) | `kleines-becken`, `grosses-becken`, `vorstands-tisch` | alle Profile (Sperrbildschirm-Text, Erlaubt- und Sperrliste, Hintergrund samt Sperre, Web-Links), Standard-Apps DLRG Trainer, ntfy, Bitwarden, Mattermost, Herunterfahren donnerstags, App-Abgleich meldet und entfernt zusätzliche Apps |
+| `small-config` (Small Config) | `small-config-ipads` (Small Config iPads) | noch nichts |
+
+| Tabelle oder Sicht | Inhalt |
+|---|---|
+| `automation.ipad_config` | Schlüssel, Name, `shutdown_weekly` (Workflow 13 fährt diese iPads herunter), `remove_extra_apps` (Workflow 14 meldet zusätzliche Apps und entfernt sie im Modus „Installieren und Entfernen“) |
+| `automation.ipad_group.config_key` | Konfiguration der Gruppe |
+| `automation.config_profile` | Profile je Konfiguration (Zeilen aus `profile_state`) |
+| `automation.config_app` | Standard-Apps je Konfiguration (App-Store-ID aus `app_catalog`), ersetzt `app_catalog.standard` |
+| `automation.enrollment_config` | Sicht: angemeldetes Gerät → Seriennummer → Konfiguration |
+| `automation.enrollment_profile` | Sicht: angemeldetes Gerät → Profile seiner Konfiguration |
+| `automation.allowlist_app` | Sicht: Apps der Erlaubt-Liste (nur Konfigurationen mit dem Profil `app-allowlist`) |
+
+Neues iPad in Small Config eintragen, **bevor** es angemeldet wird (sonst meldet die Grundeinrichtung es einmal als „iPad ohne Konfiguration“ und richtet es ein, sobald es eingetragen ist):
+
+```bash
+kubectl -n mdm exec deploy/mdm-postgres -- psql -U postgres -d nanomdm -c "insert into automation.ipad (serial_number, name, group_key) values ('SERIENNUMMER', 'Anzeigename', 'small-config-ipads')"
+```
+
+Small Config etwas geben: Apps am einfachsten über das Formular „App installieren“ mit iPads `Small Config` ([300u0, Workflow 10](300u0-mdm-automatisierung.md#10-app-auf-ipads-installieren)), das trägt sie in `config_app` ein und startet den Abgleich. Profile, Herunterfahren und das Entfernen zusätzlicher Apps nur in der Datenbank:
+
+```bash
+kubectl -n mdm exec deploy/mdm-postgres -- psql -U postgres -d nanomdm -c "insert into automation.config_app (config_key, adam_id) values ('small-config', '1625396347')"
+kubectl -n mdm exec deploy/mdm-postgres -- psql -U postgres -d nanomdm -c "insert into automation.config_profile (config_key, profile_name) values ('small-config', 'wallpaper'), ('small-config', 'wallpaper-lock')"
+kubectl -n mdm exec deploy/mdm-postgres -- psql -U postgres -d nanomdm -c "update automation.ipad_config set shutdown_weekly = true where key = 'small-config'"
+kubectl -n mdm exec deploy/mdm-postgres -- psql -U postgres -d nanomdm -c "update automation.ipad_config set remove_extra_apps = true where key = 'small-config'"
+```
+
+Danach die Grundeinrichtung (Formular, Seriennummer des iPads) erneut starten, für Apps den App-Abgleich (Workflow 14). Eigene Inhalte, etwa ein anderer Sperrbildschirm-Text, brauchen eine eigene Zeile in `automation.profile_state` mit eigenem Namen, die nur `small-config` in `config_profile` bekommt; die Formulare ändern heute nur die Zeilen `lockscreen` und `wallpaper`.
+
+**Einmalig auf einer bestehenden Datenbank**, nach `mdm-migrate-abgleich.sh` und vor dem Import der geänderten Workflows (mehrfaches Ausführen ist unschädlich):
+
+```bash
+argocd/apps/tech/mdm/scripts/mdm-migrate-konfig.sh
+```
+
+Das Skript spielt `files/automation-migration-konfig.sql` ein, ordnet beim ersten Lauf alle vorhandenen Gruppen und Profile Ausbildung-Schwimmtraining zu, übernimmt die bisherigen Standard-Apps (`app_catalog.standard`) als Standard-Apps von Ausbildung-Schwimmtraining, setzt dort `remove_extra_apps`, legt Small Config leer an und übergibt Tabellen in `automation`, die noch `postgres` gehören, an `nanomdm`. Danach zeigt es die Zuordnung, die Standard-Apps, **alle angemeldeten iPads ohne Konfiguration** und Einzel-Apps (`ipad_app`) solcher iPads. Steht dort ein Ausbildungs-iPad, fehlt es in `automation.ipad` und muss nachgetragen werden, sonst bekommt es keine Profiländerungen und Apps mehr und wird donnerstags nicht heruntergefahren. Hat die Datenbank die erste Fassung der Migration schon bekommen, holt ein erneuter Lauf nur den App-Teil nach (Marke `konfig_apps_angelegt`).
+
+Die Spalte `app_catalog.standard` bleibt in der laufenden Datenbank stehen, damit die alten Workflows bis zum Import weiterlaufen. Nach dem Import der neuen Workflows wird sie nicht mehr gelesen und kann weg:
+
+```bash
+kubectl -n mdm exec deploy/mdm-postgres -- psql -U postgres -d nanomdm -c "alter table automation.app_catalog drop column standard"
+```
 
 ---
 
