@@ -83,7 +83,7 @@ Die Datenmigration von TECH nach PROD steht in [60030](60030-argocd-und-bootstra
 ## Wiki.js und wiki-docs-sync
 
 - Wiki.js speichert Seiten **und Assets** vollständig in PostgreSQL, der App-Pod braucht kein PVC und keine NodeAffinity (Postgres schon). Postgres-Major-Upgrade
-  16 → 18 am 2026-08-30, 18 → 19 am 2026-12-15 (Verfahren: [30030](../3-apps-workloads/30030-wikijs.md#datenbank-major-upgrade-postgres-18--19)). `PGDATA` = `pgdata_fixed_pg19`, der Ordner `pgdata_fixed_pg18` ist Rollback-Fallback bis frühestens 2026-12-29. Das Chart hat keinen DB-Backup-Job, der Dump entsteht von Hand auf der PVC.
+  16 → 18 am 2026-08-30, 18 → 19 am 2026-12-15 (Verfahren: [30030](../3-apps-workloads/30030-wikijs.md#datenbank-major-upgrade-postgres-18--19)). `PGDATA` = `pgdata_fixed_pg19`, der Ordner `pgdata_fixed_pg18` ist am 2026-12-15 gelöscht. Das Chart hat seit dem 2026-12-15 einen DB-Backup-Job (`wikijs-postgresql-backup`, täglich 03:30, die letzten 4 Dumps auf eigener PVC, siehe [30030](../3-apps-workloads/30030-wikijs.md#datenbank-backup)).
   Das Postgres-Passwort ist **ein** Wert, den Postgres (`POSTGRES_PASSWORD`) und Wiki.js (`DB_PASS`) gemeinsam lesen.
 - **`maxReplicas` ist auf 1 gedeckelt.** Die Seiten liegen zwar vollständig in PostgreSQL, aber Wiki.js cached den API-Enable-Status und die Key-Validierung offenbar
   pro Pod-Instanz ohne Sync zwischen Replicas (ohne Redis o. Ä.). Mehrere gleichzeitig aktive Pods führten zu inkonsistenten „API Key invalid“/„API disabled“-Fehlern
