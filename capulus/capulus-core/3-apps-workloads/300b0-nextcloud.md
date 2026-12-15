@@ -232,6 +232,65 @@ Rollback ist nur ein Revert der beiden geänderten Zeilen.
 
 ---
 
+## Datenbank-Major-Upgrade (Postgres 18 → 19)
+
+Durchgeführt am 2026-12-15. Allgemeines Vorgehen: [20080](../2-betrieb-hardware/20080-postgres-major-upgrade.md).
+
+| Wert | Stand |
+|---|---|
+| Version | 18.7 → 19.0 (`postgres:19-alpine@sha256:5ff0…`) |
+| `PGDATA` | `pgdata_pg18` → `pgdata_pg19` (gleiche PVC `nextcloud-postgresql-data`, `local-path`, 10 Gi) |
+| Größe | 150 Tabellen, Dump etwa 1 MB, Dump und Restore je einige Sekunden |
+| Rollen | `nextcloud` (Superuser, legt der Postgres-Start selbst an) und `oc_admin` (Eigentümer aller Tabellen, `dbuser` in der Nextcloud-Konfiguration) |
+| Backup-Job | `nextcloud-postgresql-backup` nutzt dasselbe Image wie der Server und zieht beim Upgrade mit |
+
+Ablauf in **drei PRs**, weil ArgoCD ein manuelles `kubectl scale` per Self-Heal zurücksetzt:
+
+1. **Nextcloud stoppen** (PR 1): `nextcloud.replicaCount: 0` **und** `nextcloud.autoscaling.enabled: false`. Der HPA (min 1, max 2) würde das Deployment sonst wieder hochskalieren. Vorher `occ maintenance:mode --on`. Prüfen, dass nur `nextcloud-postgresql` und `nextcloud-redis` laufen.
+2. **Dump und Globals auf der PVC** (neben `PGDATA`, Ordner `dumps/`), mit gestoppter App, dazu Zeilenzahlen aller Tabellen:
+   ```bash
+   kubectl -n nextcloud exec deploy/nextcloud-postgresql -c postgresql -- sh -c 'pg_dumpall -U nextcloud --globals-only -f /var/lib/postgresql/data/dumps/globals-pg18-final.sql && pg_dump -U nextcloud -Fc nextcloud -f /var/lib/postgresql/data/dumps/nextcloud-pg18-final.dump && sha256sum /var/lib/postgresql/data/dumps/*final*'
+   ```
+3. **Postgres wechseln** (PR 2): `postgresql.image.tag` auf `19-alpine@sha256:<DIGEST>`, `PGDATA` in `templates/postgres-deployment.yaml` auf `/var/lib/postgresql/data/pgdata_pg19`. Nach dem Sync **vor** dem Restore prüfen: `select version();` zeigt 19.0, `\dt public.*` ist leer.
+4. **Restore, genau einmal:** zuerst die Globals (legt `oc_admin` an, die Fehler zu schon vorhandenen Rollen sind normal), dann die Datenbank **ohne** `--no-owner`, damit `oc_admin` Eigentümer bleibt:
+   ```bash
+   kubectl -n nextcloud exec deploy/nextcloud-postgresql -c postgresql -- psql -U nextcloud -d postgres -f /var/lib/postgresql/data/dumps/globals-pg18-final.sql
+   kubectl -n nextcloud exec deploy/nextcloud-postgresql -c postgresql -- pg_restore -U nextcloud -d nextcloud /var/lib/postgresql/data/dumps/nextcloud-pg18-final.dump
+   ```
+   Danach Zeilenzahlen gegen den Dump-Stand vergleichen (bei gestoppter App **gleich**), `select tableowner, count(*) from pg_tables where schemaname='public' group by 1` zeigt `oc_admin|150`, dann `ANALYZE;`.
+5. **Nextcloud starten** (PR 3): Revert von PR 1. Prüfen: Pod bereit, `occ status` (`maintenance: false`, `needsDbUpgrade: false`), Login, Dateien, Freigabe, Kalender-Client, Backup-Job von Hand anstoßen (`kubectl -n nextcloud create job --from=cronjob/nextcloud-postgresql-backup <NAME>`).
+
+**Restore-Test vorab:** Wegwerf-Pod mit `postgres:19-alpine@sha256:5ff0…` und der PVC schreibgeschützt unter `/alt` (`POSTGRES_HOST_AUTH_METHOD=trust`, nur im Pod erreichbar), dort Globals und Dump einspielen. 150 Tabellen mit Eigentümer `oc_admin`, Zeilenzahlen gleich. Pod danach löschen.
+
+**Rollback:** Nextcloud aus lassen, PR 2 per Revert zurücknehmen (Tag `18-alpine@sha256:160c…`, `PGDATA` `pgdata_pg18`), Sync abwarten, dann Nextcloud starten. Der alte Ordner ist unverändert, etwa 10 Minuten.
+
+**Aufräumen:** `pgdata_pg18` und der Ordner `dumps/` auf der PVC frühestens am **2026-12-29**, per einmaligem Job.
+
+Fallstrick beim Arbeiten im Namespace: `kubectl exec deploy/nextcloud` kann im **Postgres-Pod** landen, weil sich die Selector-Labels überlappen. Für `occ` den App-Pod mit Namen nehmen (`kubectl -n nextcloud get pods -o name | grep -E '^pod/nextcloud-[a-z0-9]+-[a-z0-9]{5}$'`) und genau einen verwenden, bei zwei Namen läuft der Befehl nur im ersten.
+
+---
+
+## App-Update bleibt im Wartungsmodus hängen (`needsDbUpgrade: true`, 503)
+
+**Vorfall 2026-12-15:** Ein gemergter Renovate-PR (Image `35.0.3` → `35.0.4`) rollte das neue Image aus. Der Pod startete neu, der Code war schon umkopiert, aber die Datenbank stand noch auf `35.0.3.2`, der Wartungsmodus war an (`upgrade.disable-web: true`). Alle Clients bekamen ein **503**, `status.php` lieferte weiter 200, deshalb sah der Pod für Kubernetes gesund aus. Der erste Container wurde nach 3 Minuten 38 Sekunden mit Exit 137 beendet. Das passt zur Liveness-Probe (120 s Anlaufzeit plus Fehlschläge im 30-s-Takt) und ist die wahrscheinliche Ursache: Der Entrypoint war beim Upgrade-Sync, Apache noch nicht gestartet. Der Neustart fand den Code schon vor und führte `occ upgrade` nicht mehr aus.
+
+| Prüfung | Befehl |
+|---|---|
+| Zustand | `kubectl -n nextcloud exec <POD> -c nextcloud -- php occ status` zeigt `needsDbUpgrade: true`, `maintenance: true` |
+| Konfig-Version | `grep "'version'" /var/www/html/config/config.php` (alt) gegen `version.php` (neu) |
+
+**Behebung:** Der Pod läuft als UID 1000 (Eigentümer von `config.php`), `occ` geht direkt per `exec`:
+
+1. Dump auf die PVC (`pg_dump -U nextcloud -Fc nextcloud -f …/dumps/…`) und `config.php` kopieren.
+2. `occ upgrade` **im Hintergrund** starten, damit ein abgebrochenes `exec` nichts abschießt: `sh -c 'nohup php occ upgrade > /tmp/occ-upgrade.log 2>&1 &'`, Log mit `tail -f` verfolgen. Dauer beim Patch-Upgrade etwa 2 Minuten, Ende `Update successful`.
+3. `occ upgrade` lässt den Wartungsmodus an (`Maintenance mode is kept active`): `occ maintenance:mode --off`, dann `occ status`.
+
+**Kein Downgrade:** Nextcloud lässt den Rückschritt der Version nicht zu, und ein Tag-Wechsel löst den rsync-Fehlerpfad aus (siehe unten). Bei Patch-Upgrades nur vorwärts reparieren, `occ upgrade` ist wiederholbar. Bei beschädigter Datenbank den Dump aus Schritt 1 mit `pg_restore --clean --if-exists` zurückspielen.
+
+**Offen:** Eine `startupProbe` oder längere Anlaufzeit würde verhindern, dass ein Image-Wechsel den Entrypoint abschießt. Der Renovate-Pause-Eintrag für das Nextcloud-Image (siehe [60050](../6-hintergruende/60050-helm-charts-prod.md#nextcloud)) hat den PR nicht verhindert.
+
+---
+
 ## Troubleshooting
 
 ### Pod startet, `/status.php` liefert aber lange keine Antwort
