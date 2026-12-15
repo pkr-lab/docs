@@ -200,6 +200,54 @@ Trick anwenden, nur mit einem weiteren neuen Unterordner:
 
 ---
 
+## Datenbank-Major-Upgrade (Postgres 18 → 19)
+
+Durchgeführt am 2026-12-15. Allgemeines Vorgehen: [20080](../2-betrieb-hardware/20080-postgres-major-upgrade.md). Wiki.js hat **keinen** Backup-Job für die Datenbank (nur das nächtliche restic-Backup der NAS), der Dump entstand deshalb von Hand.
+
+| Wert | Stand |
+|---|---|
+| Version | 18.7 → 19.0 (`postgres:19-alpine@sha256:5ff0…`) |
+| `PGDATA` | `pgdata_fixed_pg18` → `pgdata_fixed_pg19` (gleiche PVC `wikijs-postgresql-data`, 20 Gi `nas`) |
+| Größe | Datenbank 4 GB, Dump 2,2 GB, 91 Tabellen |
+| Dauer | Dump etwa 9 Minuten, Restore etwa 4 Minuten, dazu Sync-Zeiten der drei PRs |
+| Rollen | eine Rolle `wikijs` (Superuser), kein Globals-Dump nötig |
+
+Ablauf in **drei PRs**, weil ArgoCD ein manuelles `kubectl scale` binnen einer Sekunde zurücksetzt (Self-Heal):
+
+1. **Wiki stoppen** (PR 1): `wikijs.replicaCount: 0` und `wikijs.autoscaling.enabled: false` in `argocd/apps/prod/wikijs/values.yaml`. Der HPA muss mit aus, sonst skaliert er das Deployment wieder hoch. Prüfen, dass nur `wikijs-postgresql` läuft.
+2. **Final-Dump** mit gestopptem Wiki, **auf der PVC** (nicht über `kubectl cp`, siehe Fallstricke), dazu Prüfsumme und Zeilenzahlen aller Tabellen:
+   ```bash
+   kubectl -n wikijs exec deploy/wikijs-postgresql -- sh -c 'mkdir -p /var/lib/postgresql/data/dumps && pg_dump -U wikijs -Fc wiki -f /var/lib/postgresql/data/dumps/wiki-pg18-final.dump && sha256sum /var/lib/postgresql/data/dumps/wiki-pg18-final.dump'
+   ```
+   ```bash
+   kubectl -n wikijs exec deploy/wikijs-postgresql -- psql -U wikijs -d wiki -At -c "select format('select %L, count(*) from %I.%I', relname, schemaname, relname) from pg_stat_user_tables order by 1" | sed 's/$/;/' | kubectl -n wikijs exec -i deploy/wikijs-postgresql -- psql -U wikijs -d wiki -At -F ' ' > rows-wiki-pg18.txt
+   ```
+3. **Postgres wechseln** (PR 2): in `values.yaml` `postgresql.image.tag` auf `19-alpine@sha256:<DIGEST>`, in `templates/postgres-deployment.yaml` `PGDATA` auf `/var/lib/postgresql/data/pgdata_fixed_pg19`. `runAsUser`/`runAsGroup: 1000/10` bleiben (NFS-Squash, siehe oben). Nach dem Sync **vor** dem Restore prüfen: `select version();` zeigt 19.0 und `\dt wiki.*` ist leer.
+4. **Restore aus der PVC**, genau einmal:
+   ```bash
+   kubectl -n wikijs exec deploy/wikijs-postgresql -- pg_restore -U wikijs --no-owner -d wiki /var/lib/postgresql/data/dumps/wiki-pg18-final.dump
+   ```
+   Danach die Zeilenzahlen noch einmal ziehen und gegen `rows-wiki-pg18.txt` vergleichen (`diff`, bei gestopptem Wiki **gleich**, auch `jobs` und `jobHistory`), dann `ANALYZE;` ausführen (nach einem Restore gibt es keine Planer-Statistiken).
+5. **Wiki starten** (PR 3): Revert von PR 1 (`replicaCount: 1`, `autoscaling.enabled: true`). Prüfen: Log meldet `Using PostgreSQL v19.0.0`, Login, Seiten, Assets, Suche, eine Test-Änderung, der nächste Lauf von `wiki-docs-sync`.
+
+**Restore-Test vorab** (Wegwerf-Pod `postgres:19-alpine@sha256:5ff0…` mit der PVC schreibgeschützt unter `/alt`): 89 von 91 Tabellen identisch. Abweichungen nur bei `jobHistory` und `jobs`, den Tabellen der Hintergrundjobs des laufenden Wikis. Sie fallen im echten Lauf mit gestopptem Wiki weg.
+
+**Rollback:** Wiki aus lassen, PR 2 per Revert zurücknehmen (Tag `18-alpine@sha256:160c…`, `PGDATA` `pgdata_fixed_pg18`), Sync abwarten, dann Wiki starten. Der alte Ordner ist unverändert, etwa 10 Minuten. Es gehen nur Änderungen seit dem Stopp verloren, und die gibt es bei gestopptem Wiki nicht.
+
+**Aufräumen:** `pgdata_fixed_pg18` und der Ordner `dumps/` (zwei Dumps zu je 2,2 GB) auf der PVC frühestens am **2026-12-29**, per einmaligem Job.
+
+### Fallstricke
+
+| Symptom | Ursache und Lösung |
+|---|---|
+| `kubectl exec -i … > datei` oder `kubectl cp` bricht bei 2 GB ab (`websocket 1006`, `connection reset by peer`), `pg_restore` meldet `end of file` | Der Dump läuft durch den API-Server. Im Pod auf die PVC schreiben und von dort restoren |
+| `pg_restore` meldet 467 Fehler (`already exists`, `duplicate key`) | Er lief gegen eine gefüllte Datenbank, nicht gegen die neue. Zuerst `select version();` prüfen. Ein zweiter Lauf nach erfolgreichem Restore erzeugt dieselben Fehler und ändert nichts, ein Zeilenvergleich in dieser Lage beweist aber nichts, solange der Server noch 18 meldet |
+| Wiki startet nach dem Stopp von selbst wieder | HPA noch an oder `kubectl scale` statt PR, ArgoCD setzt zurück |
+| `wiki-docs-sync` schlägt während des Fensters fehl | Erwartet, solange das Wiki steht. Der nächste Lauf nach dem Start holt es nach |
+| HPA zeigt direkt nach dem Start `<unknown>` | Die Metriken kommen erst nach einigen Sekunden |
+
+---
+
 ## Troubleshooting
 
 ### Wiki.js-Pod startet, bleibt aber `Not Ready`

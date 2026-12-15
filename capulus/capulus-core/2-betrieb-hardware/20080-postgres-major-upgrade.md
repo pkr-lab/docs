@@ -35,6 +35,7 @@ sha256sum globals-pg<ALT>-*.sql <APP>-pg<ALT>-*.dump
 
 - Die Dateien liegen außerhalb des Pods und außerhalb des Repos. Passwörter nie in Befehle schreiben, Platzhalter `<PASSWORT>` verwenden.
 - Zusätzlich ein Volume-Backup (restic-Lauf der App, wo vorhanden).
+- **Große Datenbanken (mehrere GB):** Den Dump nicht über `kubectl exec` oder `kubectl cp` durch den API-Server holen, die Verbindung bricht ab (`websocket 1006`, `connection reset by peer`), und `pg_restore` meldet danach `end of file`. Stattdessen im Pod direkt auf die PVC schreiben (`pg_dump -Fc -f /var/lib/postgresql/data/dumps/<APP>-pg<ALT>.dump <DATENBANK>`, Ordner **neben** dem `PGDATA`-Unterordner, damit er den Pod-Wechsel übersteht) und dort `sha256sum` bilden. Für den Restore-Test die PVC in den Wegwerf-Pod schreibgeschützt einhängen.
 - **Restore-Test:** Den Dump in einen Wegwerf-Pod mit der Zielversion einspielen und Zeilenzahlen mit dem Original vergleichen:
   ```bash
   kubectl -n <NAMESPACE> run pg-restore-test --image=postgres:<N>-alpine@sha256:<DIGEST> --restart=Never --env=POSTGRES_PASSWORD=<PASSWORT> -- sleep infinity
@@ -46,7 +47,7 @@ sha256sum globals-pg<ALT>-*.sql <APP>-pg<ALT>-*.dump
 1. Schreibzugriffe stoppen. **Ein manuelles `kubectl scale` reicht nicht:** ArgoCD setzt `replicas` per Self-Heal binnen einer Sekunde zurück. Stattdessen `replicaCount: 0` per **eigenem, vorgelagertem PR** setzen (nicht im PR mit der Postgres-Änderung: Beim gemeinsamen Sync wird der alte Pod ersetzt, bevor der Final-Dump mit gestoppter App liegt) und prüfen, dass keine App-Pods laufen. Charts ohne `replicaCount`-Wert bekommen ihn vorher in einem kleinen PR (MDM: [300v0](../3-apps-workloads/300v0-mdm-betrieb.md#postgres-hauptversion-wechseln)). Nextcloud zusätzlich `occ maintenance:mode --on`. Nach dem Restore stellt ein Folge-PR `replicaCount` zurück.
 2. Letzten Dump ziehen, Prüfsumme bilden.
 3. `PGDATA` auf einen **neuen, leeren** Unterordner `pgdata_pg<N>` setzen (oder neues Volume) und den Image-Tag mit Digest ändern. Beides im selben PR.
-4. Nach dem Sync den Dump zurückspielen (`pg_restore -U <USER> -d <DATENBANK>`), Rollen aus dem Globals-Dump zuerst.
+4. Nach dem Sync prüfen, dass der Server die neue Version meldet und die Datenbank **leer** ist. Dann den Dump **genau einmal** zurückspielen (`pg_restore -U <USER> -d <DATENBANK>`), Rollen aus dem Globals-Dump zuerst. Bei langen Läufen ohne Ausgabe nicht ein zweites Mal starten und den Zeilenvergleich erst nach Ende des Prozesses ziehen.
 5. App hochskalieren und prüfen.
 
 ## Verifikation
@@ -76,6 +77,7 @@ Das alte Datenverzeichnis erst nach mindestens 14 Tagen störungsfreiem Betrieb 
 | `pg_dump: aborting because of server version mismatch` | Backup-Image älter als der Server, siehe Reihenfolge |
 | App läuft während Dump oder Restore weiter | ArgoCD hat `scale 0` zurückgesetzt, siehe Upgrade, Schritt 1. Vor dem Dump `kubectl get pods` prüfen |
 | Zeilenzahl nach Restore höher als davor | Materialized Views werden beim Restore neu berechnet. Mit `select matviewname from pg_matviews` prüfen |
+| `pg_restore` meldet hunderte Fehler `already exists` und `duplicate key` | Restore läuft gegen eine gefüllte Datenbank: entweder gegen den alten Server (Postgres-PR noch nicht ausgerollt, `select version()` prüfen) oder ein zweiter Lauf nach einem erfolgreichen. Es wird nichts doppelt eingefügt, aber ein darauf folgender Zeilenvergleich beweist nichts, solange der Server nicht die neue Version meldet |
 | Renovate-PR wird gemergt | Rollt sofort aus, Rückweg wie oben. Dagegen hilft eine `packageRules`-Regel für `postgres` (nur Dependency Dashboard) |
 
 ## Bisherige Upgrades
@@ -85,3 +87,4 @@ Das alte Datenverzeichnis erst nach mindestens 14 Tagen störungsfreiem Betrieb 
 | capulus-operator (nur `pg_dump`-Image) | 18 → 19 | 2026-12-15 | Tag-Wechsel, keine Datenbank | zuerst, damit Backups der Server weiterlaufen |
 | Mattermost (TECH) | 18 → 19 | 2026-12-15 | Dump/Restore, neuer `PGDATA`-Unterordner `pgdata_pg19` auf derselben PVC | [60040](../6-hintergruende/60040-helm-charts-tech.md#mattermost) |
 | MDM (TECH) | 17 → 19 | 2026-12-15 | Dump/Restore, `pgdata_pg19` auf derselben PVC, mehrere PRs (Clients stoppen, Postgres, Clients starten) | [300v0](../3-apps-workloads/300v0-mdm-betrieb.md#postgres-hauptversion-wechseln) |
+| Wiki.js (PROD) | 18 → 19 | 2026-12-15 | Dump auf der PVC, Restore aus der PVC, `pgdata_fixed_pg19` auf derselben PVC, drei PRs (Wiki stoppen, Postgres, Wiki starten), Datenbank 4 GB | [30030](../3-apps-workloads/30030-wikijs.md#datenbank-major-upgrade-postgres-18--19) |
