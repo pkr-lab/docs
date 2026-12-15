@@ -200,9 +200,23 @@ Trick anwenden, nur mit einem weiteren neuen Unterordner:
 
 ---
 
+## Datenbank-Backup
+
+Seit 2026-12-15 sichert ein CronJob die Datenbank (`argocd/apps/prod/wikijs`, Werte unter `backup`):
+
+| Wert | Stand |
+|---|---|
+| CronJob | `wikijs-postgresql-backup`, täglich 03:30 Berlin (eine Stunde nach dem Nextcloud-Backup) |
+| Inhalt | `pg_dump -F c` der Datenbank `wiki` mit dem Image des Postgres-Servers, Datei `wiki-<Datum>.dump`; zuerst `.dump.new`, umbenannt nur bei nicht leerem Ergebnis |
+| Ablage | PVC `wikijs-postgresql-backup` (20 Gi, `nas`, `Delete=false`), die letzten 4 Dumps (`backup.keep`) |
+| Dauer, Größe | etwa 8 Minuten, rund 2,3 GB je Dump |
+| Zeitlimit | `activeDeadlineSeconds: 3600` |
+
+Von Hand anstoßen: `kubectl -n wikijs create job --from=cronjob/wikijs-postgresql-backup <NAME>`, im Log erscheint am Ende `==> fertig: …`. Zurückspielen wie im Upgrade-Abschnitt (`pg_restore` in eine leere Datenbank, Dump vorher aus der Backup-PVC bereitstellen). Wächst die Datenbank, `backup.size` und `backup.keep` anpassen: Platzbedarf ist Dumpgröße mal `keep`.
+
 ## Datenbank-Major-Upgrade (Postgres 18 → 19)
 
-Durchgeführt am 2026-12-15. Allgemeines Vorgehen: [20080](../2-betrieb-hardware/20080-postgres-major-upgrade.md). Wiki.js hat **keinen** Backup-Job für die Datenbank (nur das nächtliche restic-Backup der NAS), der Dump entstand deshalb von Hand.
+Durchgeführt am 2026-12-15. Allgemeines Vorgehen: [20080](../2-betrieb-hardware/20080-postgres-major-upgrade.md). Der Dump entstand von Hand, weil das Chart damals noch keinen Backup-Job hatte. Seitdem gibt es einen ([Datenbank-Backup](#datenbank-backup)).
 
 | Wert | Stand |
 |---|---|
@@ -234,7 +248,7 @@ Ablauf in **drei PRs**, weil ArgoCD ein manuelles `kubectl scale` binnen einer S
 
 **Rollback:** Wiki aus lassen, PR 2 per Revert zurücknehmen (Tag `18-alpine@sha256:160c…`, `PGDATA` `pgdata_fixed_pg18`), Sync abwarten, dann Wiki starten. Der alte Ordner ist unverändert, etwa 10 Minuten. Es gehen nur Änderungen seit dem Stopp verloren, und die gibt es bei gestopptem Wiki nicht.
 
-**Aufräumen:** `pgdata_fixed_pg18` und der Ordner `dumps/` (zwei Dumps zu je 2,2 GB) auf der PVC frühestens am **2026-12-29**, per einmaligem Job.
+**Aufräumen:** `pgdata_fixed_pg18` und der Ordner `dumps/` (zwei Dumps zu je 2,2 GB) sind am 2026-12-15 gelöscht, nachdem der erste Lauf des neuen Backup-Jobs einen vollständigen PG-19-Dump (2,26 GB) geliefert hatte. Damit gibt es **keinen Rückweg auf PG 18** mehr, nur noch den Restore aus einem Dump des Backup-Jobs. Gelöscht per `kubectl exec` im laufenden Postgres-Pod (`rm -rf pgdata_fixed_pg18 dumps`), der aktive Ordner `pgdata_fixed_pg19` bleibt.
 
 ### Fallstricke
 

@@ -57,7 +57,7 @@ Die Datenmigration von TECH nach PROD steht in [60030](60030-argocd-und-bootstra
   generierten URLs (v. a. Freigabe-Links), unabhängig davon, über welchen Host man zugreift. Gesetzt wird das per `occ` aus dem PostSync-Reparatur-Job. In **PROD ist der Job aus**: `config.php` kommt
   aus TECH und ist schon korrekt, auf einem leeren Volume würde er scheitern.
 - **Postgres:** Major-Upgrade 16 → 18 am 2026-08-30, 18 → 19 am 2026-12-15 (Dump/Restore, [300b0](../3-apps-workloads/300b0-nextcloud.md#datenbank-major-upgrade-postgres-18--19)). `PGDATA` in
-  `postgres-deployment.yaml` zeigt seitdem auf `pgdata_pg19`, der Ordner `pgdata_pg18` liegt als **Rollback-Fallback** auf derselben PVC (aufräumbar frühestens am 2026-12-29). Zum Stoppen
+  `postgres-deployment.yaml` zeigt seitdem auf `pgdata_pg19`, der Ordner `pgdata_pg18` ist am 2026-12-15 gelöscht, einen Rückweg auf PG 18 gibt es nicht mehr (nur Restore aus dem nächtlichen Backup). Zum Stoppen
   der App gehören `replicaCount: 0` **und** `autoscaling.enabled: false` per PR, der HPA würde sonst wieder hochskalieren. Die DB liegt auf `local-path`, Files und Blobs bleiben auf `nas`.
 
 ## Immich
@@ -83,7 +83,7 @@ Die Datenmigration von TECH nach PROD steht in [60030](60030-argocd-und-bootstra
 ## Wiki.js und wiki-docs-sync
 
 - Wiki.js speichert Seiten **und Assets** vollständig in PostgreSQL, der App-Pod braucht kein PVC und keine NodeAffinity (Postgres schon). Postgres-Major-Upgrade
-  16 → 18 am 2026-08-30, 18 → 19 am 2026-12-15 (Verfahren: [30030](../3-apps-workloads/30030-wikijs.md#datenbank-major-upgrade-postgres-18--19)). `PGDATA` = `pgdata_fixed_pg19`, der Ordner `pgdata_fixed_pg18` ist Rollback-Fallback bis frühestens 2026-12-29. Das Chart hat keinen DB-Backup-Job, der Dump entsteht von Hand auf der PVC.
+  16 → 18 am 2026-08-30, 18 → 19 am 2026-12-15 (Verfahren: [30030](../3-apps-workloads/30030-wikijs.md#datenbank-major-upgrade-postgres-18--19)). `PGDATA` = `pgdata_fixed_pg19`, der Ordner `pgdata_fixed_pg18` ist am 2026-12-15 gelöscht. Das Chart hat seit dem 2026-12-15 einen DB-Backup-Job (`wikijs-postgresql-backup`, täglich 03:30, die letzten 4 Dumps auf eigener PVC, siehe [30030](../3-apps-workloads/30030-wikijs.md#datenbank-backup)).
   Das Postgres-Passwort ist **ein** Wert, den Postgres (`POSTGRES_PASSWORD`) und Wiki.js (`DB_PASS`) gemeinsam lesen.
 - **`maxReplicas` ist auf 1 gedeckelt.** Die Seiten liegen zwar vollständig in PostgreSQL, aber Wiki.js cached den API-Enable-Status und die Key-Validierung offenbar
   pro Pod-Instanz ohne Sync zwischen Replicas (ohne Redis o. Ä.). Mehrere gleichzeitig aktive Pods führten zu inkonsistenten „API Key invalid“/„API disabled“-Fehlern
