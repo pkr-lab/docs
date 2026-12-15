@@ -33,10 +33,16 @@ Die Code-Nodes nutzen die Node-Module `crypto` und `tls`; sie sind in der n8n-Um
 | `device_profile` | je Gerät und Profil: Version, Status (`claimed`, `queued`, `installed`, `failed`, `error`), Command-UUID, Zeitpunkte. Garantiert die Idempotenz |
 | `expiry_notice` | welche Erinnerungsschwellen (30, 14, 7, 1 Tage) für welches Ablaufdatum schon gemeldet wurden |
 | `alert_state` | laufende Störungen des Healthchecks (Dedupe und Entwarnung) |
-| `app_catalog` | Katalog der installierbaren Apps. `standard = true`: Soll auf allen iPads. `enabled` leitet Workflow 14 aus dem Soll ab (Standard-App oder Zusatz-App eines iPads) und steuert die Erlaubt-Liste, nicht von Hand ändern |
+| `app_catalog` | Katalog der installierbaren Apps. `enabled` leitet Workflow 14 aus dem Soll ab (Sicht `allowlist_app`) und steuert die Erlaubt-Liste, nicht von Hand ändern. Die frühere Spalte `standard` ist durch `config_app` ersetzt; in migrierten Datenbanken steht sie noch, wird aber nicht mehr gelesen |
 | `ipad_app` | Soll-Liste je iPad: Seriennummer und App-Store-ID zusätzlicher Apps, die nur auf diesem iPad installiert sein sollen |
 | `ipad_app_ist` | Ist-Zustand: je Enrollment die zuletzt gemeldeten Apps (Bundle-ID, Name, Version, Zeitpunkt) aus `InstalledApplicationList` |
-| `setting` | `dep_name`, `dep_profile_json` (Vorlage des DEP-Profils), `abgleich_entfernen` (`ja` oder `nein`: ob der Abgleich zusätzliche Apps entfernt) |
+| `setting` | `dep_name`, `dep_profile_json` (Vorlage des DEP-Profils), `abgleich_entfernen` (`ja` oder `nein`: ob der Abgleich zusätzliche Apps entfernt), `ohne-konfig:<Enrollment-ID>` (iPad ohne Konfiguration wurde schon gemeldet), `konfig_ebene_angelegt` und `konfig_apps_angelegt` (Migration gelaufen) |
+| `ipad_config` | Konfigurationen über den Gruppen: Schlüssel, Name, `shutdown_weekly` (Workflow 13), `remove_extra_apps` (Workflow 14 meldet und entfernt zusätzliche Apps). Heute `ausbildung-schwimmtraining` und `small-config` ([Pflege](300v0-mdm-betrieb.md#konfigurationen)) |
+| `ipad_group`, `ipad` | Gruppen (mit `config_key`) und iPads (Seriennummer, Name, Gruppe) |
+| `config_profile` | welche Zeilen aus `profile_state` eine Konfiguration bekommt |
+| `config_app` | Standard-Apps je Konfiguration: Soll auf allen iPads dieser Konfiguration |
+| `enrollment_config`, `enrollment_profile` | Sichten: angemeldetes Gerät → Konfiguration bzw. → Profile seiner Konfiguration. Alle Workflows, die Profile verteilen, lesen die Ziele hieraus. Ein Gerät ohne Konfiguration fehlt in beiden |
+| `allowlist_app` | Sicht: Apps der Erlaubt-Liste, also Standard-Apps und Apps einzelner iPads von Konfigurationen mit dem Profil `app-allowlist` |
 
 ---
 
@@ -47,10 +53,10 @@ Datei `mdm-neues-geraet-basisprofile.json` · Webhook `POST /webhook/mdm-event-<
 | | |
 |---|---|
 | Auslöser | NanoMDM sendet jeden Check-in als Webhook (`NANOMDM_WEBHOOK_URL`). Der Pfad enthält das Token aus dem SealedSecret (`webhook-token`) |
-| Ablauf `TokenUpdate` | Nur Gerätekanal (`ids.type = Device`). Ein einziges SQL (`INSERT … ON CONFLICT … RETURNING`) **beansprucht** alle aktiven, noch nicht gesendeten Profile für dieses Gerät. Nur beanspruchte Profile werden gebaut (Platzhalter ersetzen, `PayloadVersion` setzen) und per `PUT /v1/enqueue/<Gerät>` als `InstallProfile` eingereiht. Danach: Status `queued` mit Command-UUID |
+| Ablauf `TokenUpdate` | Nur Gerätekanal (`ids.type = Device`). Ein einziges SQL (`INSERT … ON CONFLICT … RETURNING`) **beansprucht** alle aktiven, noch nicht gesendeten Profile der Konfiguration dieses Geräts (Sicht `enrollment_profile`). Ein Gerät ohne Konfiguration bekommt nichts. Nur beanspruchte Profile werden gebaut (Platzhalter ersetzen, `PayloadVersion` setzen) und per `PUT /v1/enqueue/<Gerät>` als `InstallProfile` eingereiht. Danach: Status `queued` mit Command-UUID |
 | Ablauf `Connect` | Quittung `Acknowledged` → `installed`, `Error`/`CommandFormatError` → `error` |
 | Idempotenz | Wiederholte Check-ins finden die Zeile `(Gerät, Profil)` schon vor und beanspruchen nichts. Neu gesendet wird nur bei höherer Profilversion, nach einem Fehlschlag (`failed`) oder wenn ein Anspruch länger als 10 Minuten hängt (abgestürzter Lauf) |
-| Weitere Basisprofile | Zeile in `automation.profile_state` einfügen (`enabled = true`): Der Workflow sendet sie ab dem nächsten Check-in jedes Geräts. Vorlage mit Platzhaltern `__NAME__`, Werte in `params`. Das oberste `PayloadVersion` der Vorlage muss immer `1` sein (Apple), die Versionsnummer der Tabelle bleibt intern |
+| Weitere Basisprofile | Zeile in `automation.profile_state` einfügen (`enabled = true`) und in `automation.config_profile` den Konfigurationen zuordnen, die sie bekommen sollen: Der Workflow sendet sie ab dem nächsten Check-in jedes Geräts dieser Konfigurationen. Vorlage mit Platzhaltern `__NAME__`, Werte in `params`. Das oberste `PayloadVersion` der Vorlage muss immer `1` sein (Apple), die Versionsnummer der Tabelle bleibt intern |
 | Credentials | `MDM NanoMDM API`, `MDM Automation DB`, `ntfy-publisher` |
 
 Fehlerfälle:
@@ -70,8 +76,8 @@ Datei `mdm-lockscreen-text-aendern.json` · Formular `https://n8n.prod.homeserve
 | | |
 |---|---|
 | Auslöser | Formular mit einem Textfeld |
-| Ablauf | Text prüfen (1 bis 300 Zeichen), `profile_state.version` um 1 erhöhen und Text speichern, das Profil für **alle** aktiven Geräte beanspruchen (`type = Device`), je Gerät `InstallProfile` einreihen, Status vermerken, Ergebnis aus der Datenbank lesen |
-| Ergebnis | Seite im Formular und ntfy-Meldung: „Version N: x von y Geräten eingereiht, z fehlgeschlagen“. Die Quittungen der Geräte vermerkt Workflow 1 |
+| Ablauf | Text prüfen (1 bis 300 Zeichen), `profile_state.version` um 1 erhöhen und Text speichern, das Profil für alle aktiven Geräte beanspruchen, deren Konfiguration `lockscreen` enthält (heute Ausbildung-Schwimmtraining), je Gerät `InstallProfile` einreihen, Status vermerken, Ergebnis aus der Datenbank lesen |
+| Ergebnis | Seite im Formular und ntfy-Meldung: „Version N: x von y iPads mit Sperrbildschirm-Profil eingereiht, z fehlgeschlagen“. Die Quittungen der Geräte vermerkt Workflow 1 |
 | Credentials | `MDM Formulare`, `MDM NanoMDM API`, `MDM Automation DB`, `ntfy-publisher` |
 
 Fehlerfälle: leerer oder zu langer Text → Hinweis im Formular, nichts geändert. Geräte, die gerade nicht erreichbar sind, bekommen den Befehl beim nächsten Check-in (er liegt in der Warteschlange).
@@ -195,21 +201,22 @@ Datei `mdm-app-installieren.json` · Formular `https://n8n.prod.homeserver/form/
 
 | | |
 |---|---|
-| Zweck | Pflegt die Soll-Liste der Apps (alle iPads oder einzelne) und lässt sie ohne Apple-ID installieren. Das eigentliche Installieren, die Lizenzen und die Erlaubt-Liste übernimmt [Workflow 14](#14-apps-abgleichen). Auf beaufsichtigten iPads sind nur Apps der Liste sichtbar |
-| Katalog | Tabelle `automation.app_catalog` (App-Store-ID, Name, Bundle-ID, `config`). Start: ntfy `1625396347`, DLRG Trainer `1659881569`, Microsoft Teams `1113153706`, Bitwarden `1137397744`, Mattermost `1257222717`. `standard = true` heißt: Soll auf allen iPads (heute ntfy, DLRG Trainer, Bitwarden, Mattermost). Zusätzliche Apps einzelner iPads stehen in `automation.ipad_app`. Teams und Authenticator sind nur im Katalog |
-| iPads | Die Gruppen des Dropdowns (`Kleines Becken`, …) und ihre Seriennummern liest der Node `iPads lesen` aus `automation.ipad_group` und `automation.ipad` ([Pflege](300v0-mdm-betrieb.md#ipad-liste-pflegen)). Eine Gruppe ohne iPad lehnt das Formular ab |
+| Zweck | Pflegt die Soll-Liste der Apps (alle iPads, eine Konfiguration, eine Gruppe oder einzelne iPads) und lässt sie ohne Apple-ID installieren. Das eigentliche Installieren, die Lizenzen und die Erlaubt-Liste übernimmt [Workflow 14](#14-apps-abgleichen). Auf beaufsichtigten iPads sind nur Apps der Liste sichtbar |
+| Katalog | Tabelle `automation.app_catalog` (App-Store-ID, Name, Bundle-ID, `config`). Start: ntfy `1625396347`, DLRG Trainer `1659881569`, Microsoft Teams `1113153706`, Bitwarden `1137397744`, Mattermost `1257222717`. Standard-Apps stehen je Konfiguration in `automation.config_app` (Ausbildung-Schwimmtraining: ntfy, DLRG Trainer, Bitwarden, Mattermost; Small Config: keine). Zusätzliche Apps einzelner iPads stehen in `automation.ipad_app`. Teams und Authenticator sind nur im Katalog |
+| iPads | Die Konfigurationen (`Ausbildung-Schwimmtraining`, `Small Config`) und Gruppen des Dropdowns (`Kleines Becken`, …) und ihre Seriennummern liest der Node `iPads lesen` aus `automation.ipad_config`, `automation.ipad_group` und `automation.ipad` ([Pflege](300v0-mdm-betrieb.md#ipad-liste-pflegen)). Eine Konfiguration oder Gruppe ohne iPad lehnt das Formular ab. `Alle iPads` macht eine App zur Standard-App aller Konfigurationen, auch von Small Config; nur für die Ausbildung `Ausbildung-Schwimmtraining` wählen |
 | App-Konfiguration | Die Spalte `config` (JSON) wird als Managed App Configuration im `InstallApplication`-Befehl (`Configuration`) mitgesendet. Bitwarden bekommt `baseEnvironmentUrl = https://vault-tech.pkr-lab.de` (Bitwarden-Doku, Abschnitt Mobile-Apps; der Wert braucht das Präfix `https://`). Ändern: `UPDATE automation.app_catalog SET config = … WHERE adam_id = …`, danach im Formular die App erneut installieren. Prüfen: MDM-Befehl `ManagedApplicationConfiguration` mit der Bundle-ID. Passwörter oder Benutzernamen lassen sich so nicht eintragen, nur das, was die App als Konfigurationsschlüssel kennt |
 | Auslöser | Formular: App aus der Liste, „Alle Apps der Liste“ oder „Andere App“ (App-Store-ID oder Link), optional Seriennummer |
 | Neue App | Der Workflow fragt Name, Bundle-ID und Preis bei der iTunes-Lookup-API ab (öffentlich, ohne Anmeldung), lehnt bezahlte und iPad-untaugliche Apps ab und nimmt die App in den Katalog auf. Eine neue App muss vorher in Apple Business unter „Apps und Bücher“ abgerufen sein |
-| Ablauf | Installieren: App in die Soll-Liste eintragen (`Alle iPads` setzt `app_catalog.standard`, sonst eine Zeile je Seriennummer in `ipad_app`), dann Workflow 14 starten. Der Abgleich weist die Lizenz gerätegebunden zu, reiht `InstallApplication` ein und berechnet die Erlaubt-Liste neu. Deinstallieren: App aus der Soll-Liste nehmen, `RemoveApplication` für die gewählten iPads einreihen, danach den Abgleich starten. Eine Standard-App lässt sich nur über `Alle iPads` deinstallieren, für einzelne iPads lehnt das Formular ab. Web-Links gehen als Profil `webclip-*` direkt an die iPads |
+| Ablauf | Installieren: App in die Soll-Liste eintragen (`Alle iPads`: Standard-App aller Konfigurationen, eine Konfiguration: ihre Standard-App, beides in `config_app`; Gruppe oder einzelnes iPad: eine Zeile je Seriennummer in `ipad_app`, außer die App ist dort schon Standard), dann Workflow 14 starten. Der Abgleich weist die Lizenz gerätegebunden zu, reiht `InstallApplication` ein und berechnet die Erlaubt-Liste neu. Deinstallieren: App aus der Soll-Liste nehmen, `RemoveApplication` für die gewählten iPads einreihen, danach den Abgleich starten. Eine Standard-App lässt sich nur über ihre Konfiguration oder `Alle iPads` deinstallieren, für Gruppen und einzelne iPads lehnt das Formular ab und nennt die Konfiguration. Web-Links gehen als Profil `webclip-*` direkt an die iPads |
 | Systemapps | Immer erlaubt: App Store, Einstellungen, Safari, Fotos (ansehen), Dateien, Uhr. Die Kamera-App ist nicht in der Liste. Die Liste steht als `SYSTEM_APPS` in `automation.profile_state` (Zeile `app-allowlist`) |
-| Neue Geräte | Das Profil `app-allowlist` geht über Workflow 1 automatisch an jedes neu angemeldete iPad. Die Standard-Apps installiert der Abgleich (Workflow 14), den die Grundeinrichtung startet |
+| Neue Geräte | Das Profil `app-allowlist` geht über Workflow 1 automatisch an jedes neu angemeldete iPad, dessen Konfiguration es enthält (heute Ausbildung-Schwimmtraining). Eine geänderte Liste geht ebenfalls nur an diese iPads. Die Standard-Apps installiert der Abgleich (Workflow 14), den die Grundeinrichtung startet |
 | Ergebnis | Seite im Formular und ntfy-Meldung auf `Home-Lab-MDM` |
 | Credentials | `MDM Formulare`, `MDM NanoMDM API`, `MDM Automation DB`, `Apple Apps Token`, `ntfy-publisher` |
 
 Wichtig:
 - **Die Liste wirkt nur auf beaufsichtigten Geräten** (Apple: `allowListedAppBundleIDs` verlangt Aufsicht). Auf einem manuell angemeldeten iPad wird sie ignoriert. Apple hat den Schlüssel ab iOS 27 als veraltet markiert (Ersatz: deklaratives Management `com.apple.configuration.app.settings`); er funktioniert weiter, bis Apple ihn entfernt.
 - **Einstellungen muss in der Liste bleiben**, sonst kommt auf dem iPad niemand mehr ans WLAN. Wer die Systemapps ändert, ändert `SYSTEM_APPS` in der Datenbank und löst über das Formular eine Aktualisierung aus.
+- **iPads ohne Konfiguration gleicht Workflow 14 nicht ab.** Eine App für ein solches iPad steht zwar in `ipad_app`, installiert wird sie erst, wenn das iPad in `automation.ipad` einer Gruppe mit Konfiguration zugeordnet ist.
 - „Alle Apps der Liste“ trägt alle freigegebenen Katalog-Apps für die gewählten iPads in die Soll-Liste ein. Ein frisch eingerichtetes iPad bekommt die Standard-Apps vom Abgleich, ein manuelles Nachziehen ist nicht mehr nötig.
 - Die Aufrufe der Lizenz-API sind nach Dritt-Quellen gebaut und noch nicht mit einem echten Token getestet. Bei Abweichungen im Antwortformat den Node `Lizenz zuweisen` in Workflow 14 anpassen.
 
@@ -225,8 +232,8 @@ Dieser Weg ist im Formular `mdm-auftrag` und im Mail-Auftrag aufgegangen ([Workf
 |---|---|
 | Zweck | Setzt das Hintergrundbild (Sperr- und Home-Bildschirm) und verhindert, dass Nutzer es ändern |
 | Startbild | `profiles/ipad-wallpaper.png` (2048 × 2732, DLRG Andernach). Bei leerer Datenbank wird es in `automation.profile_state` (Zeile `wallpaper`) übernommen |
-| Neue Geräte | Das Bild und die Sperre (`wallpaper`, `wallpaper-lock`) gehen über Workflow 1 automatisch an jedes neu angemeldete iPad |
-| Eingabe | PNG oder JPG, bis 4 MB, empfohlen 2048 × 2732. Bei „Alle iPads“ wird das Bild in `profile_state` gespeichert, die Version erhöht und für alle Geräte beansprucht, bei einzelnen iPads geht der `Settings`-Befehl direkt an diese |
+| Neue Geräte | Das Bild und die Sperre (`wallpaper`, `wallpaper-lock`) gehen über Workflow 1 automatisch an jedes neu angemeldete iPad, dessen Konfiguration sie enthält (heute Ausbildung-Schwimmtraining) |
+| Eingabe | PNG oder JPG, bis 4 MB, empfohlen 2048 × 2732. Bei „Alle iPads“ wird das Bild in `profile_state` gespeichert, die Version erhöht und für alle Geräte beansprucht, deren Konfiguration den Hintergrund enthält, bei einzelnen iPads geht der `Settings`-Befehl direkt an diese |
 | Reihenfolge | Der Bild-Befehl wird vor der Sperre eingereiht (sortiert nach `kind`), damit die Sperre ihn nicht verhindert. Das Profil `wallpaper-lock` (`allowWallpaperModification = false`) wird mitgesendet |
 
 Wichtig:
@@ -244,20 +251,21 @@ Datei `mdm-auftrag-per-mail.json` · IMAP-Ordner `Ausbildung-Ipads` und Formular
 |---|---|
 | Zweck | Eine Mail oder das Formular ändert das Hintergrundbild, sendet eine Push-Mitteilung, sperrt iPads mit Nachricht und installiert Apps auf einem, mehreren oder allen iPads. Er ersetzt die früheren Einzelformulare für Mitteilung, Sperren, Hintergrundbild und Textdatei (Abschnitte 8, 9 und 11 beschreiben nur noch die Funktionen); das Ziel ist wählbar, die Eingabe kommt aus einer Mail oder dem Formular. Die Installation einer App läuft wie in Workflow 10 über die Soll-Liste |
 | Auslöser | Ungelesene Mail im Ordner `Ausbildung-Ipads` von den Absendern aus `sender` (Node `Konfiguration`, zusätzlich im IMAP-Filter des Triggers). Der Betreff spielt keine Rolle |
-| Auslöser Formular | Formular `mdm-auftrag` hinter Basic Auth (Credential `MDM Formulare`, wie die anderen Formulare). Felder: iPads (Checkboxen `Alle iPads` und die Gruppen `Kleines Becken`, `Grosses Becken`, `Vorstands-Tisch`), Einzelne iPads (Checkboxen mit den Namen aus `automation.ipad`), Seriennummern (kommagetrennt), Hintergrundbild (Upload), Push-Nachricht, -Titel und -Dringlichkeit, Sperrbildschirm-Nachricht und -Telefon, Sperren bestaetigen (Ja, jetzt sperren), App installieren (Dropdown mit den Katalog-Apps) und Andere App (App-Store-ID oder Link, nicht zusammen mit dem Dropdown). Alles außer der Auswahl ist optional, mindestens eine Aktion nötig. Das Formular erzeugt denselben Plan wie die Mail, ab dem Node `Auftrag lesen` laufen beide Wege gemeinsam. Das Ergebnis erscheint zusätzlich als Antwortseite |
+| Auslöser Formular | Formular `mdm-auftrag` hinter Basic Auth (Credential `MDM Formulare`, wie die anderen Formulare). Felder: iPads (Checkboxen `Alle iPads`, die Konfigurationen `Ausbildung-Schwimmtraining`, `Small Config` und die Gruppen `Kleines Becken`, `Grosses Becken`, `Vorstands-Tisch`), Einzelne iPads (Checkboxen mit den Namen aus `automation.ipad`), Seriennummern (kommagetrennt), Hintergrundbild (Upload), Push-Nachricht, -Titel und -Dringlichkeit, Sperrbildschirm-Nachricht und -Telefon, Sperren bestaetigen (Ja, jetzt sperren), App installieren (Dropdown mit den Katalog-Apps) und Andere App (App-Store-ID oder Link, nicht zusammen mit dem Dropdown). Alles außer der Auswahl ist optional, mindestens eine Aktion nötig. Das Formular erzeugt denselben Plan wie die Mail, ab dem Node `Auftrag lesen` laufen beide Wege gemeinsam. Das Ergebnis erscheint zusätzlich als Antwortseite |
 | Eingabe Mail | Genau ein JSON-Anhang, dazu optional ein Bild (PNG oder JPG, bis 4 MB). Felder: `ipads` (Pflicht), `push`, `sperrbildschirm` (Sperren mit Nachricht), `app`, optional `hintergrund: false` zum Ignorieren des Bildes. Mindestens eine Aktion nötig, unbekannte Felder lehnt der Workflow ab, damit sich Tippfehler nicht still verlieren |
-| Ziel | `ipads` ist eine Liste aus Gruppenschlüsseln oder -namen (`kleines-becken`, `grosses-becken`, `vorstands-tisch`), iPad-Namen (`automation.ipad.name`), einer Seriennummer oder `"alle"`. Schreibweise (Groß-/Kleinschreibung, Umlaute, Leerzeichen statt Bindestrich) wird normalisiert. Gruppen und Seriennummern stehen in der Datenbank (`automation.ipad_group`, `automation.ipad`, Pflege: [300v0](300v0-mdm-betrieb.md#ipad-liste-pflegen)); der Node `iPads lesen` holt sie bei jedem Lauf. Eine Gruppe ohne iPad lehnt der Workflow ab |
-| Hintergrund | Bild als Anhang. Bei `alle` wie Workflow 11: Bild in `profile_state` (Zeile `wallpaper`) speichern, Version erhöhen, für alle Geräte beanspruchen. Bei einzelnen iPads geht der `Settings`-Befehl direkt an diese Geräte, `profile_state` bleibt unverändert |
+| Ziel | `ipads` ist eine Liste aus Konfigurationen (`ausbildung-schwimmtraining`, `small-config`), Gruppenschlüsseln oder -namen (`kleines-becken`, `grosses-becken`, `vorstands-tisch`), iPad-Namen (`automation.ipad.name`), einer Seriennummer oder `"alle"`. Schreibweise (Groß-/Kleinschreibung, Umlaute, Leerzeichen statt Bindestrich) wird normalisiert. Gruppen und Seriennummern stehen in der Datenbank (`automation.ipad_group`, `automation.ipad`, Pflege: [300v0](300v0-mdm-betrieb.md#ipad-liste-pflegen)); der Node `iPads lesen` holt sie bei jedem Lauf. Eine Gruppe ohne iPad lehnt der Workflow ab |
+| Hintergrund | Bild als Anhang. Bei `alle` wie Workflow 11: Bild in `profile_state` (Zeile `wallpaper`) speichern, Version erhöhen, für alle Geräte beanspruchen, deren Konfiguration den Hintergrund enthält. Bei einzelnen iPads geht der `Settings`-Befehl direkt an diese Geräte, `profile_state` bleibt unverändert |
 | Sperren | `sperrbildschirm` als Text oder `{nachricht, telefon}` (Nachricht 1 bis 300 Zeichen, Telefonnummer optional). Sendet wie Workflow 9 den MDM-Befehl `DeviceLock`: Das iPad sperrt sich sofort und zeigt die Nachricht auf dem Sperrbildschirm, entsperrt wird mit dem Code des iPads. Der Befehl geht als letzter ein, nach Bild und App. Der dauerhafte Footer-Text (Workflow 2) lässt sich per Mail nicht ändern |
 | Push | `push` als Text oder `{nachricht, titel, dringlichkeit}` (`normal`, `hoch`, `dringend`). Läuft über ntfy-JSON-Publish wie Workflow 8 |
-| App | `app` als Katalogname, App-Store-ID oder App-Store-Link. Der Name darf Groß-/Kleinschreibung ignorieren und ein eindeutiger Teil ab vier Zeichen genügt (`Authenticator` findet `Microsoft Authenticator`, `Microsoft` ist mehrdeutig und wird abgelehnt). Die App kommt in die Soll-Liste (bei `alle` als Standard-App, sonst nur für die gewählten iPads) und Workflow 14 installiert sie mit Lizenz und aktualisiert die Erlaubt-Liste; eine neue ID wird über die iTunes-Lookup-API geprüft und in den Katalog aufgenommen. Eine App je Mail. Das Ergebnis der Installation kommt als eigene ntfy-Meldung von Workflow 14 |
+| App | `app` als Katalogname, App-Store-ID oder App-Store-Link. Der Name darf Groß-/Kleinschreibung ignorieren und ein eindeutiger Teil ab vier Zeichen genügt (`Authenticator` findet `Microsoft Authenticator`, `Microsoft` ist mehrdeutig und wird abgelehnt). Die App kommt in die Soll-Liste (bei `alle` als Standard-App aller Konfigurationen, bei einer Konfiguration als ihre Standard-App, sonst nur für die gewählten iPads) und Workflow 14 installiert sie mit Lizenz und aktualisiert die Erlaubt-Liste; eine neue ID wird über die iTunes-Lookup-API geprüft und in den Katalog aufgenommen. Eine App je Mail. Das Ergebnis der Installation kommt als eigene ntfy-Meldung von Workflow 14 |
 | Ergebnis | ntfy-Meldung auf `Home-Lab-MDM` mit Zählung je Aktion. Fehler (Absender, JSON, Ziel, Bild) ebenfalls dort, mit hoher Priorität |
 | Credentials | `Netcup Automation`, `MDM Formulare`, `MDM NanoMDM API`, `MDM Automation DB`, `ntfy-publisher` |
 
 Wichtig:
 - **ntfy adressiert kein einzelnes iPad.** Ohne `ntfy_topic` an der Gruppe geht die Mitteilung an `Home-Lab-iPad`, also an alle iPads, mit dem Gruppennamen im Titel. Für Mitteilungen nur an eine Gruppe bekommt sie ein eigenes Topic: in der ntfy-App dieser iPads abonnieren, Leserecht für den Benutzer `ipad` und Schreibrecht für `ntfy-publisher` einrichten, dann `UPDATE automation.ipad_group SET ntfy_topic = '…' WHERE key = '…'`.
 - **Neue Gruppe oder neuer iPad-Name:** Neben dem Datenbankeintrag braucht das Formular eine Checkbox-Option mit demselben Namen (Node `Formular Auftrag`, Workflow 10 zusätzlich im Dropdown `iPads`). Per Mail genügt der Datenbankeintrag.
-- **Die Erlaubt-Liste gilt immer für alle iPads**, auch wenn die App nur auf einem installiert wird (Workflow 10 verhält sich genauso).
+- **Die Erlaubt-Liste gilt für alle iPads, deren Konfiguration sie enthält** (heute Ausbildung-Schwimmtraining), auch wenn die App nur auf einem installiert wird (Workflow 10 verhält sich genauso). Small Config hat keine Erlaubt-Liste, dort sind alle Apps sichtbar.
+- **`alle` heißt bei Push und Sperren wirklich alle iPads und bei einer App Standard-App aller Konfigurationen**, beides auch für Small Config. Nur für die Ausbildung `ausbildung-schwimmtraining` angeben.
 - Ein einzelnes iPad mit eigenem Bild oder Text wird beim nächsten Ändern für `alle` (Formular oder Mail) überschrieben.
 - Kommen mehrere Mails gleichzeitig an, verarbeitet der Workflow nur die erste. Für die übrigen kommt eine ntfy-Fehlermeldung mit der Bitte, erneut zu senden.
 - Wirkt wie die Formulare nur auf beaufsichtigten iPads.
@@ -272,10 +280,10 @@ Datei `mdm-ipads-herunterfahren.json` · Zeitplan jeden Donnerstag 19:30 Uhr (`3
 
 | | |
 |---|---|
-| Zweck | Fährt alle angemeldeten iPads automatisch herunter |
+| Zweck | Fährt die angemeldeten iPads der Konfigurationen mit `shutdown_weekly = true` automatisch herunter (heute nur Ausbildung-Schwimmtraining, Small Config nicht) |
 | Auslöser | Zeitplan `Donnerstag 19:30`. Kein Formular, kein manueller Weg |
-| Ablauf | Alle aktiven Geräte-Enrollments aus der Datenbank lesen (wie „alle iPads“), je Gerät den MDM-Befehl `ShutDownDevice` über `PUT /v1/enqueue/<id>` bei NanoMDM einreihen, Ergebnis auswerten |
-| Ergebnis | ntfy auf `Home-Lab-MDM`: „n von m iPad(s) erhalten den Befehl“. Scheitert der Push oder das Einreihen, Meldung mit hoher Priorität. Ist kein iPad angemeldet, kommt ebenfalls eine Meldung |
+| Ablauf | Die aktiven Geräte-Enrollments dieser Konfigurationen aus der Sicht `enrollment_config` lesen, je Gerät den MDM-Befehl `ShutDownDevice` über `PUT /v1/enqueue/<id>` bei NanoMDM einreihen, Ergebnis auswerten |
+| Ergebnis | ntfy auf `Home-Lab-MDM`: „n von m iPad(s) erhalten den Befehl“. Scheitert der Push oder das Einreihen, Meldung mit hoher Priorität. Gehört kein angemeldetes iPad zu einer solchen Konfiguration, kommt ebenfalls eine Meldung |
 | Credentials | `MDM Automation DB`, `MDM NanoMDM API`, `ntfy-publisher` |
 
 Wichtig:
@@ -294,20 +302,21 @@ Datei `mdm-apps-abgleichen.json` · Zeitplan täglich 18:00 Uhr (Europe/Berlin) 
 | | |
 |---|---|
 | Zweck | Die einzige Stelle, die Apps auf iPads bringt. Sie vergleicht den Ist-Zustand jedes iPads mit der Soll-Liste, installiert Fehlendes und hält die Erlaubt-Liste aktuell |
-| Soll | Standard-Apps (`app_catalog.standard`) plus Apps einzelner iPads (`ipad_app`). Die Erlaubt-Liste ist global: Systemapps plus alle Apps, die irgendwo Soll sind |
-| Ist | Der Workflow fordert bei allen angemeldeten iPads `InstalledApplicationList` an, wartet 4 Minuten, liest die Antworten aus `public.command_results` und speichert sie in `ipad_app_ist` (Bundle-ID, Name, Version) |
-| Vergleich | Je iPad: fehlt eine Soll-App, wird sie installiert. Eine App, die nicht `com.apple.*` ist und nicht im Soll dieses iPads steht, gilt als zusätzlich und wird gemeldet |
+| Soll | Je iPad die Standard-Apps seiner Konfiguration (`config_app`) plus seine eigenen Apps (`ipad_app`). Die Erlaubt-Liste gibt es einmal: Systemapps plus alle Apps, die bei einer Konfiguration mit dem Profil `app-allowlist` Soll sind (Sicht `allowlist_app`) |
+| Ist | Der Workflow fordert bei allen angemeldeten iPads mit Konfiguration `InstalledApplicationList` an, wartet 4 Minuten, liest die Antworten aus `public.command_results` und speichert sie in `ipad_app_ist` (Bundle-ID, Name, Version) |
+| Vergleich | Je iPad: fehlt eine Soll-App, wird sie installiert. Eine App, die nicht `com.apple.*` ist und nicht im Soll dieses iPads steht, gilt als zusätzlich und wird gemeldet, aber nur bei Konfigurationen mit `remove_extra_apps = true` (Ausbildung-Schwimmtraining). Bei Small Config fasst der Abgleich nur fehlende Apps an |
+| Ohne Konfiguration | iPads ohne Konfiguration werden nicht abgefragt und nicht verändert. Das Formular nennt sie, der Zeitplan nicht (die Grundeinrichtung meldet sie einmal) |
 | Installieren | Lizenz je App gerätegebunden zuweisen (`POST /mdm/v2/assets/associate` mit den Seriennummern der iPads, denen sie fehlt), danach `InstallApplication` je iPad und App. Eine App, die in Apple Business nicht abgerufen ist, wird gemeldet und übersprungen |
-| Entfernen | Zusätzliche Apps werden nur entfernt (`RemoveApplication`), wenn das Formular mit Modus `Installieren und Entfernen` läuft oder `automation.setting` `abgleich_entfernen` auf `ja` steht. Standard ist `nein`: nur melden |
-| Erlaubt-Liste | `app_catalog.enabled` wird aus dem Soll abgeleitet, danach das Profil `app-allowlist` neu berechnet und bei Änderung an alle iPads gesendet |
+| Entfernen | Zusätzliche Apps (nur bei `remove_extra_apps`) werden nur entfernt (`RemoveApplication`), wenn das Formular mit Modus `Installieren und Entfernen` läuft oder `automation.setting` `abgleich_entfernen` auf `ja` steht. Standard ist `nein`: nur melden |
+| Erlaubt-Liste | `app_catalog.enabled` wird aus `allowlist_app` abgeleitet, danach das Profil `app-allowlist` neu berechnet und bei Änderung an alle iPads gesendet, deren Konfiguration es enthält |
 | Nicht geprüft | Ein gesperrtes iPad (`NotNow`) oder ein iPad ohne Antwort zählt als nicht geprüft, nie als „App fehlt“. Der nächste Lauf holt es nach |
 | Auslöser | Zeitplan täglich 18:00 (meldet nur bei Abweichungen oder Problemen), Formular mit Modus `Nur melden`, `Installieren` oder `Installieren und Entfernen` (meldet immer), Aufruf durch andere Workflows |
 | Ergebnis | ntfy auf `Home-Lab-MDM` mit den Abweichungen je iPad, den eingereihten Installationen und Problemen |
 | Credentials | `MDM Formulare`, `MDM NanoMDM API`, `MDM Automation DB`, `Apple Apps Token`, `ntfy-publisher` |
 
 Wichtig:
-- **Neue Tabellen in der laufenden Datenbank:** `automation-schema.sql` läuft nur beim ersten Start der Datenbank. Für den bestehenden Cluster legt `scripts/mdm-migrate-abgleich.sh` die Spalte `standard` und die Tabellen `ipad_app` und `ipad_app_ist` an, mehrfaches Ausführen ist unschädlich.
-- **Erster Lauf immer mit `Nur melden`**, damit zu sehen ist, welche iPads welche Apps bekommen würden. Das gilt besonders nach dem Hinzufügen einer Standard-App, weil sie auf alle iPads kommt.
+- **Neue Tabellen in der laufenden Datenbank:** `automation-schema.sql` läuft nur beim ersten Start der Datenbank. Für den bestehenden Cluster legt `scripts/mdm-migrate-abgleich.sh` die Spalte `standard` und die Tabellen `ipad_app` und `ipad_app_ist` an, danach `scripts/mdm-migrate-konfig.sh` die Konfigurationen ([300v0](300v0-mdm-betrieb.md#konfigurationen)). Mehrfaches Ausführen ist bei beiden unschädlich.
+- **Erster Lauf immer mit `Nur melden`**, damit zu sehen ist, welche iPads welche Apps bekommen würden. Das gilt besonders nach dem Hinzufügen einer Standard-App, weil sie auf alle iPads der Konfiguration kommt.
 - **Katalog und iPad müssen übereinstimmen:** Meldet ein iPad eine andere Bundle-ID als der Katalog (so war Mattermost zuerst als `com.mattermost.rnbeta` eingetragen, installiert war `com.mattermost.rn`), taucht die App im Abgleich als fehlend und zugleich als zusätzlich auf. Dann `bundle_id` im Katalog korrigieren.
 - Der Workflow wird von den anderen Workflows über die feste Workflow-ID aufgerufen (Node `Abgleich starten`). Bei einem Neuimport in n8n die ID dort anpassen.
 - Wirkt wie die übrigen App-Workflows nur auf beaufsichtigten iPads.
