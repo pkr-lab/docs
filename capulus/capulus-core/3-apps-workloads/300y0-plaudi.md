@@ -2,7 +2,7 @@
 
 > **Cluster:** PROD · Ordner `argocd/apps/prod/plaudi/` · URL `https://plaudi-prod.pkr-lab.de` (extern, Cloudflare Tunnel), `plaudi.prod.homeserver` (intern). `kubectl`-Befehle für PROD laufen per `ssh ubuntu@192.168.178.99 "sudo k3s kubectl …"` ([Zugriff je Cluster](../../capulus-ansible/a-betriebssystem/a0010-overview.md#kubectl-zugriff-je-cluster)).
 
-Selbst gehosteter Chat mit eigenem Verlauf je Chat, Anzeige von Nutzungslimit und Kontext und automatischem Wechsel zwischen mehreren API-Konten. Ein einzelner Node-Prozess mit SQLite, Quellcode und Entwicklerdoku im Repo [pkr-lab/chatbot](https://github.com/pkr-lab/chatbot). Hier steht nur der Betrieb im Cluster.
+Selbst gehosteter Chat mit eigenem Verlauf je Chat, Anzeige von Nutzungslimit und Kontext und automatischem Wechsel zwischen mehreren API-Konten. Die Antworten kommen wahlweise von der Anthropic-API, aus einem Claude-Abo oder von einem eigenen Ollama-Rechner ([Betrieb mit Ollama](#betrieb-mit-ollama)). Ein einzelner Node-Prozess mit SQLite, Quellcode und Entwicklerdoku im Repo [pkr-lab/chatbot](https://github.com/pkr-lab/chatbot). Hier steht nur der Betrieb im Cluster.
 
 ## Aufbau
 
@@ -35,9 +35,33 @@ Die Mail-Code-Prüfung bleibt in Plaudi. Das Bestätigungstoken von ticket-gate 
 | `TRUST_PROXY` | `2` | zwei Proxys davor (Traefik, cloudflared), damit die Limits die echte IP sehen |
 | `MAIL_TRANSPORT` / `MAIL_WEBHOOK_URL` | `webhook` / `https://ticket-gate-tech.pkr-lab.de/v1/mail` | |
 | `MAIL_FROM` | `Plaudi <info@pkr-service.de>` | wird von ticket-gate ignoriert, dort gilt `SMTP_FROM` mit `MAIL_RELAY_FROM_NAME` |
+| `AI_BACKEND` | leer (automatisch) | `api`, `subscription` oder `ollama`. Ohne Angabe gilt `api`, wenn ein Schlüssel gesetzt ist, sonst `subscription` |
 | `API_KEY` (Secret) | Anthropic-API-Schlüssel | mehrere Konten über `API_KEYS` möglich |
 | `ADMIN_EMAIL` (Secret) | erster Administrator | wird bei jedem Start sichergestellt |
 | `MAIL_WEBHOOK_TOKEN` (Secret) | Bearer-Token für den Mail-Endpunkt | muss dem `MAIL_RELAY_TOKEN` in ticket-gate entsprechen |
+
+## Betrieb mit Ollama
+
+Mit `AI_BACKEND=ollama` beantwortet Plaudi Nachrichten über einen Ollama-Server im eigenen Netz, etwa den Desktop-PC `ollama-pc` ([300g0](300g0-ollama.md)). Es braucht weder API-Schlüssel noch Konto bei Anthropic, die Chatinhalte verlassen das eigene Netz nicht. Ablauf, Unterschiede zum API-Betrieb und Fehlermeldungen stehen in `docs/ollama.md` im Chatbot-Repo, hier nur die Konfiguration im Cluster.
+
+| Variable | Standard | Hinweis |
+|---|---|---|
+| `AI_BACKEND` | – | auf `ollama` setzen |
+| `OLLAMA_URL` | `http://127.0.0.1:11434` | Adresse des Ollama-Servers, muss aus dem Pod erreichbar sein |
+| `OLLAMA_MODEL` | `gemma3:27b-it-q8_0` | Modell, muss auf dem Rechner mit `ollama pull` vorhanden sein |
+| `OLLAMA_NUM_CTX` | `16384` | Kontextfenster, bestimmt auch das Verlaufsbudget (`MAX_CONTEXT_CHARS`) |
+| `OLLAMA_KEEP_ALIVE` / `OLLAMA_TEMPERATURE` | `30m` / `0.6` | Verweildauer des Modells im Speicher, Temperatur |
+| `OLLAMA_WAKE_URL` | leer | Wake-Dienst, der `POST` mit `{"target": "<Ziel>"}` annimmt. Ohne ihn scheitert die Antwort, solange der Rechner schläft |
+| `OLLAMA_WAKE_TOKEN` (Secret) | leer | Bearer-Token des Wake-Dienstes |
+| `OLLAMA_WAKE_TARGET` | `ollama-pc` | Ziel im Wake-Dienst |
+| `OLLAMA_WAKE_TIMEOUT_SECONDS` / `OLLAMA_LOAD_TIMEOUT_SECONDS` | `180` / `900` | Wartezeit auf den Rechner nach dem Wecken und auf das Laden des Modells |
+
+- Das Token gehört als versiegelter Wert in das SealedSecret `plaudi-secrets`, nicht in die `values.yaml`.
+- Das erste Laden eines großen Modells dauert mehrere Minuten, die Statusmeldungen „Der Rechner wird geweckt …“ und „Das Modell wird geladen …“ erscheinen im Denken-Bereich der Antwort.
+- Es gibt keine Nutzungslimits und keinen Kontowechsel, die Anzeige zeigt nur, ob der Rechner zuletzt erreichbar war.
+- Schläft der Rechner nach der Antwort wieder ein, bricht eine laufende Antwort ab. Auto-Suspend und `OLLAMA_KEEP_ALIVE` aufeinander abstimmen.
+
+---
 
 ## Inbetriebnahme
 
@@ -77,4 +101,8 @@ Die Mail-Code-Prüfung bleibt in Plaudi. Das Bestätigungstoken von ticket-gate 
 | Pod startet nicht, „ADMIN_EMAIL“ fehlt | `secrets.enabled: false` | `scripts/seal-plaudi.sh` ausführen |
 | Kein Code in der Mail | ticket-gate ohne Endpunkt (`404`), Token falsch (`401`), Limit (`429`) | `kubectl -n ticket-gate logs deploy/ticket-gate` (TECH), Log von Plaudi: „Mail-Webhook antwortete mit Status …“ |
 | Anmeldung meldet Herkunft abgelehnt | Proxy ändert den `Host`-Header | Ingress und Tunnel prüfen, `Host` muss `plaudi-prod.pkr-lab.de` bleiben |
+| „nicht erreichbar und es ist kein Wecken eingerichtet“ | Ollama-Rechner schläft, `OLLAMA_WAKE_URL` fehlt | Wake-Dienst eintragen oder Rechner starten |
+| „Das Wecken des Rechners ist fehlgeschlagen (Status 401/403)“ | Wake-Token falsch oder Ziel nicht erlaubt | `OLLAMA_WAKE_TOKEN` und `OLLAMA_WAKE_TARGET` prüfen |
+| „nach dem Wecken nicht rechtzeitig bereit“ | Wake-on-LAN im BIOS aus oder Ollama-Dienst startet nicht | BIOS prüfen, `systemctl status ollama` auf dem Rechner, `OLLAMA_WAKE_TIMEOUT_SECONDS` erhöhen |
+| „Modell … nicht vorhanden“ | Modell nicht heruntergeladen | Auf dem Rechner `ollama pull <Modell>` |
 | Alle Nutzer teilen sich das Anmelde-Limit | `TRUST_PROXY` passt nicht zur Zahl der Proxys | Wert in `values.yaml` anpassen |
