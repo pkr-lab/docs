@@ -12,10 +12,11 @@ Das projektübergreifende Kapitel ist die [zentrale Fehlersuche](../capulus/capu
 |---|---|---|
 | Logging-Modul (`Initialize-Logger`) | `C:\Users\Public\10020115_WinScripts\Logs\log_JJJJ-MM-TT.log` | alle Skripte, die `Logging.psm1` nutzen, mit Kopfzeile `+++ <Skriptname> +++` bei jedem Skriptwechsel |
 | Update-Skript | `...\Logs\update_JJJJ-MM-TT_HH-mm-ss.log` | der Hintergrundlauf der Updates, eigene Datei je Lauf (Größenlimit 10 MB) |
+| Startskript | `...\Logs\startup_JJJJ-MM-TT_HH-mm-ss.log` | Hintergrund, Sperrbildschirm und alle Update-Schritte des Windows-Starts, eine Datei je Lauf (Größenlimit 10 MB) |
 | Watchdog | `...\Logs\log_JJJJ-MM-TT_HH-mm-ss.log` | der Watchdog nutzt ebenfalls `Logging.psm1`, aber mit Zeitstempel im Dateinamen, eine Datei je Lauf |
 | Rotation | `<Logdatei>.<Zeitstempel>.bak` | ab 5 MB (Standard) wird die Datei verschoben und neu begonnen |
 | Konsole | farbig: ERROR rot, WARN gelb, INFO cyan, DEBUG grau | nur bei sichtbarem Fenster. Der Watchdog-Task startet versteckt (`-WindowStyle Hidden`) |
-| Windows | Aufgabenplanung → Aufgabe `GPO-Watchdog` → Verlauf | zeigt nur, ob der Start gelang, nicht den Inhalt |
+| Windows | Aufgabenplanung → Aufgabe `GPO-Watchdog` bzw. `Windows-Startskript` → Verlauf | zeigt nur, ob der Start gelang, nicht den Inhalt |
 
 Format einer Zeile: `[JJJJ-MM-TT HH:mm:ss] [LEVEL] Text`. Log-Level: `DEBUG`, `INFO` (Standard), `WARN`, `ERROR`. Man setzt es mit `Initialize-Logger -Level "DEBUG"` am Anfang eines Skripts (weder `Konfiguration.psd1` noch eine Umgebungsvariable steuern es). `Get-LogConfig` zeigt die aktuellen Einstellungen.
 

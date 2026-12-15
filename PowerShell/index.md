@@ -16,8 +16,8 @@ Die Sammlung besteht aus Skripten für Windows-10/11-Clients, die per Watchdog b
 
 | Ordner | Aufgabe | Seite |
 |---|---|---|
-| `Ausfuehrung/` | einmalige Einrichtungs- und Hilfsskripte (Watchdog installieren, Dateien in eine VM kopieren), vom Watchdog ausgeschlossen | [ausfuehrung.md](ausfuehrung.md) |
-| `StartUp/` | Login-Skripte: Erst-Einrichtung, WLAN-Erinnerung, Watchdog | [startup.md](startup.md) |
+| `Ausfuehrung/` | einmalige Einrichtungs- und Hilfsskripte (Watchdog und Startaufgabe installieren, Dateien in eine VM kopieren), vom Watchdog ausgeschlossen | [ausfuehrung.md](ausfuehrung.md) |
+| `StartUp/` | Start- und Login-Skripte: Erst-Einrichtung, WLAN-Erinnerung, Watchdog, Startskript für Updates und Personalisierung | [startup.md](startup.md) |
 | `Richtlinien/` | Windows-Policy-Konfiguration (Firewall, PIN, Personalisierung, Store, Branding) | [richtlinien.md](richtlinien.md) |
 | `Programme/` | Verwaltungsskripte (Software-Inventur, Word-Vorlagen) | [programme.md](programme.md) |
 | `Update/` | Windows-, Treiber- und Winget-Updates | [update.md](update.md) |
@@ -39,6 +39,7 @@ powershell/
 │
 ├── Ausfuehrung/                  ← Einmalige Einrichtungs- und Hilfsskripte (Watchdog-Ausführung AUSGESCHLOSSEN)
 │   ├── DateienSendenVM.ps1       ← Dateien in Hyper-V-VM kopieren, GPO Export/Import
+│   ├── StartupTaskInstall.ps1    ← Startskript als geplante Aufgabe beim Windows-Start einrichten
 │   └── WatchDogInstall.ps1       ← Watchdog als geplante Aufgabe einrichten
 │
 ├── InstallSoftware/              ← Hersteller-spezifische Tool-Installation
@@ -59,6 +60,7 @@ powershell/
 ├── StartUp/                      ← Login-Skripte (Watchdog-Ausführung AUSGESCHLOSSEN)
 │   ├── 10020115_Win_A_Install.ps1           ← Erst-Einrichtung (einmalig)
 │   ├── 10020115_Win_S_MessageWLAN.ps1       ← WLAN-Erinnerung nach X Tagen
+│   ├── 10020115_Win_S_Startup.ps1           ← Beim Windows-Start: Hintergrund, Sperrbildschirm, Updates
 │   └── 10020115_Win_S_Watchdog.ps1          ← Hauptprozess: Sync + Skript-Ausführung
 │
 └── Update/                       ← Update-Automatisierung
@@ -89,6 +91,18 @@ Bei jedem Benutzer-Login:
 **Einrichten des Watchdogs** (einmalig, als normaler Benutzer):
 ```powershell
 .\Ausfuehrung\WatchDogInstall.ps1
+```
+
+```
+Bei jedem Windows-Start (2 Minuten verzögert, als SYSTEM):
+  Startup (10020115_Win_S_Startup.ps1)
+    ├── Hintergrund und Sperrbildschirm für alle Benutzer setzen
+    └── Windows-, Store- und Software-Updates (winget)
+```
+
+**Einrichten des Startskripts** (einmalig, als Administrator):
+```powershell
+.\Ausfuehrung\StartupTaskInstall.ps1
 ```
 
 ## Sicherheit & Verantwortungsbereich
