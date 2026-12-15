@@ -469,6 +469,15 @@ Doku: [300y0](../3-apps-workloads/300y0-isc-rechnungs-bot.md). Warum es so gebau
 - **AppProject kommt per Ansible.** Der Namespace steht erst im Cluster, wenn `argocd/bootstrap/projects.yaml` angewendet ist, sonst bleibt die Application auf `Sync Unknown` (`InvalidSpecError`). Beobachtet am 2026-11-29, Begründung und Ablauf in [60030](60030-argocd-und-bootstrap.md#generierte-bootstrap-dateien).
 - **Chart startet inaktiv.** `replicaCount: 0` und `secrets.enabled: false`, bis `scripts/seal-isc-rechnungs-bot.sh` die Werte eingetragen hat. Ein leeres SealedSecret würde sonst einen Pod in `CreateContainerConfigError` erzeugen.
 
+### mattermost
+
+- **Postgres-Major-Upgrade 18 → 19 am 2026-12-15** per Dump/Restore ([20080](../2-betrieb-hardware/20080-postgres-major-upgrade.md)). Das Deployment hat `strategy: Recreate`, die PVC `mattermost-postgresql-data` (`local-path`, `Delete=false`) bleibt dieselbe. `PGDATA` zeigt auf den neuen, leeren Unterordner `pgdata_pg19`, der alte Ordner `pgdata` liegt unverändert als Rollback-Fallback auf der PVC und kann frühestens 14 Tage nach dem Upgrade aufgeräumt werden.
+- **Mount bleibt `/var/lib/postgresql/data`**, `PGDATA` ist ausdrücklich gesetzt. Das Image ab Postgres 18 erwartet den Mount sonst unter `/var/lib/postgresql`, mit gesetztem `PGDATA` ist der Mountpunkt egal.
+- **Mattermost-Support:** Die Mattermost-Doku nennt nur ein Minimum (PostgreSQL 15), keine Obergrenze. Die Freigabe für 19 ist nicht ausdrücklich bestätigt, die Verifikation nach dem Upgrade prüft deshalb Login, Kanäle, Dateien und Schreiben.
+- **Fallstrick beim Upgrade:** Ein manuelles `kubectl scale --replicas=0` hält nicht. ArgoCD setzt `replicas` binnen einer Sekunde auf 1 zurück (zweimal beobachtet: beim Stopp vor dem Dump und beim Stopp nach dem Podtausch). Mattermost lief deshalb während Dump, Podtausch und Restore. Die Zeilenzahlen vor Dump und nach Restore stimmten bis auf drei Matviews überein, offen blieb nur das Fenster von etwa einer Minute zwischen Dump und Podtausch. Beim nächsten Upgrade setzt der PR `replicaCount: 0` zusammen mit der Postgres-Änderung und ein Folge-PR stellt ihn zurück.
+- **Matviews:** `bot_posts_by_team_day`, `posts_by_team_day` und `poststats` sind Materialized Views. `pg_restore` berechnet sie neu, ihre Zeilenzahl weicht deshalb um die Tageszeile nach oben ab. Das ist kein Datenverlust.
+- **Backup:** Das `Backup` `mattermost` nutzt das `pg_dump`-Image des [capulus-operator](600c0-capulus-operator.md). Dessen Image muss vor dem Server-Upgrade mindestens die neue Hauptversion haben.
+
 ### ollama
 
 Der Cluster-Chart `argocd/apps/tech/ollama/` ist seit 2026-10-31 entfernt. Ollama läuft auf dem Desktop-PC, der Code liegt im n8n-Chart unter `argocd/apps/tech/n8n/ollama-pc/` ([300g0](../3-apps-workloads/300g0-ollama.md)). Warum es so gebaut ist:

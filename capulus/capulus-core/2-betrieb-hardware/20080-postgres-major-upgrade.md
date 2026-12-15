@@ -43,7 +43,7 @@ sha256sum globals-pg<ALT>-*.sql <APP>-pg<ALT>-*.dump
 
 ## Upgrade
 
-1. Schreibzugriffe stoppen (App auf 0 Replicas, Nextcloud zusätzlich `occ maintenance:mode --on`).
+1. Schreibzugriffe stoppen. **Ein manuelles `kubectl scale` reicht nicht:** ArgoCD setzt `replicas` per Self-Heal binnen einer Sekunde zurück. Stattdessen `replicaCount: 0` per PR (oder im selben PR wie die Postgres-Änderung) setzen und prüfen, dass keine App-Pods laufen. Nextcloud zusätzlich `occ maintenance:mode --on`. Nach dem Restore stellt ein Folge-PR `replicaCount` zurück.
 2. Letzten Dump ziehen, Prüfsumme bilden.
 3. `PGDATA` auf einen **neuen, leeren** Unterordner `pgdata_pg<N>` setzen (oder neues Volume) und den Image-Tag mit Digest ändern. Beides im selben PR.
 4. Nach dem Sync den Dump zurückspielen (`pg_restore -U <USER> -d <DATENBANK>`), Rollen aus dem Globals-Dump zuerst.
@@ -74,4 +74,13 @@ Das alte Datenverzeichnis erst nach mindestens 14 Tagen störungsfreiem Betrieb 
 |---|---|
 | Pod startet nicht, `database files are incompatible with server` | Tag geändert, `PGDATA` zeigt noch auf das alte Verzeichnis |
 | `pg_dump: aborting because of server version mismatch` | Backup-Image älter als der Server, siehe Reihenfolge |
+| App läuft während Dump oder Restore weiter | ArgoCD hat `scale 0` zurückgesetzt, siehe Upgrade, Schritt 1. Vor dem Dump `kubectl get pods` prüfen |
+| Zeilenzahl nach Restore höher als davor | Materialized Views werden beim Restore neu berechnet. Mit `select matviewname from pg_matviews` prüfen |
 | Renovate-PR wird gemergt | Rollt sofort aus, Rückweg wie oben. Dagegen hilft eine `packageRules`-Regel für `postgres` (nur Dependency Dashboard) |
+
+## Bisherige Upgrades
+
+| Datenbank | Von → nach | Datum | Verfahren | Hinweis |
+|---|---|---|---|---|
+| capulus-operator (nur `pg_dump`-Image) | 18 → 19 | 2026-12-15 | Tag-Wechsel, keine Datenbank | zuerst, damit Backups der Server weiterlaufen |
+| Mattermost (TECH) | 18 → 19 | 2026-12-15 | Dump/Restore, neuer `PGDATA`-Unterordner `pgdata_pg19` auf derselben PVC | [60040](../6-hintergruende/60040-helm-charts-tech.md#mattermost) |
