@@ -78,7 +78,7 @@ Gilt für beide Fälle (Datenbank beschädigt, Volume verloren). Bei verlorenem 
        kubernetes.io/hostname: homeserver
      containers:
        - name: restore
-         image: alpine:3.24.3
+         image: alpine:3.25.0
          command: ["sleep", "3600"]
          env:
            - name: RESTIC_REPOSITORY
@@ -103,7 +103,7 @@ Gilt für beide Fälle (Datenbank beschädigt, Volume verloren). Bei verlorenem 
 2. Im Pod: Werkzeuge installieren und den letzten Stand holen:
    ```bash
    kubectl -n mdm exec -it mdm-restore -- sh
-   apk add --no-cache postgresql17-client restic
+   apk add --no-cache postgresql19-client restic
    restic snapshots --host mdm
    restic restore latest --host mdm --target /tmp/restore
    ```
@@ -253,10 +253,31 @@ kubectl -n mdm exec deploy/mdm-postgres -- psql -U postgres -d nanomdm -c "alter
 | Was | Vorgehen |
 |---|---|
 | Upstream-Images (NanoMDM, NanoDEP, nginx, Postgres, Alpine) | Renovate öffnet PRs mit Tag und Digest. Vor dem Merge die Release-Notes lesen. NanoMDM und NanoDEP haben bei einzelnen Versionen **Schemaänderungen** (nummerierte `schema.*.sql` im Repo des Projekts). Diese vor dem Rollout der neuen Version mit `psql` im Pod `mdm-postgres` ausführen und die Dateien in `files/` aktualisieren |
-| Postgres-Hauptversion (17 → 18) | nicht per Tag-Wechsel: erst Dump, neuen Pod mit leerem Volume, Restore wie oben |
+| Postgres-Hauptversion (zuletzt 17 → 19 am 2026-12-15) | nicht per Tag-Wechsel, Ablauf unter [Postgres-Hauptversion wechseln](#postgres-hauptversion-wechseln) |
 | SCEP-Server | `Dockerfile` in `image/scep/` anpassen (Version in `go install`), PR, danach Bump-PR für `image.tag`. `micromdm/scep` weist selbst darauf hin, dass der Server einfach gehalten ist und künftig vielleicht nicht mehr gepflegt wird ([600d0](../6-hintergruende/600d0-mdm.md#scep-server)) |
 | Workflows | JSON im Repo ändern, `mdm-n8n-setup.sh` ausführen |
 | Profile | Sperrbildschirm über das Formular, Vorlagen in `profiles/` |
+
+---
+
+## Postgres-Hauptversion wechseln
+
+Allgemeine Regeln und Fallstricke: [20080](../2-betrieb-hardware/20080-postgres-major-upgrade.md). MDM-spezifisch:
+
+- **`pg_dump` im Backup-Job** kommt aus `postgresql<N>-client` in `backup.yaml` (Toolbox-Image `alpine:3.25.0`). Das Paket muss mindestens die Hauptversion des Servers haben, sonst scheitert das Backup. Vor dem Server-Upgrade anheben, ein 19er-Client sichert auch Server 17.
+- **Die DB-Clients lassen sich nicht per `kubectl scale` stoppen**, ArgoCD setzt `replicas` per Self-Heal zurück. `values.yaml` hat dafür `replicaCount.nanomdm`, `replicaCount.depserver` und `replicaCount.depsyncer`. `enroll` und `scep` greifen nicht auf die Datenbank zu. n8n liegt in einem anderen Namespace: Vorher die zeitgesteuerten MDM-Workflows mit Datenbankzugriff deaktivieren (`Ablauf-Ueberwachung`, `Healthcheck`, `iPads herunterfahren`, `iPad Updates`, `Zeitzone setzen`, `iPad Grundeinrichtung`, `Apps abgleichen`).
+- **Das Init-Skript läuft nur bei leerem `PGDATA`.** Ein neuer Unterordner (`pgdata_pg<N>`) auf derselben PVC löst es aus: Rollen `nanomdm`, `nanodep`, `mdmauto` (Passwörter aus dem Secret), beide Datenbanken und die Schemas entstehen neu. Danach spielt `pg_restore --clean --if-exists --no-owner --role=<Eigentümer>` den Dump ein, die Grants kommen mit dem Dump.
+
+Ablauf in vier PRs, Dumps und Prüfungen per `kubectl`:
+
+1. Backup-Client anheben (`backup.yaml`), mergen.
+2. `replicaCount` der drei Clients auf 0, mergen, prüfen dass sie weg sind (`kubectl -n mdm get pods`).
+3. Final-Dump beider Datenbanken (`pg_dump -Fc nanomdm`, `pg_dump -Fc nanodep`, `pg_dumpall --globals-only`) und Zeilenzählung. Danach `image.tag` und `PGDATA` im PR ändern, mergen, `select version()` und `\l` prüfen, Dumps einspielen, Zählung vergleichen (`GLEICH`).
+4. `replicaCount` zurück auf 1, mergen. Prüfen: Logs der drei Clients, `select topic from push_certs`, manueller `mdm-backup`-Lauf, n8n-Workflows wieder einschalten.
+
+**Rückweg:** Clients auf 0, Revert-PR für Tag und `PGDATA` (der alte Ordner `pgdata` ist unverändert), Sync, Clients starten. Es gehen nur Änderungen seit dem Stopp verloren. Der alte Ordner bleibt mindestens 14 Tage.
+
+Beobachtet am 2026-12-15: `nanomdm` und `depserver` brechen beim ersten Start einmal mit `connection refused` auf den Postgres-Service ab und laufen beim zweiten Versuch. Das war schon vor dem Upgrade so (mehrere Restarts über Wochen) und ist harmlos.
 
 ---
 

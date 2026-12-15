@@ -43,7 +43,7 @@ sha256sum globals-pg<ALT>-*.sql <APP>-pg<ALT>-*.dump
 
 ## Upgrade
 
-1. Schreibzugriffe stoppen. **Ein manuelles `kubectl scale` reicht nicht:** ArgoCD setzt `replicas` per Self-Heal binnen einer Sekunde zurück. Stattdessen `replicaCount: 0` per PR (oder im selben PR wie die Postgres-Änderung) setzen und prüfen, dass keine App-Pods laufen. Nextcloud zusätzlich `occ maintenance:mode --on`. Nach dem Restore stellt ein Folge-PR `replicaCount` zurück.
+1. Schreibzugriffe stoppen. **Ein manuelles `kubectl scale` reicht nicht:** ArgoCD setzt `replicas` per Self-Heal binnen einer Sekunde zurück. Stattdessen `replicaCount: 0` per **eigenem, vorgelagertem PR** setzen (nicht im PR mit der Postgres-Änderung: Beim gemeinsamen Sync wird der alte Pod ersetzt, bevor der Final-Dump mit gestoppter App liegt) und prüfen, dass keine App-Pods laufen. Charts ohne `replicaCount`-Wert bekommen ihn vorher in einem kleinen PR (MDM: [300v0](../3-apps-workloads/300v0-mdm-betrieb.md#postgres-hauptversion-wechseln)). Nextcloud zusätzlich `occ maintenance:mode --on`. Nach dem Restore stellt ein Folge-PR `replicaCount` zurück.
 2. Letzten Dump ziehen, Prüfsumme bilden.
 3. `PGDATA` auf einen **neuen, leeren** Unterordner `pgdata_pg<N>` setzen (oder neues Volume) und den Image-Tag mit Digest ändern. Beides im selben PR.
 4. Nach dem Sync den Dump zurückspielen (`pg_restore -U <USER> -d <DATENBANK>`), Rollen aus dem Globals-Dump zuerst.
@@ -84,3 +84,4 @@ Das alte Datenverzeichnis erst nach mindestens 14 Tagen störungsfreiem Betrieb 
 |---|---|---|---|---|
 | capulus-operator (nur `pg_dump`-Image) | 18 → 19 | 2026-12-15 | Tag-Wechsel, keine Datenbank | zuerst, damit Backups der Server weiterlaufen |
 | Mattermost (TECH) | 18 → 19 | 2026-12-15 | Dump/Restore, neuer `PGDATA`-Unterordner `pgdata_pg19` auf derselben PVC | [60040](../6-hintergruende/60040-helm-charts-tech.md#mattermost) |
+| MDM (TECH) | 17 → 19 | 2026-12-15 | Dump/Restore, `pgdata_pg19` auf derselben PVC, mehrere PRs (Clients stoppen, Postgres, Clients starten) | [300v0](../3-apps-workloads/300v0-mdm-betrieb.md#postgres-hauptversion-wechseln) |
