@@ -264,7 +264,7 @@ Ablauf in **drei PRs**, weil ArgoCD ein manuelles `kubectl scale` per Self-Heal 
 
 **Rollback:** Nextcloud aus lassen, PR 2 per Revert zurücknehmen (Tag `18-alpine@sha256:160c…`, `PGDATA` `pgdata_pg18`), Sync abwarten, dann Nextcloud starten. Der alte Ordner ist unverändert, etwa 10 Minuten.
 
-**Aufräumen:** `pgdata_pg18` und der Ordner `dumps/` auf der PVC frühestens am **2026-12-29**, per einmaligem Job.
+**Aufräumen:** `pgdata_pg18` und der Ordner `dumps/` (zusammen etwa 78 MB) sind am 2026-12-15 gelöscht, nachdem ein von Hand angestoßener Backup-Job einen Dump mit PG 19 geliefert hatte. Damit gibt es **keinen Rückweg auf PG 18** mehr, nur noch den Restore aus einem Dump des Backup-Jobs. Gelöscht per `kubectl exec` im Postgres-Pod (`rm -rf pgdata_pg18 dumps`), `pgdata_pg19` bleibt.
 
 Fallstrick beim Arbeiten im Namespace: `kubectl exec deploy/nextcloud` kann im **Postgres-Pod** landen, weil sich die Selector-Labels überlappen. Für `occ` den App-Pod mit Namen nehmen (`kubectl -n nextcloud get pods -o name | grep -E '^pod/nextcloud-[a-z0-9]+-[a-z0-9]{5}$'`) und genau einen verwenden, bei zwei Namen läuft der Befehl nur im ersten.
 
