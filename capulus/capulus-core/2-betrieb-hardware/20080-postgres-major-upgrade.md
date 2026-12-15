@@ -1,0 +1,77 @@
+# Postgres-Major-Upgrade (allgemeine Anleitung)
+
+Gilt für alle Postgres-Datenbanken in capulus-core (TECH: Mattermost, MDM, Zammad; PROD: Nextcloud, Wiki.js, Immich). App-spezifische Details und Beispiele stehen in den App-Docs, Abschnitt „Datenbank-Major-Upgrade“ ([Nextcloud](../3-apps-workloads/300b0-nextcloud.md), [Wiki.js](../3-apps-workloads/30030-wikijs.md), [Immich](../3-apps-workloads/300c0-immich.md), [MDM](../3-apps-workloads/300v0-mdm-betrieb.md)).
+
+---
+
+## Grundsatz
+
+- Ein reiner Tag-Wechsel reicht **nicht**. Postgres startet nicht mit dem Datenverzeichnis einer älteren Hauptversion. Ein Merge nach `main` rollt sofort aus, der Pod liefe in eine Crash-Schleife.
+- Renovate-PRs für Postgres-Hauptversionen bleiben deshalb ungemergt, bis die Datenbank per Dump und Restore migriert ist. Ein Sprung über mehrere Hauptversionen (17 → 19) geht per Dump und Restore direkt.
+- Das alte Datenverzeichnis bleibt unverändert als Rückweg liegen, mindestens 14 Tage.
+
+## Reihenfolge
+
+1. **Backup-Client zuerst.** `pg_dump` muss mindestens die Hauptversion des Servers haben. Das Image `backup.postgresImage` des [capulus-operator](../../capulus-operator/konfiguration.md) wird vor dem ersten Server-Upgrade angehoben, sonst scheitern die Backups der Server mit `server version mismatch`. `pg_dump` einer neueren Version sichert ältere Server problemlos.
+2. Danach die Datenbanken einzeln, risikoärmste zuerst: TECH vor PROD, Nextcloud zuletzt und nur im Wartungsfenster.
+3. Eine Datenbank vollständig abschließen (Backup, Upgrade, Verifikation, Doku), bevor die nächste folgt.
+
+## Vorbereitung
+
+| Schritt | Befehl oder Prüfung |
+|---|---|
+| Zielversion und Digest prüfen | `docker buildx imagetools inspect postgres:<N>-alpine`, Digest im Tag beibehalten (`<N>-alpine@sha256:…`) |
+| Release Notes lesen | Änderungen an Image, `PGDATA`, Extensions, Passwort-Hashing, entfernten Parametern |
+| Ist-Zustand | Version, Größe (`\l+`), PVC und StorageClass, `PGDATA` im Deployment, letzter erfolgreicher Backup-Lauf |
+| Abhängige Apps | Wer verbindet sich? Alle müssen während des Umschaltens gestoppt sein |
+
+## Backup (vor jeder Änderung)
+
+```bash
+kubectl -n <NAMESPACE> exec deploy/<DB-DEPLOYMENT> -- pg_dumpall -U <USER> --globals-only > globals-pg<ALT>-$(date +%F).sql
+kubectl -n <NAMESPACE> exec deploy/<DB-DEPLOYMENT> -- pg_dump -U <USER> -Fc <DATENBANK> > <APP>-pg<ALT>-$(date +%F).dump
+sha256sum globals-pg<ALT>-*.sql <APP>-pg<ALT>-*.dump
+```
+
+- Die Dateien liegen außerhalb des Pods und außerhalb des Repos. Passwörter nie in Befehle schreiben, Platzhalter `<PASSWORT>` verwenden.
+- Zusätzlich ein Volume-Backup (restic-Lauf der App, wo vorhanden).
+- **Restore-Test:** Den Dump in einen Wegwerf-Pod mit der Zielversion einspielen und Zeilenzahlen mit dem Original vergleichen:
+  ```bash
+  kubectl -n <NAMESPACE> run pg-restore-test --image=postgres:<N>-alpine@sha256:<DIGEST> --restart=Never --env=POSTGRES_PASSWORD=<PASSWORT> -- sleep infinity
+  ```
+  Ohne bestandenen Test kein Upgrade. Den Wegwerf-Pod danach löschen.
+
+## Upgrade
+
+1. Schreibzugriffe stoppen (App auf 0 Replicas, Nextcloud zusätzlich `occ maintenance:mode --on`).
+2. Letzten Dump ziehen, Prüfsumme bilden.
+3. `PGDATA` auf einen **neuen, leeren** Unterordner `pgdata_pg<N>` setzen (oder neues Volume) und den Image-Tag mit Digest ändern. Beides im selben PR.
+4. Nach dem Sync den Dump zurückspielen (`pg_restore -U <USER> -d <DATENBANK>`), Rollen aus dem Globals-Dump zuerst.
+5. App hochskalieren und prüfen.
+
+## Verifikation
+
+- Pod bereit, Logs ohne Fehler, App erreichbar, Login und typischer Ablauf geprüft.
+- Zeilenzahlen und Größe wie vor dem Upgrade.
+- Backup-Job der Datenbank läuft mit der neuen Version durch.
+
+## Rückweg
+
+| Auslöser | Maßnahme |
+|---|---|
+| Restore-Fehler, abweichende Zeilenzahlen, App-Fehler nach dem Start | App stoppen, `values.yaml` per Revert-PR auf alten Tag und alten `PGDATA` oder altes Volume, ArgoCD-Sync, prüfen |
+| Altes Datenverzeichnis unbrauchbar | Dump zurückspielen |
+
+Das alte Volume ist unverändert, es gehen nur Änderungen seit dem Stopp verloren. Deshalb vorher alle Schreibzugriffe stoppen.
+
+## Aufräumen
+
+Das alte Datenverzeichnis erst nach mindestens 14 Tagen störungsfreiem Betrieb löschen, per einmaligem Job.
+
+## Fallstricke
+
+| Symptom | Ursache |
+|---|---|
+| Pod startet nicht, `database files are incompatible with server` | Tag geändert, `PGDATA` zeigt noch auf das alte Verzeichnis |
+| `pg_dump: aborting because of server version mismatch` | Backup-Image älter als der Server, siehe Reihenfolge |
+| Renovate-PR wird gemergt | Rollt sofort aus, Rückweg wie oben. Dagegen hilft eine `packageRules`-Regel für `postgres` (nur Dependency Dashboard) |
