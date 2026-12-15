@@ -83,11 +83,11 @@ Die Datenmigration von TECH nach PROD steht in [60030](60030-argocd-und-bootstra
 ## Wiki.js und wiki-docs-sync
 
 - Wiki.js speichert Seiten **und Assets** vollständig in PostgreSQL, der App-Pod braucht kein PVC und keine NodeAffinity (Postgres schon). Postgres-Major-Upgrade
-  16 → 18 am 2026-08-30, `PGDATA` = `pgdata_fixed_pg18`, der alte `pgdata_fixed`-Ordner ist Rollback-Fallback (aufräumbar nach einigen störungsfreien Tagen).
+  16 → 18 am 2026-08-30, 18 → 19 am 2026-12-15 (Verfahren: [30030](../3-apps-workloads/30030-wikijs.md#datenbank-major-upgrade-postgres-18--19)). `PGDATA` = `pgdata_fixed_pg19`, der Ordner `pgdata_fixed_pg18` ist Rollback-Fallback bis frühestens 2026-12-29. Das Chart hat keinen DB-Backup-Job, der Dump entsteht von Hand auf der PVC.
   Das Postgres-Passwort ist **ein** Wert, den Postgres (`POSTGRES_PASSWORD`) und Wiki.js (`DB_PASS`) gemeinsam lesen.
 - **`maxReplicas` ist auf 1 gedeckelt.** Die Seiten liegen zwar vollständig in PostgreSQL, aber Wiki.js cached den API-Enable-Status und die Key-Validierung offenbar
   pro Pod-Instanz ohne Sync zwischen Replicas (ohne Redis o. Ä.). Mehrere gleichzeitig aktive Pods führten zu inkonsistenten „API Key invalid“/„API disabled“-Fehlern
-  beim wiki-docs-sync. Das Wiki selbst stoppt man mit `wikijs.autoscaling.enabled=false` plus `wikijs.replicaCount=0`.
+  beim wiki-docs-sync. Das Wiki selbst stoppt man mit `wikijs.autoscaling.enabled=false` plus `wikijs.replicaCount=0` per PR, nicht per `kubectl scale`: ArgoCD setzt `replicas` per Self-Heal binnen einer Sekunde zurück.
 - **wiki-docs-sync:** Aufbau und Betrieb stehen in [wiki-sync](../wiki-sync.md). Begründungen zum Chart:
   - Der Code liegt im Repo capulus-wiki-sync und läuft als eigenes Image; das Chart enthält kein Skript mehr. Früher steckte `sync.py` in einem ConfigMap auf dem Standard-Image `python`, jede Skriptänderung war ein Chart-Commit und die Logik war nicht testbar.
   - Der CronJob läuft alle 15 Minuten. Der Sync lädt das Docs-Repo als **Tarball**: ein GitHub-API-Aufruf pro Lauf, egal wie viele Ordner das Repo hat. Das alte Contents-Listing brauchte einen Aufruf pro Ordner und lag damit schon am Limit für anonyme Anfragen (60/h). Der PAT (Secret `github-api-token`, `scripts/seal-github-token.sh`) ist deshalb nur noch Komfort und für private Repos nötig; er kommt aus einem **vorhandenen** Secret, das der Chart nicht anlegt.
