@@ -10,7 +10,7 @@ Code: [main.go](https://github.com/pkr-lab/capulus-operator/blob/main/cmd/manage
 |---|---|---|
 | `--restic-image` | `restic/restic:0.18.1` | Image des restic-Containers |
 | `--sqlite-image` | `alpine:3.24` | Image der SQLite-Dumps (`apk add sqlite` zur Laufzeit) |
-| `--postgres-image` | `postgres:17-alpine` | Image für `pg_dump`; Major-Version mindestens die des Servers |
+| `--postgres-image` | `postgres:17-alpine` | Image für `pg_dump`; Major-Version mindestens die des Servers. Das Chart setzt `postgres:19-alpine` mit Digest |
 | `--leader-elect` | aus | Leader Election, im Chart an |
 | `--leader-election-namespace` | leer | Namespace des Lease, im Chart der Release-Namespace |
 | `--metrics-bind-address` | `:8080` | `/metrics` |

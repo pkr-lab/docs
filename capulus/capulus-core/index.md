@@ -294,6 +294,7 @@ Neu hier? Der beste Einstieg ist der **[Architektur-Überblick](../capulus-ansib
 | [Nightly Worker Update](../capulus-ansible/2-betrieb-hardware/20030-nightly-worker-update.md) | worker-0/worker-1 nachts um 01:00 Uhr per Wake-on-LAN wecken, apt-Update fahren (max. 20 Min.), wieder herunterfahren |
 | [Drucker (CUPS)](../capulus-ansible/2-betrieb-hardware/20040-printer.md) | Samsung Xpress M2026 per USB am Homeserver, Freigabe im Heimnetz + Tailnet via IPP/AirPrint |
 | [GitOps- und Backup-Alerts](2-betrieb-hardware/20050-gitops-und-backup-alerts.md) | Alerts auf ArgoCD-Gesundheit (Degraded, OutOfSync, hängender Sync) und auf CronJobs/Backups ohne Erfolg der letzten 30–36 h |
+| [Postgres-Major-Upgrade](2-betrieb-hardware/20080-postgres-major-upgrade.md) | Allgemeine Anleitung: Dump/Restore, Reihenfolge, Restore-Test, Rückweg |
 | [Hardware-Monitoring](../capulus-ansible/2-betrieb-hardware/20060-hardware-monitoring.md) | Grafana-Ordner "Hardware": Waben-Übersicht aller Server/VMs/NAS, Server-Detail (CPU, RAM, Netzwerk, Disk, Temp), Füllstand + S.M.A.R.T. |
 | [Zentrale Fehlersuche](2-betrieb-hardware/20070-troubleshooting-zentral.md) | Einstieg für alle Störungen: Symptom → richtige Anleitung, die ersten fünf Minuten, Übersicht aller Fehlersuche-Abschnitte |
 
