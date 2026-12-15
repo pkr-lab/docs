@@ -56,9 +56,9 @@ Die Datenmigration von TECH nach PROD steht in [60030](60030-argocd-und-bootstra
   „Access through untrusted domain“ ab. Die `overwrite*`-Einstellungen (`overwritehost`, `overwriteprotocol`, `overwrite.cli.url`) erzwingen den öffentlichen Host für alle
   generierten URLs (v. a. Freigabe-Links), unabhängig davon, über welchen Host man zugreift. Gesetzt wird das per `occ` aus dem PostSync-Reparatur-Job. In **PROD ist der Job aus**: `config.php` kommt
   aus TECH und ist schon korrekt, auf einem leeren Volume würde er scheitern.
-- **Postgres:** Major-Upgrade 16 → 18 am 2026-08-30 (Dump/Restore, [300b0](../3-apps-workloads/300b0-nextcloud.md)). `PGDATA` in
-  `postgres-deployment.yaml` zeigt seitdem auf `pgdata_pg18`, der alte `pgdata`-Ordner liegt als **Rollback-Fallback** auf derselben PVC und kann nach
-  ein paar Tagen störungsfreiem Betrieb aufgeräumt werden. Die DB liegt auf `local-path`, Files und Blobs bleiben auf `nas`.
+- **Postgres:** Major-Upgrade 16 → 18 am 2026-08-30, 18 → 19 am 2026-12-15 (Dump/Restore, [300b0](../3-apps-workloads/300b0-nextcloud.md#datenbank-major-upgrade-postgres-18--19)). `PGDATA` in
+  `postgres-deployment.yaml` zeigt seitdem auf `pgdata_pg19`, der Ordner `pgdata_pg18` liegt als **Rollback-Fallback** auf derselben PVC (aufräumbar frühestens am 2026-12-29). Zum Stoppen
+  der App gehören `replicaCount: 0` **und** `autoscaling.enabled: false` per PR, der HPA würde sonst wieder hochskalieren. Die DB liegt auf `local-path`, Files und Blobs bleiben auf `nas`.
 
 ## Immich
 

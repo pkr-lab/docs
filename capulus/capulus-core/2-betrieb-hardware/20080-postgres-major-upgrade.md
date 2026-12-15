@@ -44,10 +44,10 @@ sha256sum globals-pg<ALT>-*.sql <APP>-pg<ALT>-*.dump
 
 ## Upgrade
 
-1. Schreibzugriffe stoppen. **Ein manuelles `kubectl scale` reicht nicht:** ArgoCD setzt `replicas` per Self-Heal binnen einer Sekunde zurück. Stattdessen `replicaCount: 0` per **eigenem, vorgelagertem PR** setzen (nicht im PR mit der Postgres-Änderung: Beim gemeinsamen Sync wird der alte Pod ersetzt, bevor der Final-Dump mit gestoppter App liegt) und prüfen, dass keine App-Pods laufen. Charts ohne `replicaCount`-Wert bekommen ihn vorher in einem kleinen PR (MDM: [300v0](../3-apps-workloads/300v0-mdm-betrieb.md#postgres-hauptversion-wechseln)). Nextcloud zusätzlich `occ maintenance:mode --on`. Nach dem Restore stellt ein Folge-PR `replicaCount` zurück.
+1. Schreibzugriffe stoppen. **Ein manuelles `kubectl scale` reicht nicht:** ArgoCD setzt `replicas` per Self-Heal binnen einer Sekunde zurück. Stattdessen `replicaCount: 0` per **eigenem, vorgelagertem PR** setzen (nicht im PR mit der Postgres-Änderung: Beim gemeinsamen Sync wird der alte Pod ersetzt, bevor der Final-Dump mit gestoppter App liegt) und prüfen, dass keine App-Pods laufen. Charts ohne `replicaCount`-Wert bekommen ihn vorher in einem kleinen PR (MDM: [300v0](../3-apps-workloads/300v0-mdm-betrieb.md#postgres-hauptversion-wechseln)). Mit HPA (Nextcloud, Wiki.js) gehört `autoscaling.enabled: false` in denselben PR, sonst skaliert der HPA wieder hoch. Nextcloud zusätzlich `occ maintenance:mode --on`. Nach dem Restore stellt ein Folge-PR `replicaCount` zurück.
 2. Letzten Dump ziehen, Prüfsumme bilden.
 3. `PGDATA` auf einen **neuen, leeren** Unterordner `pgdata_pg<N>` setzen (oder neues Volume) und den Image-Tag mit Digest ändern. Beides im selben PR.
-4. Nach dem Sync prüfen, dass der Server die neue Version meldet und die Datenbank **leer** ist. Dann den Dump **genau einmal** zurückspielen (`pg_restore -U <USER> -d <DATENBANK>`), Rollen aus dem Globals-Dump zuerst. Bei langen Läufen ohne Ausgabe nicht ein zweites Mal starten und den Zeilenvergleich erst nach Ende des Prozesses ziehen.
+4. Nach dem Sync prüfen, dass der Server die neue Version meldet und die Datenbank **leer** ist. Dann den Dump **genau einmal** zurückspielen (`pg_restore -U <USER> -d <DATENBANK>`), Rollen aus dem Globals-Dump zuerst (`pg_dumpall --globals-only`). Gibt es mehrere Rollen (Nextcloud: `nextcloud` und `oc_admin`), den Restore **ohne** `--no-owner` ausführen, damit die Eigentümer erhalten bleiben. Bei langen Läufen ohne Ausgabe nicht ein zweites Mal starten und den Zeilenvergleich erst nach Ende des Prozesses ziehen.
 5. App hochskalieren und prüfen.
 
 ## Verifikation
@@ -78,7 +78,7 @@ Das alte Datenverzeichnis erst nach mindestens 14 Tagen störungsfreiem Betrieb 
 | App läuft während Dump oder Restore weiter | ArgoCD hat `scale 0` zurückgesetzt, siehe Upgrade, Schritt 1. Vor dem Dump `kubectl get pods` prüfen |
 | Zeilenzahl nach Restore höher als davor | Materialized Views werden beim Restore neu berechnet. Mit `select matviewname from pg_matviews` prüfen |
 | `pg_restore` meldet hunderte Fehler `already exists` und `duplicate key` | Restore läuft gegen eine gefüllte Datenbank: entweder gegen den alten Server (Postgres-PR noch nicht ausgerollt, `select version()` prüfen) oder ein zweiter Lauf nach einem erfolgreichen. Es wird nichts doppelt eingefügt, aber ein darauf folgender Zeilenvergleich beweist nichts, solange der Server nicht die neue Version meldet |
-| Renovate-PR wird gemergt | Rollt sofort aus, Rückweg wie oben. Dagegen hilft eine `packageRules`-Regel für `postgres` (nur Dependency Dashboard) |
+| Renovate-PR wird gemergt | Rollt sofort aus, Rückweg wie oben. Passiert ist das mit dem Nextcloud-Image-PR (Entwurf mit Warnhinweis, trotzdem gemergt, siehe [300b0](../3-apps-workloads/300b0-nextcloud.md#app-update-bleibt-im-wartungsmodus-hängen-needsdbupgrade-true-503)). Seitdem legt Renovate Postgres-Major-PRs und den Nextcloud-Image-PR erst nach Freigabe im Dependency Dashboard an (`dependencyDashboardApproval` in `renovate.json`), die Freigabe ist der Startschuss für diese Anleitung |
 
 ## Bisherige Upgrades
 
@@ -88,3 +88,4 @@ Das alte Datenverzeichnis erst nach mindestens 14 Tagen störungsfreiem Betrieb 
 | Mattermost (TECH) | 18 → 19 | 2026-12-15 | Dump/Restore, neuer `PGDATA`-Unterordner `pgdata_pg19` auf derselben PVC | [60040](../6-hintergruende/60040-helm-charts-tech.md#mattermost) |
 | MDM (TECH) | 17 → 19 | 2026-12-15 | Dump/Restore, `pgdata_pg19` auf derselben PVC, mehrere PRs (Clients stoppen, Postgres, Clients starten) | [300v0](../3-apps-workloads/300v0-mdm-betrieb.md#postgres-hauptversion-wechseln) |
 | Wiki.js (PROD) | 18 → 19 | 2026-12-15 | Dump auf der PVC, Restore aus der PVC, `pgdata_fixed_pg19` auf derselben PVC, drei PRs (Wiki stoppen, Postgres, Wiki starten), Datenbank 4 GB | [30030](../3-apps-workloads/30030-wikijs.md#datenbank-major-upgrade-postgres-18--19) |
+| Nextcloud (PROD) | 18 → 19 | 2026-12-15 | Dump und Globals auf der PVC, `pgdata_pg19` auf derselben PVC, drei PRs (Nextcloud stoppen mit HPA aus, Postgres, Nextcloud starten), vorher hing ein App-Update im Wartungsmodus | [300b0](../3-apps-workloads/300b0-nextcloud.md#datenbank-major-upgrade-postgres-18--19) |
