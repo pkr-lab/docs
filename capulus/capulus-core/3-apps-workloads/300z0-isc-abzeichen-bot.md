@@ -43,13 +43,9 @@ Status: aktiv, bestätigt
 Lehrgang von / bis: - / -
 Lehrgang PLZ / Ort: 56626 Andernach
 Bemerkungen: -
-Prüfungskarte: erfüllt, ausgestellt 17.12.2026, Prüfer Prüferin Muster (10/181/99/01)
-- bestanden: <Prüfungsleistung> (praktisch, 17.12.2026, Prüferin Muster)
-Dokumente: Seepferdchen-Urkunde
-Historie: 2026-12-17 18:00:00: Urkunde erstellt (Urkunden-App, <Benutzer>)
 ```
 
-Die Kartendaten liest der Bot je Abnahme mit der Aktion `ladeUrkunde`. Schlägt das für eine Karte fehl, kommt die Abnahme ohne diese Felder mit dem Hinweis „Details konnten nicht gelesen werden“. Von den Dokumenten stehen nur die Namen in der Meldung, keine Dateien.
+Die Kartendaten liest der Bot je Abnahme mit der Aktion `ladeUrkunde`. Schlägt das für eine Karte fehl, kommt die Abnahme ohne diese Felder mit dem Hinweis „Details konnten nicht gelesen werden“. Prüfungskarten, Dokumente und Historie liefert der Bot, sie stehen aber weder in der Mail noch in der Teams-Karte.
 
 Die Urkunden-App kennt kein eigenes Feld „Ausbilder“. Der Prüfer wird dort aus der Liste der Ausbilder gewählt und ist die gemeldete Person.
 
@@ -57,7 +53,17 @@ Die Urkunden-App kennt kein eigenes Feld „Ausbilder“. Der Prüfer wird dort 
 
 Der Workflow ruft [„Publish: Benachrichtigung“](30070-n8n.md#publish-zentrale-meldung-und-morgenbericht) mit `mailRoh` auf und wartet darauf. Die Mail geht an `mailAn` (`peter.kretzer@dlrg.org`), Mattermost und ntfy sind aus. Schlägt der Versand fehl, endet der Lauf mit Fehler und der Fehler-Handler meldet per ntfy.
 
-Der Power-Automate-Flow **1002011-News-Chat** postet Mails an diese Adresse in den Teams-Gruppenchat News. Der Workflow gibt eine eigene `teamsKarte` mit: Die Karte je Abnahme enthält alle Felder der Mail, also auch Geburtsdatum, Anschrift, Prüfungskarte und Historie. Die Übersicht um 19:10 listet Name, Abzeichen und Registriernummer. Lehnt Teams die Karte ab, postet der Flow nur den Betreff. Ab etwa 26 KB kürzt Publish die Karte.
+Der Power-Automate-Flow **1002011-News-Chat** postet Mails an diese Adresse in den Teams-Gruppenchat News. Der Workflow gibt eine eigene `teamsKarte` mit: Die Karte je Abnahme enthält alle Felder der Mail, also auch Geburtsdatum und Anschrift. Die Übersicht um 19:10 listet Name, Abzeichen und Registriernummer. Lehnt Teams die Karte ab, postet der Flow nur den Betreff. Ab etwa 26 KB kürzt Publish die Karte.
+
+### Eigener Teams-Chat für Abnahmen
+
+Mails zu Abnahmen (Einzelmeldungen und die Übersicht mit mindestens einer Abnahme) beginnen im Betreff mit `[Abzeichen]`. Fehlermeldungen und die Übersicht „keine Abzeichen abgenommen“ haben die Marke nicht und bleiben im Chat News. Die Trennung passiert im Power-Automate-Flow **1002011-News-Chat**: Die Aktion **Chat_Abzeichen** enthält die ID des neuen Chats (`19:…@thread.v2`), alle Teams-Aktionen wählen den Chat nach dem Betreff. Solange dort keine ID steht, die mit `19:` beginnt, landet alles im Chat News.
+
+| Mail | Betreff |
+|---|---|
+| Abnahme | `[Abzeichen] <Name>: <Abzeichen> abgenommen am <Datum>` |
+| Übersicht | `[Abzeichen] Übersicht <Datum>: <Anzahl> Abzeichen abgenommen` |
+| nichts abgenommen | `Am <Datum> wurden keine Abzeichen abgenommen` |
 
 ---
 
@@ -82,13 +88,13 @@ Der Chart startet inaktiv (`replicaCount: 0`, `secrets.enabled: false`). `script
 2. capulus-core-PR mergen. `build-images.yml` baut das Image, der Bump-PR setzt `image.tag`. Diesen PR mergen.
 3. Secrets versiegeln, per PR mergen.
 4. Der Workflow liegt in n8n als **ISC-Abzeichen melden** (ID `XZ8NkKXEOVCu0BgV`). Credential **ISC-Abzeichen-Bot API-Token** anlegen (Header Auth, `Authorization: Bearer <API_TOKEN>`) und im Node **Abnahmen abrufen** auswählen.
-5. Probelauf mit `testModus: true` über **Manuell testen** (meldet die Abnahmen von heute als `[TEST]`, auch in Teams), dann `testModus: false` und aktivieren. Für einen Lauf mit einem früheren Tag zusätzlich `testDatum: 'JJJJ-MM-TT'` setzen, es wirkt nur im Testmodus.
+5. Probelauf mit `testModus: true` über **Manuell testen** (meldet die Abnahmen von heute als `[TEST]`, auch in Teams), dann `testModus: false` und aktivieren. Für einen Lauf mit einem früheren Tag zusätzlich `testDatum: 'JJJJ-MM-TT'` setzen, es wirkt nur im Testmodus. Der Testmodus meldet jedes Mal alle Abnahmen des Tages und merkt sich nichts.
 
 Zeitfenster ändern: Trigger (`0 */5 17-18 * * 4`, `0 0,5,10 19 * * 4`) und `startAb`, `abschlussAb`, `endeBis` im Node **Konfiguration** gemeinsam anpassen.
 
 ## Datenschutz
 
-Die Meldungen enthalten Namen, Geburtsdaten, Anschriften, Prüfungsleistungen und Benutzernamen aus der Historie, meist zu Kindern. `mailAn` nur auf interne Adressen setzen. Alle Mitglieder des Teams-Chats News sehen sämtliche Angaben je Abnahme. Der Bot loggt keine Namen. n8n speichert die Antworten in der Ausführungshistorie, die gemerkten UIDs stehen ohne Namen in den Static Data.
+Die Meldungen enthalten Namen, Geburtsdaten, Anschriften, meist zu Kindern. `mailAn` nur auf interne Adressen setzen. Alle Mitglieder des Teams-Chats News sehen sämtliche Angaben je Abnahme. Der Bot loggt keine Namen. n8n speichert die Antworten in der Ausführungshistorie, die gemerkten UIDs stehen ohne Namen in den Static Data.
 
 ## Grenzen
 
