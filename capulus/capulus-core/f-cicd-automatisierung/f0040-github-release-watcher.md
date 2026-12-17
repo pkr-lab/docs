@@ -1,13 +1,11 @@
 # GitHub Release Watcher → Zammad-Benachrichtigung + App-Update-Liste
 
 Der `github-release-watcher` pollt periodisch die GitHub-Releases-API für
-eine Liste konfigurierter Repos (aktuell 8, siehe `values.yaml`) und macht
+eine Liste konfigurierter Repos (siehe `values.yaml`) und macht
 daraus zwei getrennte Dinge:
 
 1. **Zammad-Ticket** — nur für Repos mit `notifyZammad: true` (aktuell nur
-   `DocFlowEngine`); die übrigen 7 (Nextcloud, Immich, Vaultwarden,
-   Paperless-ngx, n8n, Wiki.js, Zammad selbst) erzeugen
-   bewusst **kein** Ticket.
+   `DocFlowEngine`); alle übrigen erzeugen bewusst **kein** Ticket.
 2. **App-Update-Liste** — bei **jedem** Lauf wird für **alle** Repos
    `currentVersion` (aus `values.yaml`, manuell gepflegt) gegen die gerade
    abgefragte GitHub-Version verglichen und das Ergebnis in eine eigene
@@ -17,6 +15,16 @@ daraus zwei getrennte Dinge:
    Dienst — unabhängig davon, ob ein Repo Zammad-Tickets erzeugt oder nicht.
 
 Die Deployment-Konfiguration liegt unter `argocd/apps/tech/github-release-watcher/`.
+
+---
+
+## Überwachte pkr-lab-Repos
+
+Alle öffentlichen Repos der Organisation stehen in `github.repos`. Ein neues Repo braucht dort einen eigenen Eintrag.
+
+- Private Repos fehlen, weil das Lese-Token nur öffentliche Repos sieht.
+- Hat ein Repo noch kein Release, steht im Log `[SKIP] <repo>: keine Releases vorhanden`.
+- Das erste gesehene Release setzt nur die Baseline und wird nicht gemeldet. Ab dem nächsten kommt eine Mattermost-Nachricht in den Channel `releases`.
 
 ---
 
