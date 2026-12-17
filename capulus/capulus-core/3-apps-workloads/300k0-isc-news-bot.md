@@ -56,7 +56,7 @@ Alle Endpunkte außer `/healthz` und `/readyz` verlangen `Authorization: Bearer 
 |---|---|
 | `POST /news` | News anlegen (Body siehe unten), Antwort mit `ok`, `newsId`, `editUrl`, `status` |
 | `GET /categories` | Kategorie-Optionen der aktiven Gliederung, live aus dem ISC |
-| `GET /urkunden` | Urkunden aus der Urkunden-App, gefiltert nach Abzeichen, siehe [300m0](300m0-isc-urkunden-melden.md) |
+| `GET /urkunden` | Urkunden aus der Urkunden-App, gefiltert nach Abzeichen, auch Basis für den [ISC-Abzeichen-Bot](300z0-isc-abzeichen-bot.md) |
 | `GET /healthz` | Lebenszeichen, ohne Browser, ohne Token |
 | `GET /readyz` | Browser vorhanden? Ohne Token |
 
@@ -139,7 +139,7 @@ Liest die Optionen von `select#CATEGORIES__` live aus. Ergebnis: `{ "ok": true, 
 
 ### `GET /urkunden`
 
-Liest die Urkunden der Gliederung über die Aktion `ladeUrkundenListe` der Urkunden-App und gibt nur Seepferdchen, Schwimmabzeichen Bronze/Silber/Gold und Juniorretter zurück (Parameter `jahr`, `ausbildungen`). Wird vom n8n-Workflow `isc-urkunden-melden.json` donnerstagabends genutzt. Details, Antwortformat und Einrichtung: [300m0](300m0-isc-urkunden-melden.md).
+Liest die Urkunden der Gliederung über die Aktion `ladeUrkundenListe` der Urkunden-App und gibt nur Seepferdchen, Schwimmabzeichen Bronze/Silber/Gold und Juniorretter zurück (Parameter `jahr`, `ausbildungen`). Die Lese- und Filterlogik nutzt auch der [ISC-Abzeichen-Bot](300z0-isc-abzeichen-bot.md), der Endpunkt selbst wird von keinem Workflow mehr aufgerufen.
 
 ---
 
