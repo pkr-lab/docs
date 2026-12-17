@@ -37,7 +37,7 @@ Die Aufrufer in den Repos binden die Workflows mit dem Commit-SHA ein (`uses: pk
 
 ## Wer nutzt sie
 
-capulus-core, capulus-ansible, capulus-ios, capulus-wiki-sync, cubi, ui-terminal-config, DocFlowEngine, PowerShell, ps-data-fixtures, EDV-Kretzer, pkr-lab und pkr-lab-docs.
+capulus-core, capulus-ansible, capulus-ios, capulus-wiki-sync, cubi, ui-terminal-config, DocFlowEngine, PowerShell, ps-data-fixtures, EDV-Kretzer, pkr-lab und pkr-lab-docs. Ebenso chatbot, platform-foundations, AP1-Vorbereitung-IHK-Fachinformatiker und Java_Repo (nur `release.yml`, ohne Commitlint).
 
 ## Seiten
 
