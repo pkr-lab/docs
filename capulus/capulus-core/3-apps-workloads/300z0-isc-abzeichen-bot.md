@@ -1,6 +1,6 @@
 # ISC-Abzeichen-Bot — donnerstags abgenommene Abzeichen melden
 
-Donnerstags von 17:00 bis 19:10 Uhr fragt n8n alle 5 Minuten, welche Abzeichen **am selben Tag abgenommen** wurden (Feld „Prüfung am“ in der Urkunden-App des DLRG-ISC). Jede Abnahme wird einmal gemeldet, um 19:10 Uhr folgt eine Zusammenfassung, auch wenn nichts abgenommen wurde. Der Flow ersetzt den früheren Workflow „ISC-Urkunden melden“.
+Donnerstags von 17:00 bis 19:10 Uhr fragt n8n alle 5 Minuten, welche Abzeichen **am selben Tag abgenommen** wurden (Feld „Prüfung am“ in der Urkunden-App des DLRG-ISC). Jede Abnahme wird einmal gemeldet, wurde bis 19:10 Uhr nichts abgenommen, folgt eine Meldung darüber. Eine Zusammenfassung der Abnahmen gibt es nicht. Der Flow ersetzt den früheren Workflow „ISC-Urkunden melden“.
 
 > **Cluster:** TECH · Bot: `argocd/apps/tech/isc-abzeichen-bot/` · Workflow: [`isc-abzeichen-melden.json`](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/n8n/workflows/isc-abzeichen-melden.json)
 
@@ -17,7 +17,7 @@ isc-abzeichen-bot ──► Chromium ──► dlrg.net: Login, Gliederung 10020
   ▼
 n8n
   ├─ neue Abnahmen   ─► je Abzeichen eine Mail über „Publish: Benachrichtigung“
-  ├─ Lauf um 19:10   ─► Übersichtsmail aller Abnahmen oder „keine Abzeichen abgenommen“
+  ├─ Lauf um 19:10   ─► ohne Abnahmen: „keine Abzeichen abgenommen“
   ├─ nichts Neues    ─► Ende
   └─ Fehler vom Bot  ─► Mail und ntfy-Topic isc-urkunden, je Fehlercode einmal pro Abend und um 19:10
 ```
@@ -53,16 +53,15 @@ Die Urkunden-App kennt kein eigenes Feld „Ausbilder“. Der Prüfer wird dort 
 
 Der Workflow ruft [„Publish: Benachrichtigung“](30070-n8n.md#publish-zentrale-meldung-und-morgenbericht) mit `mailRoh` auf und wartet darauf. Die Mail geht an `mailAn` (`peter.kretzer@dlrg.org`), Mattermost und ntfy sind aus. Schlägt der Versand fehl, endet der Lauf mit Fehler und der Fehler-Handler meldet per ntfy.
 
-Der Power-Automate-Flow **1002011-News-Chat** postet Mails an diese Adresse in den Teams-Gruppenchat News. Der Workflow gibt eine eigene `teamsKarte` mit: Die Karte je Abnahme enthält alle Felder der Mail, also auch Geburtsdatum und Anschrift. Die Übersicht um 19:10 listet Name, Abzeichen und Registriernummer. Lehnt Teams die Karte ab, postet der Flow nur den Betreff. Ab etwa 26 KB kürzt Publish die Karte.
+Der Power-Automate-Flow **1002011-News-Chat** postet Mails an diese Adresse in den Teams-Gruppenchat News. Der Workflow gibt eine eigene `teamsKarte` mit: Die Karte je Abnahme enthält alle Felder der Mail, also auch Geburtsdatum und Anschrift. Lehnt Teams die Karte ab, postet der Flow nur den Betreff. Ab etwa 26 KB kürzt Publish die Karte.
 
 ### Eigener Teams-Chat für Abnahmen
 
-Mails zu Abnahmen (Einzelmeldungen und die Übersicht mit mindestens einer Abnahme) beginnen im Betreff mit `[Abzeichen]`. Fehlermeldungen und die Übersicht „keine Abzeichen abgenommen“ haben die Marke nicht und bleiben im Chat News. Die Trennung passiert im Power-Automate-Flow **1002011-News-Chat**: Die Aktion **Chat_Abzeichen** enthält die ID des neuen Chats (`19:…@thread.v2`), alle Teams-Aktionen wählen den Chat nach dem Betreff. Solange dort keine ID steht, die mit `19:` beginnt, landet alles im Chat News.
+Mails zu Abnahmen (eine je Abnahme) beginnen im Betreff mit `[Abzeichen]`. Fehlermeldungen und die Meldung „keine Abzeichen abgenommen“ haben die Marke nicht und bleiben im Chat News. Die Trennung passiert im Power-Automate-Flow **1002011-News-Chat**: Die Aktion **Chat_Abzeichen** enthält die ID des neuen Chats (`19:…@thread.v2`), alle Teams-Aktionen wählen den Chat nach dem Betreff. Solange dort keine ID steht, die mit `19:` beginnt, landet alles im Chat News.
 
 | Mail | Betreff |
 |---|---|
 | Abnahme | `[Abzeichen] <Name>: <Abzeichen> abgenommen am <Datum>` |
-| Übersicht | `[Abzeichen] Übersicht <Datum>: <Anzahl> Abzeichen abgenommen` |
 | nichts abgenommen | `Am <Datum> wurden keine Abzeichen abgenommen` |
 
 ---
@@ -99,7 +98,7 @@ Die Meldungen enthalten Namen, Geburtsdaten, Anschriften, meist zu Kindern. `mai
 ## Grenzen
 
 - Eine Abnahme, die erst nach 19:10 Uhr im ISC eingetragen wird, wird nicht gemeldet, auch nicht am Folgetag.
-- Schlägt der Versand fehl, kann die Abnahme schon als gemeldet gelten. Dann steht sie erst wieder in der Übersicht um 19:10.
+- Schlägt der Versand fehl, kann die Abnahme schon als gemeldet gelten. Dann wird sie nicht erneut gemeldet.
 - n8n speichert den Stand nur bei Läufen eines aktiven Workflows.
 - Ändert der DLRG die Urkunden-App, muss `isc-news-bot/src/isc/urkunden.ts` angepasst werden.
 
