@@ -1,6 +1,6 @@
 # ISC-Anwesenheit-Bot — Erinnerung an die Mitgliedschaft
 
-Donnerstags um 16:00 Uhr prüft n8n, wie oft die Person hinter einer **DLRG-Manager-ID** in den letzten 180 Tagen im Training anwesend war. Bei genau zwei Anwesenheiten geht eine Erinnerung an die Mitgliedschaft raus, ab drei Anwesenheiten eine rote Warnung. Pro Person kommt eine Mail, spätestens um 16:30 Uhr. Die Mails landen im Teams-Chat für Abzeichen.
+Donnerstags um 16:00 Uhr prüft n8n, wie oft die Person hinter einer **DLRG-Manager-ID** in den letzten 180 Tagen im Training anwesend war. Bei genau zwei Anwesenheiten geht eine Erinnerung an die Mitgliedschaft raus, ab drei Anwesenheiten eine rote Warnung. Pro Person kommt eine Mail, spätestens um 16:30 Uhr. Die Mails landen im Teams-Chat News.
 
 > **Cluster:** TECH · Bot: `argocd/apps/tech/isc-anwesenheit-bot/` · Workflow: [`isc-anwesenheit-melden.json`](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/n8n/workflows/isc-anwesenheit-melden.json)
 
@@ -56,9 +56,9 @@ DLRG-Manager-ID: 1002011000002
 
 | Mail | Betreff |
 |---|---|
-| Erinnerung | `[Abzeichen] <Name> war bereits zweimal anwesend` |
-| Warnung | `[Abzeichen] WARNUNG: <Name> war bereits <n>-mal anwesend` |
-| Fehler | `[Fehler] ISC-Anwesenheit melden: …` im Chat News |
+| Erinnerung | `<Name> war bereits zweimal anwesend` |
+| Warnung | `WARNUNG: <Name> war bereits <n>-mal anwesend` |
+| Fehler | `[Fehler] ISC-Anwesenheit melden: …` |
 
 ## Ansicht der Teilnehmerliste
 
@@ -78,7 +78,7 @@ Die IDs stehen im Node **Konfiguration** des Workflows: `managerIdPraefix` (`100
 
 ## Versand
 
-Der Workflow ruft [„Publish: Benachrichtigung“](30070-n8n.md#publish-zentrale-meldung-und-morgenbericht) mit `mailRoh` auf, genau wie der [ISC-Abzeichen-Bot](300z0-isc-abzeichen-bot.md). Der Betreff beginnt mit `[Abzeichen]`, deshalb postet der Power-Automate-Flow die Meldung in den Teams-Chat für Abzeichen, siehe [Eigener Teams-Chat](300z0-isc-abzeichen-bot.md#eigener-teams-chat-für-abnahmen). Fehlermeldungen haben die Marke nicht und bleiben im Chat News.
+Der Workflow ruft [„Publish: Benachrichtigung“](30070-n8n.md#publish-zentrale-meldung-und-morgenbericht) mit `mailRoh` auf, genau wie der [ISC-Abzeichen-Bot](300z0-isc-abzeichen-bot.md). Der Betreff hat keine Marke, deshalb postet der Power-Automate-Flow **1002011-News-Chat** die Meldung in den Teams-Chat News, ebenso die Fehlermeldungen. Ein Betreff mit `[Abzeichen]` ginge in den [Abzeichen-Chat](300z0-isc-abzeichen-bot.md#eigener-teams-chat-für-abnahmen).
 
 Der Zeitplan: Trigger `0 0,10,20 16 * * 4`. Läuft der erste Versuch fehl, folgen 16:10 und 16:20 Uhr. Nach einem erfolgreichen Lauf überspringt der Flow die weiteren Versuche des Tages. Läuft der Flow nach 16:30 Uhr an, tut er nichts, damit keine Mail zu spät kommt.
 
@@ -147,5 +147,4 @@ Die Tests laufen gegen das Mock-ISC des News-Bots.
 | ntfy: `LOGIN_FAILED` | Zugangsdaten neu versiegeln |
 | ntfy: `keine Antwort vom ISC-Anwesenheits-Bot` | Pod läuft nicht (`replicaCount`, Secret, Image-Tag) oder Credential falsch |
 | Keine Mail, kein Fehler | Person ist Mitglied, hat nicht genau 2 (oder mindestens 3) Anwesenheiten, wurde schon gemeldet, oder die Nummer ist unbekannt oder doppelt. Die Antwort des Bots steht in der Ausführung unter **Anwesenheiten abrufen** |
-| Mail kommt im Chat News statt im Chat für Abzeichen | Die Power-Automate-Aktion **Chat_Abzeichen** hat keine gültige ID |
 | Anwesenheiten zu niedrig | Nur Status `A` zählt. `E` und `X` zählen nicht |
