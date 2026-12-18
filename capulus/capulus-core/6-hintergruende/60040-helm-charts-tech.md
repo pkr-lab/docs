@@ -387,6 +387,14 @@ weil ein Ausfall des Clusters (und damit kein Anruf) bewusst in Kauf genommen wi
   - **Stand in n8n, nicht im Bot.** Gesehene UIDs liegen mit Datum in den Static Data.
   - **Fehler nur einmal je Code.** Bei 5-Minuten-Takt käme sonst bei einem Ausfall alle 5 Minuten eine Meldung. Der Lauf um 19:10 meldet immer, damit eine fehlende Zusammenfassung nicht wie „nichts abgenommen“ aussieht.
   - **Chart startet inaktiv** bis `scripts/seal-isc-abzeichen-bot.sh` gelaufen ist.
+- **ISC-Anwesenheit-Bot** (Bot `argocd/apps/tech/isc-anwesenheit-bot`, Workflow `isc-anwesenheit-melden.json`, [300z1](../3-apps-workloads/300z1-isc-anwesenheit-bot.md)):
+  - **Eigener Dienst statt Endpunkt im Abzeichen-Bot.** Gleiche Technik, aber anderer Zweck, eigener Token und eigenes Deployment. Ein Ausfall des einen Bots trifft den anderen nicht.
+  - **Zwei Service-Aufrufe statt Filter und Reiterwechsel.** Die Seite filtert und zählt nur in der Oberfläche. Der Bot ruft `loadTeilnehmerListe` (enthält die `managerId`) und `gruppenAnwesenheiten` (alle Gruppen, ein Jahr Anwesenheiten) direkt auf und verbindet sie über die `personUid`. Das ist schneller und bricht nicht, wenn sich die Tabellenspalten ändern.
+  - **Suche über die Nummer, nicht über die Person.** Die Manager-ID kann auf eine andere Person übergehen. Der Bot ermittelt bei jedem Lauf die aktuelle Person, der Flow merkt sich `Manager-ID:Person:Stufe`, damit die neue Person wieder gemeldet wird.
+  - **Nur Status `A` zählt, jeder Tag einmal.** Eine Person in zwei Gruppen am selben Tag zählt nicht doppelt.
+  - **Doppelt vergebene Nummern werden übersprungen.** Das ist eine Datenpflege-Frage im ISC, keine Aufgabe des Bots.
+  - **Wiederholung um 16:10 und 16:20, aber nach 16:30 nichts mehr.** Ein ISC-Aussetzer kostet so nicht den ganzen Donnerstag, und die Mails kommen nie zu spät.
+  - **Chart startet inaktiv** bis `scripts/seal-isc-anwesenheit-bot.sh` gelaufen ist.
 - **ISC-Manager-Bot** (Bot `argocd/apps/tech/isc-manager-bot`, Workflow `isc-manager-bot-sync.json`, [300x0](../3-apps-workloads/300x0-isc-manager-bot.md)):
   - **Start mit `replicaCount: 0` und `secrets.enabled: false`.** SealedSecrets sind an Namespace und Name gebunden, ein Pod ohne die sechs Werte stünde im `CreateContainerConfigError`. `scripts/seal-isc-manager-bot.sh` versiegelt die Werte, schaltet das SealedSecret ein und setzt eine Replica.
   - **Eigenes TOTP statt Mensch oder Schlüsselbund.** Der Bot braucht den zweiten Faktor bei jedem Lauf, also liegt das Base32-Secret im SealedSecret und `otpauth` erzeugt den Code. Unter 5 Sekunden Restzeit wird auf das nächste 30-Sekunden-Fenster gewartet, sonst läuft der Code beim Absenden ab. Ein abgelehnter Code wird einmal mit dem Code des nächsten Fensters wiederholt, ein Code geht nie zweimal raus.

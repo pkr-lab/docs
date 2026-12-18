@@ -62,6 +62,7 @@ Nicht jede App mit LAN-Ingress ist automatisch auch extern erreichbar.
 | Alamos-Relay | prod | TECH | alamos-relay | alamos-relay:8080 | alamos-relay.prod.homeserver | alamos-relay-prod.pke-lab.de |
 | ISC-News-Bot | tech | TECH | isc-news-bot | isc-news-bot:8080 | — (nur cluster-intern, n8n ruft auf) | — |
 | ISC-Abzeichen-Bot | tech | TECH | isc-abzeichen-bot | isc-abzeichen-bot:8080 | — (nur cluster-intern, n8n ruft auf) | — |
+| ISC-Anwesenheit-Bot | tech | TECH | isc-anwesenheit-bot | isc-anwesenheit-bot:8080 | — (nur cluster-intern, n8n ruft auf) | — |
 | ISC-Rechnungs-Bot | tech | TECH | isc-rechnungs-bot | isc-rechnungs-bot:8080 | — (nur cluster-intern, n8n ruft auf) | — |
 | Alert-Caller (Telefon-Alarm) | tech | TECH | alert-caller | alert-caller:9310 (Host-Netzwerk auf `homeserver`, RTP UDP 10000-10100 ausgehend) | — (nur cluster-intern, Alertmanager ruft auf) | — |
 | Homeserver-Dashboard-API | prod | TECH | carplay-api | carplay-api:80 | carplay-api.prod.homeserver | — |

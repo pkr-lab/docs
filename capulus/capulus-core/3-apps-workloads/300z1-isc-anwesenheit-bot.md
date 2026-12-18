@@ -1,0 +1,151 @@
+# ISC-Anwesenheit-Bot — Erinnerung an die Mitgliedschaft
+
+Donnerstags um 16:00 Uhr prüft n8n, wie oft die Person hinter einer **DLRG-Manager-ID** in den letzten 180 Tagen im Training anwesend war. Bei genau zwei Anwesenheiten geht eine Erinnerung an die Mitgliedschaft raus, ab drei Anwesenheiten eine rote Warnung. Pro Person kommt eine Mail, spätestens um 16:30 Uhr. Die Mails landen im Teams-Chat für Abzeichen.
+
+> **Cluster:** TECH · Bot: `argocd/apps/tech/isc-anwesenheit-bot/` · Workflow: [`isc-anwesenheit-melden.json`](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/n8n/workflows/isc-anwesenheit-melden.json)
+
+---
+
+## Überblick
+
+```
+n8n (Do 16:00, Wiederholung 16:10 und 16:20)
+  │  POST /anwesenheiten { managerIds, tage: 180 }      Bearer API_TOKEN
+  ▼
+isc-anwesenheit-bot ──► Chromium ──► dlrg.net: Login, Gliederung 1002011, Training-App
+  │  Teilnehmerliste (loadTeilnehmerListe) + Anwesenheiten aller Gruppen (gruppenAnwesenheiten)
+  │  JSON: je Manager-ID Person, Mitglied ja/nein, Anzahl Anwesenheiten
+  ▼
+n8n
+  ├─ genau 2 Anwesenheiten, kein Mitglied ─► Mail „Erinnerung an Mitgliedschaft“
+  ├─ 3 oder mehr, kein Mitglied            ─► rote Warnung per Mail
+  ├─ Mitglied, doppelt vergebene oder unbekannte ID ─► übersprungen
+  └─ Fehler vom Bot                        ─► Mail und ntfy-Topic isc-urkunden, je Fehlercode einmal pro Tag
+```
+
+Der Bot öffnet „Trainingsgruppen → alle aktiven Gruppen“, stellt die Ansicht her (siehe unten) und ruft dann im Browser dieselben beiden Funktionen auf wie die Seite (`dlrg_DoPost`). Die Auswertung macht er selbst, die Daten hängen nicht von den gewählten Spalten ab.
+
+## Regeln
+
+| Regel | Umsetzung |
+|---|---|
+| Zähler | Tage mit Status `A` (anwesend) im Zeitraum heute minus 180 Tage bis heute (Europe/Berlin, beide Tage eingeschlossen). `E` (entschuldigt) und `X` zählen nicht |
+| Mehrere Gruppen | Ist eine Person in mehreren Gruppen, zählt jeder Tag nur einmal |
+| Person hinter der Nummer | Der Bot sucht bei jedem Lauf, wer die Nummer **gerade** hat. Wechselt die Person, zählt die neue Person |
+| Mitglieder | Personen mit `mitglied = true` werden übersprungen |
+| Doppelt vergebene Nummer | Der Bot meldet `doppelt`, der Flow überspringt sie, bis das geklärt ist |
+| Unbekannte Nummer | `nicht_gefunden`, der Flow überspringt sie ohne Mail |
+| Nicht doppelt melden | Gemerkt wird `Manager-ID:Person:Stufe`. Eine Person bekommt die Erinnerung (2) einmal und die Warnung (ab 3) einmal. Eine andere Person hinter derselben Nummer wird neu gemeldet |
+
+## Inhalt der Meldung
+
+Erinnerung bei genau zwei Anwesenheiten:
+
+```
+Erika Beispiel war bereits zweimal anwesend, Erinnerung an Mitgliedschaft
+DLRG-Manager-ID: 1002011000001
+```
+
+Warnung ab drei Anwesenheiten, in der Mail und in der Teams-Karte rot hinterlegt:
+
+```
+WARNUNG
+Max Mustermann war bereits 3-mal anwesend, Erinnerung an Mitgliedschaft
+DLRG-Manager-ID: 1002011000002
+```
+
+| Mail | Betreff |
+|---|---|
+| Erinnerung | `[Abzeichen] <Name> war bereits zweimal anwesend` |
+| Warnung | `[Abzeichen] WARNUNG: <Name> war bereits <n>-mal anwesend` |
+| Fehler | `[Fehler] ISC-Anwesenheit melden: …` im Chat News |
+
+## Ansicht der Teilnehmerliste
+
+Vor dem Lesen prüft und korrigiert der Bot die Ansicht der Seite:
+
+| Schritt | Was der Bot tut |
+|---|---|
+| Gruppe | Zeigt die Gruppenauswahl etwas anderes als „Alle aktiven Gruppen“, wählt der Bot diesen Eintrag. Gelingt das nicht, endet der Lauf mit `FORM_CHANGED` im Schritt `ansicht` |
+| Filter | „Lösche Filter“ leert Suchfeld und Spaltenfilter der Teilnehmertabelle |
+| Spalten | Im Menü „Spalten“ schaltet er **Name**, **Vorname** und **DLRG-Manager-ID** ein, falls sie fehlen. Andere Spalten bleiben, wie sie sind |
+
+Der Bot zählt danach die Zeilen der Tabelle. Weicht die Zahl von der Teilnehmerliste ab, schreibt er eine Warnung ins Log. Die Antwort enthält die Zahl als `gelesen.tabellenzeilen`.
+
+## Manager-IDs
+
+Die IDs stehen im Node **Konfiguration** des Workflows: `managerIdPraefix` (`1002011`), `managerIdVon` und `managerIdBis` bilden den Bereich `1002011000001` bis `1002011000020`. Weitere oder einzelne IDs kommen in `weitereManagerIds` (Liste von Texten mit 13 Ziffern). Eine ID mit anderer Länge lehnt der Bot mit `400` ab.
+
+## Versand
+
+Der Workflow ruft [„Publish: Benachrichtigung“](30070-n8n.md#publish-zentrale-meldung-und-morgenbericht) mit `mailRoh` auf, genau wie der [ISC-Abzeichen-Bot](300z0-isc-abzeichen-bot.md). Der Betreff beginnt mit `[Abzeichen]`, deshalb postet der Power-Automate-Flow die Meldung in den Teams-Chat für Abzeichen, siehe [Eigener Teams-Chat](300z0-isc-abzeichen-bot.md#eigener-teams-chat-für-abnahmen). Fehlermeldungen haben die Marke nicht und bleiben im Chat News.
+
+Der Zeitplan: Trigger `0 0,10,20 16 * * 4`. Läuft der erste Versuch fehl, folgen 16:10 und 16:20 Uhr. Nach einem erfolgreichen Lauf überspringt der Flow die weiteren Versuche des Tages. Läuft der Flow nach 16:30 Uhr an, tut er nichts, damit keine Mail zu spät kommt.
+
+---
+
+## API
+
+| Endpunkt | Bedeutung |
+|---|---|
+| `POST /anwesenheiten` | Body `{ "managerIds": ["1002011000001", …], "tage": 180, "heute": "JJJJ-MM-TT" }`. Pflicht ist nur `managerIds` (1 bis 500 Einträge, je 13 Ziffern). `tage` (1 bis 730, Standard 180) und `heute` (Standard: heute in Berlin) sind optional |
+| `GET /healthz`, `GET /readyz` | ohne Token |
+
+Antwort: `ok`, `von`, `bis`, `tage`, `gelesen` (`personen`, `gruppen`, `tabellenzeilen`), `ergebnisse`, `durationMs`. Je Manager-ID steht in `ergebnisse` einer von drei Fällen:
+
+| `status` | Weitere Felder |
+|---|---|
+| `gefunden` | `personUid`, `vorname`, `nachname`, `mitglied`, `anwesend`, `letzterBesuch` |
+| `doppelt` | `personen` (Anzahl der Personen mit dieser Nummer) |
+| `nicht_gefunden` | — |
+
+Fehler: `ok: false`, `errorCode`, `step`, `error`. Ungültige Eingaben ergeben `400`, ein laufender Lauf `429`. Login, Gliederungswechsel und Browser-Start kommen per Import aus `isc-news-bot` (`src/basis.ts`), siehe [300k0](300k0-isc-news-bot.md).
+
+## Secrets anlegen und versiegeln
+
+Der Chart startet inaktiv (`replicaCount: 0`, `secrets.enabled: false`). `scripts/seal-isc-anwesenheit-bot.sh` fragt `ISC_USERNAME` und `ISC_PASSWORD` ab, erzeugt den `API_TOKEN`, trägt alles in `values.yaml` ein und schaltet den Chart ein. Der ISC-Benutzer braucht in der Gliederung `1002011` Leserechte für die Training-App. Es kann derselbe Benutzer sein wie beim Abzeichen-Bot.
+
+## Einrichtung
+
+1. Ansible-PR mergen (Namespace `isc-anwesenheit-bot`) und `argocd/bootstrap/projects.yaml` im Hub anwenden (`kubectl diff`, dann `kubectl apply`), siehe [60030](../6-hintergruende/60030-argocd-und-bootstrap.md).
+2. capulus-core-PR mergen. `build-images.yml` baut das Image, der Bump-PR setzt `image.tag`. Diesen PR mergen.
+3. Secrets versiegeln, per PR mergen.
+4. Der Workflow liegt in n8n als **ISC-Anwesenheit melden** (inaktiv). Credential **ISC-Anwesenheit-Bot API-Token** anlegen (Header Auth, `Authorization: Bearer <API_TOKEN>`) und im Node **Anwesenheiten abrufen** auswählen.
+5. Probelauf mit `testModus: true` über **Manuell testen** (meldet alle Treffer als `[TEST]`, auch in Teams), dann `testModus: false` und aktivieren. Für einen Zeitraum, der an einem früheren Tag endet, `testDatum: 'JJJJ-MM-TT'` setzen, es wirkt nur im Testmodus. Der Testmodus merkt sich nichts und ignoriert Wochentag und Uhrzeit.
+
+Zeitfenster ändern: Trigger und `startAb`, `endeBis` im Node **Konfiguration** gemeinsam anpassen. Schwellen ändern: `infoBei` (2) und `warnAb` (3).
+
+## Datenschutz
+
+Die Meldungen enthalten Namen und Manager-IDs, meist zu Kindern. Der Bot liest die komplette Teilnehmerliste und alle Anwesenheiten der Gruppen, gibt aber nur die Treffer zu den angefragten IDs zurück. Er loggt keine Namen. n8n speichert die Antworten in der Ausführungshistorie, gemerkt werden nur `Manager-ID:Personennummer:Stufe`.
+
+## Grenzen
+
+- Doppelt vergebene Manager-IDs werden vorerst nicht gemeldet.
+- Schlägt der Versand fehl, gilt die Person trotzdem schon als gemeldet.
+- Wird eine Anwesenheit nach dem Lauf nachgetragen, greift sie erst beim nächsten Donnerstag.
+- n8n speichert den Stand nur bei Läufen eines aktiven Workflows.
+- Die Teilnehmerliste enthält nur Personen, die einer aktiven Trainingsgruppe angehören.
+- Ändert der DLRG die Training-App, muss `isc-anwesenheit-bot/src/training.ts` angepasst werden.
+
+## Lokal testen
+
+```bash
+cd argocd/apps/tech/isc-anwesenheit-bot
+npm ci
+npm test
+```
+
+Die Tests laufen gegen das Mock-ISC des News-Bots.
+
+## Troubleshooting
+
+| Symptom | Ursache und Lösung |
+|---|---|
+| ntfy: `FORM_CHANGED` im Schritt `training` | Benutzer ohne Rechte für die Training-App oder Seite geändert |
+| ntfy: `FORM_CHANGED` im Schritt `ansicht` | Teilnehmertabelle, Gruppenauswahl oder Spaltenmenü haben sich geändert, `src/training.ts` anpassen |
+| ntfy: `LOGIN_FAILED` | Zugangsdaten neu versiegeln |
+| ntfy: `keine Antwort vom ISC-Anwesenheits-Bot` | Pod läuft nicht (`replicaCount`, Secret, Image-Tag) oder Credential falsch |
+| Keine Mail, kein Fehler | Person ist Mitglied, hat nicht genau 2 (oder mindestens 3) Anwesenheiten, wurde schon gemeldet, oder die Nummer ist unbekannt oder doppelt. Die Antwort des Bots steht in der Ausführung unter **Anwesenheiten abrufen** |
+| Mail kommt im Chat News statt im Chat für Abzeichen | Die Power-Automate-Aktion **Chat_Abzeichen** hat keine gültige ID |
+| Anwesenheiten zu niedrig | Nur Status `A` zählt. `E` und `X` zählen nicht |
