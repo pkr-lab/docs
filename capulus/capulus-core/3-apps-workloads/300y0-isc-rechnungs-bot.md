@@ -261,7 +261,7 @@ Der Workflow `ISC-Rechnungen: Zahlung, Erinnerung und Mahnung` liegt unter [`arg
 
 - **Auslöser:** täglich 07:30 und manuell („Manuell starten“).
 - **Konfiguration** (Node `Konfiguration`): `seminarIds` (Standard `['388524']`), `dryRun` (Standard `true`, nur ein ausdrückliches `false` schreibt), `ntfyTopic` (`isc-rechnungen`), `iscRechnungsBotUrl`.
-- **Ablauf:** je Seminar `POST /lauf` mit dem Header-Auth-Credential, Auswertung, bei Aktionen oder Fehlern eine ntfy-Meldung über den Workflow „Publish: Benachrichtigung“. Fehler gehen zusätzlich an den globalen Fehler-Workflow. Ohne Aktionen im Lauf kommt keine Meldung.
+- **Ablauf:** je Seminar `POST /lauf` mit dem Header-Auth-Credential, Auswertung, bei Aktionen oder Fehlern eine ntfy-Meldung über den Workflow „Publish: Benachrichtigung“. Bei Fehlern geht zusätzlich die Mail raus, die der Power-Automate-Flow in den Teams-Chat News postet. Meldungen ohne Fehler bleiben ohne Mail. Fehler gehen zusätzlich an den globalen Fehler-Workflow. Ohne Aktionen im Lauf kommt keine Meldung.
 - **Einrichten:** Workflow importieren, Credential `ISC-Rechnungs-Bot API-Token` dem Node **Rechnungslauf** zuweisen, veröffentlichen. In der Repo-Datei steht ein Platzhalter für die Credential-ID.
 - **ntfy-Thema:** ntfy läuft mit `auth-default-access: deny-all`. Das Thema `isc-rechnungen` braucht Schreibrecht für `ntfy-publisher` und Leserecht für die Abonnenten, sonst kommen keine Meldungen an.
 - **Scharf stellen:** erst wenn der Dry-Run über mehrere Tage sauber war. Dann `schreibenErlaubt: "true"` in der `values.yaml` des Charts und `dryRun: false` im Node `Konfiguration`. Beides ist nötig.

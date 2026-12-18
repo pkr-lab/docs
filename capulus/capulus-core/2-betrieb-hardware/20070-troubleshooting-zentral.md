@@ -116,7 +116,8 @@ kubectl -n argocd get applications.argoproj.io | grep -v 'Synced.*Healthy'
 | isc-news-bot | [300k0](../3-apps-workloads/300k0-isc-news-bot.md#troubleshooting) |
 | isc-rechnungs-bot | [300y0](../3-apps-workloads/300y0-isc-rechnungs-bot.md#troubleshooting) |
 | Instagram-Post per Mail | [300l0](../3-apps-workloads/300l0-instagram-post-per-mail.md#fehlerbehebung) |
-| ISC Urkunden melden | [300m0](../3-apps-workloads/300m0-isc-urkunden-melden.md#troubleshooting) |
+| ISC-Abzeichen-Bot | [300z0](../3-apps-workloads/300z0-isc-abzeichen-bot.md#troubleshooting) |
+| ISC-Anwesenheit-Bot | [300z1](../3-apps-workloads/300z1-isc-anwesenheit-bot.md#troubleshooting) |
 | Headlamp | [300n0](../3-apps-workloads/300n0-headlamp.md#fehlersuche) |
 | kubeseal-webgui | [300o0](../3-apps-workloads/300o0-kubeseal-webgui.md#fehlersuche) |
 | Garage | [300p0](../3-apps-workloads/300p0-garage.md#fehlersuche) |

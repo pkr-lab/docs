@@ -47,7 +47,8 @@ Jeder Lauf startet mit zwei frischen Browser-Kontexten (ISC und SEWOBE, keine ge
 | Genau ein Treffer über die Id | aktualisieren, nur geänderte Felder |
 | Mehrere Treffer über dieselbe Id | `ISC_AMBIGUOUS`, nichts geändert |
 | Kein Id-Treffer, genau ein Treffer über Vorname + Name + Geburtsdatum ohne Id | aktualisieren und Id setzen |
-| Kein Id-Treffer, ein Treffer über Namen, aber mit **anderer** Id | `ISC_CONFLICT`, nichts geändert |
+| Kein Id-Treffer, ein Treffer über Namen, dessen Id eine vorläufige Nummer `1002011000xxx` ist | aktualisieren, die vorläufige Nummer wird durch die Nummer aus SEWOBE überschrieben |
+| Kein Id-Treffer, ein Treffer über Namen, aber mit **anderer** Id (zum Beispiel `1002011700xxx`) | `ISC_CONFLICT`, nichts geändert |
 | Kein Id-Treffer, mehrere Namenstreffer | `ISC_AMBIGUOUS`, nichts geändert |
 | Gar kein Treffer | neu anlegen |
 
@@ -120,15 +121,59 @@ Der Bot speichert keinen Stand. Die zuletzt bekannte Nummer hält der n8n-Workfl
 
 **Annahme.** Das Verfahren setzt voraus, dass die SEWOBE-Suche auch nach der Mitgliedsnummer findet. Das wurde noch nicht gegen das echte SEWOBE geprüft. Zeigt `checked` nur Fehlschläge, obwohl es die Nummer gibt, bleibt `found` dauerhaft `false`: dann ist die Suche nach Nummern in SEWOBE nicht möglich und die Erkennung muss auf eine Liste mit Sortierung umgestellt werden.
 
+### Personen aus einer Liste anlegen
+
+`POST /personen/anlegen` legt neue Personen im ISC an und vergibt dabei die DLRG-Manager-ID. Der Dienst liest einmal die Personenliste des ISC (dieselbe Datenabfrage wie beim Abgleich, alle Personen) und nimmt für jede Person die kleinste Nummer im Bereich `NUMBER_PREFIX` plus `NUMBER_FROM` bis `NUMBER_TO`, die in der Spalte DLRG-Manager-ID noch nicht vorkommt. Standard ist `1002011000001` bis `1002011000020`, dieselben Nummern, die der [ISC-Anwesenheit-Bot](300z1-isc-anwesenheit-bot.md) abfragt. Jede Nummer kommt nur einmal vor. Mehrere Personen in einem Lauf bekommen fortlaufende Nummern.
+
+```json
+{
+  "dryRun": true,
+  "personen": [
+    {
+      "vorname": "Erika",
+      "nachname": "Musterfrau",
+      "geburtsdatum": "2018-05-17",
+      "geschlecht": "weiblich",
+      "strasse": "Hauptstraße 1",
+      "plz": "56626",
+      "ort": "Andernach",
+      "mobil": "0176 1234567",
+      "email": "eltern@example.org"
+    }
+  ]
+}
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `vorname`, `nachname`, `geburtsdatum` | Pflicht, Datum als `JJJJ-MM-TT` |
+| `geschlecht` | `männlich`, `weiblich` oder `divers`. Ohne Angabe endet die Person mit `GESCHLECHT_FEHLT`, weil das ISC das Feld verlangt |
+| `strasse`, `plz`, `ort`, `land` | Adresse, `land` ist `Deutschland`, wenn nur Straße, PLZ oder Ort stehen |
+| `mobil`, `email` | Kontakte |
+| `trainingsgruppe` | Name (ohne Beachtung von Groß-/Kleinschreibung) oder ID einer aktiven Trainingsgruppe, zum Beispiel `Gruppe 1 St.1`. Der Bot trägt die Person nach dem Anlegen in dieser Gruppe ein. Ohne Angabe bleibt die Person ohne Gruppe |
+| `dryRun` | Standard `true`: der Bot meldet nur die geplante Nummer (`geplant`) und legt nichts an. Mit `false` legt er die Person an (`angelegt`) |
+
+Die Liste hat 1 bis 20 Einträge. Antwort: `ok`, `dryRun`, `ergebnisse`, `durationMs`. Je Person steht in `ergebnisse` `vorname`, `nachname` und `status`:
+
+| `status` | Bedeutung |
+|---|---|
+| `angelegt` | Person ist im ISC angelegt, `nummer` enthält die vergebene Manager-ID, `gruppe` die Trainingsgruppe (falls angegeben) |
+| `teilweise` | Person ist angelegt, wurde aber nicht in die Trainingsgruppe eingetragen (`errorCode` `GRUPPE_FEHLGESCHLAGEN`). Die Gruppe muss im ISC von Hand gesetzt werden |
+| `geplant` | Nur Dry-Run, die Nummer wäre vergeben worden, die Gruppe ist aufgelöst |
+| `vorhanden` | Im ISC gibt es schon eine Person mit gleichem Vor-, Nachnamen und Geburtsdatum. Der Bot ändert sie nicht, `nummer` ist ihre vorhandene ID (falls sie eine hat) |
+| `fehler` | Person nicht angelegt, `errorCode` nennt den Grund. Die übrigen Personen werden trotzdem verarbeitet |
+
+Der Bot legt **keine Mitgliedschaft** an, damit die Person nicht als Mitglied gilt und der Anwesenheit-Bot sie weiter zählt. Das Eintragen in die Gruppe läuft in der Training-App (`teilnehmerService`, Aktion `addTeilnehmer`, dieselbe Funktion wie „Teilnehmer hinzufügen“) und wird über die Teilnehmerliste der Gruppe geprüft. Die Gruppe wird vor dem Anlegen aufgelöst: eine unbekannte oder mehrdeutige Gruppe (`GRUPPE_UNBEKANNT`, bei gleichen Namen die ID angeben) legt die Person nicht an und verbraucht keine Nummer. Der ISC-Benutzer braucht dafür Schreibrechte in der Training-App. Ist der Bereich voll, meldet der Bot `KEINE_NUMMER_FREI` je Person. Login- oder Seitenfehler brechen den Lauf mit `ok: false` ab, bereits angelegte Personen stehen dann in `ergebnisse`.
+
 ### Fehlercodes und HTTP-Status
 
 | Status | Codes |
 |---|---|
 | 200 | `created`, `updated`, `unchanged`, `skipped` |
 | 400 | `VALIDATION_FAILED` (Anfrage ungültig, Details in `details`) |
-| 422 | `SEWOBE_NO_MATCH`, `SEWOBE_AMBIGUOUS`, `SEWOBE_DATA_INVALID`, `ISC_CONFLICT`, `ISC_AMBIGUOUS`, `GESCHLECHT_FEHLT`, `LAND_UNBEKANNT`, `FORM_INVALID`: fachlich, im ISC wurde nichts verändert (außer `FORM_INVALID` nach einem Teilschritt, dann nur die bereits bestätigten) |
+| 422 | `GRUPPE_UNBEKANNT` (siehe Personen anlegen), `SEWOBE_NO_MATCH`, `SEWOBE_AMBIGUOUS`, `SEWOBE_DATA_INVALID`, `ISC_CONFLICT`, `ISC_AMBIGUOUS`, `GESCHLECHT_FEHLT`, `LAND_UNBEKANNT`, `KEINE_NUMMER_FREI`, `FORM_INVALID`: fachlich, im ISC wurde nichts verändert (außer `FORM_INVALID` nach einem Teilschritt, dann nur die bereits bestätigten) |
 | 429 | `BUSY` |
-| 502 | `LOGIN_FAILED`, `LOGIN_UNEXPECTED`, `TOTP_FAILED`, `WRONG_GLIEDERUNG`, `FORM_CHANGED` (Selektor fehlt, Seite hat sich geändert), `SAVE_FAILED`, `SAVE_UNCONFIRMED` |
+| 502 | `GRUPPE_FEHLGESCHLAGEN` (nur je Person, Status `teilweise`), `LOGIN_FAILED`, `LOGIN_UNEXPECTED`, `TOTP_FAILED`, `WRONG_GLIEDERUNG`, `FORM_CHANGED` (Selektor fehlt, Seite hat sich geändert), `SAVE_FAILED`, `SAVE_UNCONFIRMED` |
 | 504 | `TIMEOUT` |
 | 500 | `INTERNAL` |
 
@@ -270,9 +315,26 @@ Datei: `argocd/apps/tech/n8n/workflows/isc-manager-bot-neue-mitglieder.json` (ID
 
 **Static-Data.** n8n speichert sie nur bei Läufen durch den Trigger. Manuelle Testläufe aus dem Editor merken die Nummer nicht. Ob ein Deploy per PUT ohne `staticData` die gemerkte Nummer behält, ist nicht geprüft: nach dem Einspielen `letzteNummer` kontrollieren und notfalls `startNummer` neu setzen.
 
+**Fehler und Hinweise im Chat News.** Jede Meldung des Workflows geht per Mail in den Teams-Chat News. Fehler sind rot. Hat eine Person Hinweise (zum Beispiel `GESCHLECHT_NICHT_GESETZT`, `MOBIL_UNGUELTIG`, `EMAIL_UNGUELTIG`), ist die Meldung des Abgleichs orange mit hoher Priorität und zählt die Personen „mit Hinweisen“. Beim Abgleich einer einzelnen Person (`/sync`) gilt dasselbe.
+
 **Abgleich ins ISC.** Nach der Meldung überträgt der Workflow jedes **aktive** neue Mitglied einzeln per `POST /sync` (Vorname und Nachname aus „Nachname, Vorname“, dazu die Mitgliedsnummer als Filter, Timeout 420 s je Person). Die Personen laufen in einer Schleife („Je Person“, Loop Over Items mit Größe 1) nacheinander durch „Person abgleichen“, denn der Bot bearbeitet nur einen Lauf gleichzeitig und antwortet Wartenden nach `LOCK_WAIT_MS` mit `BUSY`. Die Nodes „Mitglieder aufteilen“, „Je Person“, „Person abgleichen“, „Abgleich auswerten“, „ntfy Abgleich vorbereiten“ und „ntfy Abgleich“ melden das Ergebnis je Person (`angelegt`, `ergaenzt`, `unveraendert`, `uebersprungen` mit den geänderten Feldnamen oder `FEHLER` mit Code und Schritt) über „Publish: Benachrichtigung“ (ntfy, Mattermost, Mail). Bei Fehlern ist die Priorität `high`. Im Testformular läuft der Abgleich als Dry-Run und speichert nichts, die Meldung zeigt die Felder, die ein echter Lauf ändern würde.
 
 Die gemerkte `letzteNummer` wird schon vor dem Abgleich fortgeschrieben. Ein fehlgeschlagener Abgleich wird deshalb nicht automatisch wiederholt, sondern nur gemeldet: Ursache beheben und die Person über das Test-Formular des Sync-Workflows (Testlauf „Nein“) oder die Mail erneut übertragen.
+
+### Workflow „Personen aus JSON anlegen“
+
+Datei: `argocd/apps/tech/n8n/workflows/isc-manager-bot-personen-anlegen.json` (ID `iN1yytyFMNvy7bPu`, `active` ist `false`).
+
+| Node | Aufgabe |
+|---|---|
+| E-Mail empfangen | Lauscht nur auf den IMAP-Ordner `NewPerson` (Credential `Netcup Automation`) und holt ungelesene Mails, deren Absender `peter.kretzer@dlrg.org` ist (IMAP-Suche `FROM`) |
+| Konfiguration | Bot-URL, ntfy-Thema `isc-urkunden`, `mailAn`, `erlaubterAbsender` (`peter.kretzer@dlrg.org`), `betreffMarke` (leer: Meldung geht in den Chat News, `[Abzeichen] `: in den Abzeichen-Chat) und `testModus` (Standard `true`, Dry-Run) |
+| JSON lesen | Prüft zuerst, dass die Absenderadresse genau `erlaubterAbsender` ist (Groß- und Kleinschreibung egal), sonst endet der Lauf ohne Meldung. Die IMAP-Suche findet auch Adressen, die den Text nur enthalten. Danach nimmt der Node den ersten Anhang mit Endung `.json`. Erlaubt sind eine Liste von Personen oder ein Objekt mit `personen`. Ohne Anhang oder bei ungültigem JSON folgt eine ntfy-Meldung |
+| Personen anlegen | `POST /personen/anlegen`, Credential `ISC-Manager-Bot API-Token` |
+| Ergebnis auswerten | Eine Meldung je Person: `Erika Musterfrau bekommt Nr. 011, in Gruppe 1 St.1` (im Testmodus `[TEST] … würde Nr. 011 bekommen`, bei `teilweise` rot mit dem Hinweis, dass die Gruppe fehlt), dazu die volle DLRG-Manager-ID. Fehler je Person erscheinen als Meldung, Fehler des Laufs per ntfy |
+| Mail ueber Publish senden | [„Publish: Benachrichtigung“](30070-n8n.md#publish-zentrale-meldung-und-morgenbericht) mit `mailRoh`, der Power-Automate-Flow **1002011-News-Chat** postet die Meldung |
+
+Einrichten: Ordner `NewPerson` im Postfach anlegen, Workflow importieren, Credentials `ISC-Manager-Bot API-Token` und `Netcup Automation` zuordnen. Erst mit `testModus: true` eine Datei schicken und die Nummern in der Meldung prüfen, dann `testModus` auf `false` setzen und den Workflow aktivieren. Beim ersten echten Lauf im ISC prüfen, ob die Person in der Training-App nicht als Mitglied erscheint.
 
 ---
 
@@ -308,7 +370,7 @@ SMOKE_VORNAME=… SMOKE_NACHNAME=… npm run smoke
 | `LOGIN_FAILED` mit `step: sewobe-login` | Passwort falsch oder Benutzer gesperrt | Anmeldung von Hand prüfen |
 | `SEWOBE_NO_MATCH` | Schreibweise weicht ab, Person ist ausgeschieden oder die Suche findet sie nicht | In SEWOBE von Hand suchen, ggf. `mitgliedsnummer` mitschicken |
 | `SEWOBE_AMBIGUOUS` | Mehrere aktive Personen gleichen Namens | `mitgliedsnummer` mitschicken |
-| `ISC_CONFLICT` | Gleicher Name und Geburtstag im ISC, aber andere DLRG-Manager-Id | Im ISC klären, der Bot ändert nichts |
+| `ISC_CONFLICT` | Gleicher Name und Geburtstag im ISC, aber andere DLRG-Manager-Id, die keine vorläufige Nummer `1002011000xxx` ist | Im ISC klären, der Bot ändert nichts. Vorläufige Nummern überschreibt der Bot, echte Nummern `1002011700xxx` nie |
 | `ISC_AMBIGUOUS` | Mehrere gleiche Personen im ISC | Dubletten im ISC bereinigen |
 | `GESCHLECHT_FEHLT` | Neue Person, Anrede „Keine Anrede“ oder leer | In SEWOBE die Anrede pflegen |
 | `LAND_UNBEKANNT` | Land in SEWOBE heißt im ISC anders | Land in SEWOBE prüfen |

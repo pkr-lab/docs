@@ -29,4 +29,4 @@ npm test
 
 ## Fehlersuche
 
-Betrieb, Meldungen und Fehlerbilder: [isc-news-bot (App)](../3-apps-workloads/300k0-isc-news-bot.md#troubleshooting), [ISC Urkunden melden](../3-apps-workloads/300m0-isc-urkunden-melden.md#troubleshooting). Lokal: `cd argocd/apps/tech/isc-news-bot && npm ci && npm test` (siehe [Nutzung](../nutzung.md#lokale-prüfungen-vor-dem-commit)).
+Betrieb, Meldungen und Fehlerbilder: [isc-news-bot (App)](../3-apps-workloads/300k0-isc-news-bot.md#troubleshooting), [ISC-Abzeichen-Bot](../3-apps-workloads/300z0-isc-abzeichen-bot.md#troubleshooting). Lokal: `cd argocd/apps/tech/isc-news-bot && npm ci && npm test` (siehe [Nutzung](../nutzung.md#lokale-prüfungen-vor-dem-commit)).
