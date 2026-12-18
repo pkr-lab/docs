@@ -327,9 +327,9 @@ Datei: `argocd/apps/tech/n8n/workflows/isc-manager-bot-personen-anlegen.json` (I
 
 | Node | Aufgabe |
 |---|---|
-| E-Mail empfangen | IMAP-Ordner `NewPerson` (Credential `Netcup Automation`), ungelesene Mails mit Anhang |
-| Konfiguration | Bot-URL, ntfy-Thema `isc-urkunden`, `mailAn`, `betreffMarke` (leer: Meldung geht in den Chat News, `[Abzeichen] `: in den Abzeichen-Chat) und `testModus` (Standard `true`, Dry-Run) |
-| JSON lesen | Nimmt den ersten Anhang mit Endung `.json`. Erlaubt sind eine Liste von Personen oder ein Objekt mit `personen`. Ohne Anhang oder bei ungültigem JSON folgt eine ntfy-Meldung |
+| E-Mail empfangen | Lauscht nur auf den IMAP-Ordner `NewPerson` (Credential `Netcup Automation`) und holt ungelesene Mails, deren Absender `peter.kretzer@dlrg.org` ist (IMAP-Suche `FROM`) |
+| Konfiguration | Bot-URL, ntfy-Thema `isc-urkunden`, `mailAn`, `erlaubterAbsender` (`peter.kretzer@dlrg.org`), `betreffMarke` (leer: Meldung geht in den Chat News, `[Abzeichen] `: in den Abzeichen-Chat) und `testModus` (Standard `true`, Dry-Run) |
+| JSON lesen | Prüft zuerst, dass die Absenderadresse genau `erlaubterAbsender` ist (Groß- und Kleinschreibung egal), sonst endet der Lauf ohne Meldung. Die IMAP-Suche findet auch Adressen, die den Text nur enthalten. Danach nimmt der Node den ersten Anhang mit Endung `.json`. Erlaubt sind eine Liste von Personen oder ein Objekt mit `personen`. Ohne Anhang oder bei ungültigem JSON folgt eine ntfy-Meldung |
 | Personen anlegen | `POST /personen/anlegen`, Credential `ISC-Manager-Bot API-Token` |
 | Ergebnis auswerten | Eine Meldung je Person: `Erika Musterfrau bekommt Nr. 011, in Gruppe 1 St.1` (im Testmodus `[TEST] … würde Nr. 011 bekommen`, bei `teilweise` rot mit dem Hinweis, dass die Gruppe fehlt), dazu die volle DLRG-Manager-ID. Fehler je Person erscheinen als Meldung, Fehler des Laufs per ntfy |
 | Mail ueber Publish senden | [„Publish: Benachrichtigung“](30070-n8n.md#publish-zentrale-meldung-und-morgenbericht) mit `mailRoh`, der Power-Automate-Flow **1002011-News-Chat** postet die Meldung |
