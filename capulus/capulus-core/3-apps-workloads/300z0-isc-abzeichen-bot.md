@@ -35,6 +35,7 @@ Ausbilder/Prüfer: Prüferin Muster
 Prüfernummer: 10/181/99/01
 Prüfung am: 17.12.2026
 Ausstellungsdatum: 17.12.2026
+Fällig: 5,00 €
 Geschlecht: weiblich
 Straße: Musterweg 1
 PLZ / Ort: 56626 Andernach
@@ -44,6 +45,8 @@ Lehrgang von / bis: - / -
 Lehrgang PLZ / Ort: 56626 Andernach
 Bemerkungen: -
 ```
+
+Die Zeile **Fällig** nennt die Gebühr für das Abzeichen: 5,00 €, bei Juniorretter 8,50 €. Die Beträge stehen als `preis` und `preisJuniorretter` im Node **Konfiguration**, Juniorretter erkennt der Flow am Abzeichen-Namen.
 
 Die Kartendaten liest der Bot je Abnahme mit der Aktion `ladeUrkunde`. Schlägt das für eine Karte fehl, kommt die Abnahme ohne diese Felder mit dem Hinweis „Details konnten nicht gelesen werden“. Prüfungskarten, Dokumente und Historie liefert der Bot, sie stehen aber weder in der Mail noch in der Teams-Karte.
 
