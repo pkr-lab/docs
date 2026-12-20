@@ -88,7 +88,7 @@ Der Flow versendet nichts. Der Entwurf geht erst raus, wenn ihn jemand im Ticket
 | Person hat schon ein Ticket | Kein weiteres (gemerkt in `zammadTickets` je Person) |
 | `testModus: true` | Kein Ticket |
 
-`zammadAktiv` steht auf `false`, bis das Bot-Image mit `POST /emails` ausgerollt ist. Das Ticket legt die n8n-Node **Zammad** an (Credential **Zammad ticket.emue365**). Den geteilten Entwurf kann diese Node nicht, er läuft über eine HTTP-Node mit der Credential **Zammad ticket.emue365 API-Token**.
+`zammadAktiv` steht auf `true`; der Bot braucht dafür das Image mit `POST /emails`. Mit `false` legt der Flow keine Tickets an. Das Ticket legt die n8n-Node **Zammad** an (Credential **Zammad ticket.emue365**). Den geteilten Entwurf kann diese Node nicht, er läuft über eine HTTP-Node mit der Credential **Zammad ticket.emue365 API-Token**.
 
 ## Ansicht der Teilnehmerliste
 
