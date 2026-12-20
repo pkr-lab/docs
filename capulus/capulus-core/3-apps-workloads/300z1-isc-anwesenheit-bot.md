@@ -68,6 +68,7 @@ Mit `zammadAktiv: true` im Node **Konfiguration** legt der Flow für jedes Kind 
 | Feld | Wert |
 |---|---|
 | Titel | `Schnuppertraining: <Name>` |
+| Typ | `zammadTyp` (`Information`). Der Ticket-Typ ist in Zammad ein Pflichtfeld, ohne ihn lehnt Zammad das Anlegen mit `422` ab |
 | Gruppe | Ausbildung: `zammadGruppenName` für das Ticket, `zammadGruppe` (2) für den Entwurf |
 | Bearbeiter | keiner (`owner_id` 1) |
 | Kunde | `zammadKunde` (eigene Adresse, nicht die Familie, damit keine automatische Antwort an die Familie geht) |
