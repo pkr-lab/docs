@@ -75,6 +75,8 @@ Mit `zammadAktiv: true` im Node **Konfiguration** legt der Flow für jedes Kind 
 | Artikel | interne Notiz |
 | Entwurf | öffentliche E-Mail als **geteilter Entwurf** an die E-Mail-Adressen aus dem ISC-Kontakt |
 
+Der Text steht im Node **Entwürfe vorbereiten** und ist als Brief aufgebaut: Anrede („Sehr geehrte Eltern von <Name>,“), zwei Absätze mit dem Link zum Schnuppertraining, Gruß von „Daniela Saxer, Team Ausbildung“ und die Signatur der Ortsgruppe. Ist kein Name bekannt, steht „Sehr geehrte Damen und Herren,“. Die interne Notiz im Ticket nennt Name, Manager-ID und Besuche und enthält den Text zur Ansicht. Den Entwurf selbst findet man beim Antworten mit Typ E-Mail (geteilter Entwurf). Die Notiz steht dort, weil das Antwortfeld bei einem Ticket, dessen erster Artikel eine Notiz ist, zunächst auf Notiz steht und den Entwurf nicht zeigt.
+
 Die E-Mail-Adressen liest der Flow in einem eigenen Schritt: **Kinder für Entwurf** → **E-Mail im ISC auslesen** (`POST /emails` am Anwesenheit-Bot) → **Entwürfe vorbereiten**. Der Manager-Bot ist daran nicht beteiligt. Nicht jedes Kind hat eine E-Mail im Kontakt. Dann legt der Flow trotzdem das Ticket an, ohne Entwurf, mit dem Text als interne Notiz zum Ausdrucken oder persönlichen Übergeben, und meldet das im Chat News.
 
 Der Flow versendet nichts. Der Entwurf geht erst raus, wenn ihn jemand im Ticket öffnet, prüft und absendet. Danach meldet der Flow im Chat News, dass ein Entwurf bereitliegt.
