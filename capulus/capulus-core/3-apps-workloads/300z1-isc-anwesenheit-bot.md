@@ -68,7 +68,7 @@ Mit `zammadAktiv: true` im Node **Konfiguration** legt der Flow für jedes Kind 
 | Feld | Wert |
 |---|---|
 | Titel | `Schnuppertraining: <Name>` |
-| Gruppe | `zammadGruppe` (2, Ausbildung) |
+| Gruppe | Ausbildung: `zammadGruppenName` für das Ticket, `zammadGruppe` (2) für den Entwurf |
 | Bearbeiter | keiner (`owner_id` 1) |
 | Kunde | `zammadKunde` (eigene Adresse, nicht die Familie, damit keine automatische Antwort an die Familie geht) |
 | Artikel | interne Notiz |
@@ -88,7 +88,7 @@ Der Flow versendet nichts. Der Entwurf geht erst raus, wenn ihn jemand im Ticket
 | Person hat schon ein Ticket | Kein weiteres (gemerkt in `zammadTickets` je Person) |
 | `testModus: true` | Kein Ticket |
 
-`zammadAktiv` steht auf `false`, bis das Bot-Image mit `POST /emails` ausgerollt ist. Der Flow nutzt die vorhandene n8n-Credential **Zammad ticket.emue365 API-Token**.
+`zammadAktiv` steht auf `false`, bis das Bot-Image mit `POST /emails` ausgerollt ist. Das Ticket legt die n8n-Node **Zammad** an (Credential **Zammad ticket.emue365**). Den geteilten Entwurf kann diese Node nicht, er läuft über eine HTTP-Node mit der Credential **Zammad ticket.emue365 API-Token**.
 
 ## Ansicht der Teilnehmerliste
 
