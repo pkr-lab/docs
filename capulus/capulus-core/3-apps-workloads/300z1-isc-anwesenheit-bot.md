@@ -61,6 +61,35 @@ DLRG-Manager-ID: 1002011000002
 | Warnung | `WARNUNG: <Name> war bereits <n>-mal anwesend` |
 | Fehler | `[Fehler] ISC-Anwesenheit melden: …` |
 
+## Zammad-Entwurf an die Familie
+
+Mit `zammadAktiv: true` im Node **Konfiguration** legt der Flow für jedes Kind mit vorläufiger Nummer (`1002011000xxx`), das mindestens `infoBei` (2) Mal da war und kein Mitglied ist, ein Ticket in `ticket.emue365.de` an:
+
+| Feld | Wert |
+|---|---|
+| Titel | `Schnuppertraining: <Name>` |
+| Gruppe | `zammadGruppe` (2, Ausbildung) |
+| Bearbeiter | keiner (`owner_id` 1) |
+| Kunde | `zammadKunde` (eigene Adresse, nicht die Familie, damit keine automatische Antwort an die Familie geht) |
+| Artikel | interne Notiz |
+| Entwurf | öffentliche E-Mail als **geteilter Entwurf** an die E-Mail-Adressen aus dem ISC-Kontakt |
+
+Die E-Mail-Adressen liest der Flow in einem eigenen Schritt: **Kinder für Entwurf** → **E-Mail im ISC auslesen** (`POST /emails` am Anwesenheit-Bot) → **Entwürfe vorbereiten**. Der Manager-Bot ist daran nicht beteiligt. Nicht jedes Kind hat eine E-Mail im Kontakt. Dann legt der Flow trotzdem das Ticket an, ohne Entwurf, mit dem Text als interne Notiz zum Ausdrucken oder persönlichen Übergeben, und meldet das im Chat News.
+
+Der Flow versendet nichts. Der Entwurf geht erst raus, wenn ihn jemand im Ticket öffnet, prüft und absendet. Danach meldet der Flow im Chat News, dass ein Entwurf bereitliegt.
+
+| Fall | Verhalten |
+|---|---|
+| Keine E-Mail im ISC-Kontakt | Ticket mit dem Text als interner Notiz, kein Entwurf, Meldung im Chat News |
+| Kontakt nicht lesbar | Kein Ticket, rote Meldung im Chat News, höchstens einmal je Person und Tag. Spätere Läufe versuchen es erneut |
+| Ticket nicht angelegt | Rote Meldung, der nächste Lauf versucht es erneut |
+| Ticket angelegt, Entwurf nicht gespeichert | Rote Meldung mit Ticketnummer, Entwurf von Hand schreiben. Kein zweites Ticket |
+| `/emails` schlägt fehl | Eine rote Meldung, der nächste Lauf versucht es erneut |
+| Person hat schon ein Ticket | Kein weiteres (gemerkt in `zammadTickets` je Person) |
+| `testModus: true` | Kein Ticket |
+
+`zammadAktiv` steht auf `false`, bis das Bot-Image mit `POST /emails` ausgerollt ist. Der Flow nutzt die vorhandene n8n-Credential **Zammad ticket.emue365 API-Token**.
+
 ## Ansicht der Teilnehmerliste
 
 Vor dem Lesen prüft und korrigiert der Bot die Ansicht der Seite:
@@ -89,7 +118,8 @@ Der Zeitplan: Trigger `0 0,10,20 16 * * 4`. Läuft der erste Versuch fehl, folge
 
 | Endpunkt | Bedeutung |
 |---|---|
-| `POST /anwesenheiten` | Body `{ "managerIds": ["1002011000001", …], "tage": 180, "heute": "JJJJ-MM-TT" }`. Pflicht ist nur `managerIds` (1 bis 500 Einträge, je 13 Ziffern). `tage` (1 bis 730, Standard 180) und `heute` (Standard: heute in Berlin) sind optional |
+| `POST /anwesenheiten` | Body `{ "managerIds": ["1002011000001", …], "tage": 180, "heute": "JJJJ-MM-TT" }`. Pflicht ist nur `managerIds` (1 bis 500 Einträge, je 13 Ziffern). `tage` (1 bis 730, Standard 180), `heute` (Standard: heute in Berlin) sind optional |
+| `POST /emails` | Body `{ "personUids": [123] }` (1 bis 50 Personen). Liest die E-Mail-Adressen aus dem Kontakt jeder Person. Antwort: `kontakte` mit `personUid`, `emails`, bei unlesbarem Kontakt `emailFehler: true` |
 | `GET /healthz`, `GET /readyz` | ohne Token |
 
 Antwort: `ok`, `von`, `bis`, `tage`, `gelesen` (`personen`, `gruppen`, `tabellenzeilen`), `ergebnisse`, `durationMs`. Je Manager-ID steht in `ergebnisse` einer von drei Fällen:
@@ -104,7 +134,7 @@ Fehler: `ok: false`, `errorCode`, `step`, `error`. Ungültige Eingaben ergeben `
 
 ## Secrets anlegen und versiegeln
 
-Der Chart startet inaktiv (`replicaCount: 0`, `secrets.enabled: false`). `scripts/seal-isc-anwesenheit-bot.sh` fragt `ISC_USERNAME` und `ISC_PASSWORD` ab, erzeugt den `API_TOKEN`, trägt alles in `values.yaml` ein und schaltet den Chart ein. Der ISC-Benutzer braucht in der Gliederung `1002011` Leserechte für die Training-App. Es kann derselbe Benutzer sein wie beim Abzeichen-Bot.
+Der Chart startet inaktiv (`replicaCount: 0`, `secrets.enabled: false`). `scripts/seal-isc-anwesenheit-bot.sh` fragt `ISC_USERNAME` und `ISC_PASSWORD` ab, erzeugt den `API_TOKEN`, trägt alles in `values.yaml` ein und schaltet den Chart ein. Der ISC-Benutzer braucht in der Gliederung `1002011` Leserechte für die Training-App, für `/emails` auch für die Personen-App. Es kann derselbe Benutzer sein wie beim Abzeichen-Bot.
 
 ## Einrichtung
 
@@ -118,7 +148,7 @@ Zeitfenster ändern: Cron-Ausdrücke des Triggers und die Liste `termine` (`woch
 
 ## Datenschutz
 
-Die Meldungen enthalten Namen und Manager-IDs, meist zu Kindern. Der Bot liest die komplette Teilnehmerliste und alle Anwesenheiten der Gruppen, gibt aber nur die Treffer zu den angefragten IDs zurück. Er loggt keine Namen. n8n speichert die Antworten in der Ausführungshistorie, gemerkt werden nur `Manager-ID:Personennummer:Stufe`.
+Die Meldungen enthalten Namen und Manager-IDs, meist zu Kindern. Der Bot liest die komplette Teilnehmerliste und alle Anwesenheiten der Gruppen, gibt aber nur die Treffer zu den angefragten IDs zurück. Er loggt keine Namen. Über `/emails` liest er zusätzlich die E-Mail-Adressen der betroffenen Personen; sie stehen in der Ausführungshistorie von n8n und im Zammad-Ticket. n8n speichert die Antworten in der Ausführungshistorie, gemerkt werden nur `Manager-ID:Personennummer:Stufe`.
 
 ## Grenzen
 
