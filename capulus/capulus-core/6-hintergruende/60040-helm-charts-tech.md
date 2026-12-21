@@ -328,6 +328,13 @@ weil ein Ausfall des Clusters (und damit kein Anruf) bewusst in Kauf genommen wi
 
 ### n8n
 
+- **restic-Backup mit `VACUUM INTO` statt `.backup` (2026-12-20).** `sqlite3 .backup` kopiert seitenweise und beginnt von vorn, sobald n8n währenddessen
+  in die Datenbank schreibt. Bei rund 1,9 GB lief der Job dadurch mehrfach stundenlang (einmal 7 h 51 min, am 20.12. über 17 h mit rund 16 TB
+  geschriebenen Daten). Die Dauerlast auf der NVMe des `homeserver` bremste etcd (`EtcdWalFsyncSlow`, `NodeDiskIOSaturation`) und das Backup blieb aus
+  (`BackupJobStale`). `VACUUM INTO` liest in einer einzigen Lesetransaktion und startet nicht neu. `activeDeadlineSeconds` begrenzt einen hängenden Lauf.
+- **Alert-Zahl in `/status` und Morgenbericht aus dem Alertmanager.** Die Metrik `ALERTS` enthält auch stummgeschaltete und unterdrückte Alerts
+  (worker-1 und controlplane-1 offline), am 20.12. waren das 38 statt 5. Beide Workflows fragen deshalb `/api/v2/alerts` ohne diese ab und lassen
+  Signal-Alerts mit `severity: none` weg.
 - **Heap-Limit und Parallelität (2026-11-15).** Am 14.11. ist n8n zweimal mit `JavaScript heap out of memory` abgestürzt. Der Workflow
   „Alertmanager → Mattermost“ scheiterte bei jedem Lauf am nicht vorhandenen Kanal `alerts`, Alertmanager wiederholte jede
   fehlgeschlagene Zustellung, und rund 15 dauerhaft feuernde Alert-Gruppen (schlafender worker-1) erzeugten 148 Läufe in einer Stunde,
