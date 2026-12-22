@@ -43,7 +43,7 @@ Begründungen und Fallstricke zu `argocd/apps/tech/n8n/workflows/mail-router.jso
 - **Ausführungsreihenfolge.** `Anhaenge laden` liefert je Mail genau ein Item in derselben Reihenfolge wie die Eingabe. `Entscheiden` ordnet sie darüber zu und bricht bei abweichender Anzahl ab.
 - **Laufzeit.** `executionTimeout` ist 50 Sekunden, damit sich Läufe bei einem hängenden IMAP nicht überlappen und dieselbe UID zweimal verschieben wollen.
 - **Dateiname der KeyFile.** Der Router und die Ziel-Workflows erkennen `KeyFile.json` auch als `Key File.json` oder `KeyFile (1).json`. Das verhindert, dass Mail-Programme den Anhang umbenennen und der Absender damit durchfällt.
-- **Instagram.** Der Instagram-Workflow akzeptiert den Betreff exakt `INSTAGRAM`. Das Kennzeichen des Routers ist `INSTAGRAM1002011`. Beide müssen zusammenpassen, sonst verwirft der Workflow die Mail nach dem Verschieben.
+- **Instagram.** Der Instagram-Workflow akzeptiert den Betreff exakt `INSTAGRAM1002011`, genau das Kennzeichen des Routers. Beide müssen zusammenpassen, sonst verwirft der Workflow die Mail nach dem Verschieben. Bis zur Umstellung auf dieses Kennzeichen war der Betreff `INSTAGRAM` und der Zielordner dennoch über eine Netcup-Regel auf `INSTAGRAM1002011` erreichbar, die der Workflow verwarf.
 - **Der Router ändert die Ziel-Workflows nicht.** Neue Ziele brauchen einen Eintrag in `regeln` und `marker` im Node `Konfiguration` und einen Test.
 
 ## Rückweg

@@ -11,7 +11,7 @@ Allgemeines zu n8n steht in [30070](30070-n8n.md). Der Mail-Eingang ist wie beim
 ## Architektur
 
 ```
-Mail „INSTAGRAM“ mit JSON + Bildern
+Mail „INSTAGRAM1002011“ mit JSON + Bildern
         │ IMAP, Ordner „Instagram“
         ▼
 ┌──────────────────────────────── n8n (TECH) ─────────────────────────────────┐
@@ -41,7 +41,7 @@ Beide Zweige müssen im selben, **aktiven** Workflow stehen: Die Datei muss beim
 
 | Schritt | Node | Was passiert | Bei Fehler |
 |---|---|---|---|
-| 1. Mail annehmen | E-Mail empfangen, Mail lesen | Ungelesene Mail mit Betreff `INSTAGRAM` von der freigegebenen Adresse im Ordner `Instagram`. Betreff und Absender werden im Code noch einmal geprüft. Die Mail gilt danach als gelesen | andere Mails lösen nichts aus |
+| 1. Mail annehmen | E-Mail empfangen, Mail lesen | Ungelesene Mail mit Betreff `INSTAGRAM1002011` von der freigegebenen Adresse im Ordner `Instagram`. Betreff und Absender werden im Code noch einmal geprüft. Die Mail gilt danach als gelesen | andere Mails lösen nichts aus |
 | 2. Beitrag prüfen | Beitrag pruefen | Caption aus dem JSON bauen, Hashtags und @-Erwähnungen zählen, Bildformat und Maße aus dem Dateikopf lesen, Zuschnitt berechnen, 128-Bit-Zufallstoken erzeugen | ntfy „fehlgeschlagen“, Schritt `Eingabe` |
 | 3. Bilder aufbereiten | Bild konvertieren, Bilder ablegen | Zuschnitt, auf höchstens 1440 px verkleinern, als JPEG (Qualität 90) nach `/data/instagram-bilder/<Token>-<Nr>.jpg` schreiben | ntfy, Schritt `Bildverarbeitung` |
 | 4. URL prüfen | Bild-URL pruefen, Bild-URL bewerten | Das erste Bild wird von n8n selbst über die öffentliche Adresse abgerufen. Erwartet wird HTTP 200 und `image/jpeg`. Damit ist der ganze Weg Tunnel → Traefik → n8n geprüft, bevor Meta etwas sieht | ntfy, Schritt `Bild-URL` |
@@ -57,7 +57,7 @@ Beide Zweige müssen im selben, **aktiven** Workflow stehen: Die Datei muss beim
 
 ## Mail-Format
 
-Betreff genau `INSTAGRAM`, Absender die freigegebene Adresse (Standard `peter.kretzer@dlrg.org`, einstellbar im Node **Konfiguration**). Der Betreff darf **nicht** `1002011` enthalten ([Warum, siehe Einrichtung](#1-postfach-vorbereiten)).
+Betreff genau `INSTAGRAM1002011` (das Kennzeichen, nach dem der [Mail-Router](30070-n8n.md#mail-router-posteingang-verteilen) die Mail in den Ordner `Instagram` legt), Absender die freigegebene Adresse (Standard `peter.kretzer@dlrg.org`, einstellbar im Node **Konfiguration**).
 
 **Anhang 1: JSON-Datei.** Der Workflow nimmt die erste Datei mit `application/json` oder Endung `.json`. Sie darf als Klartext-JSON oder Base64-kodiert ankommen (Power Automate liefert sie Base64-kodiert).
 
@@ -221,7 +221,7 @@ Im Node **Konfiguration** (Code-Node, Objekt `cfg`):
 | `igUserId` | Instagram-Konto-ID. Ist sie noch `CHANGE-ME…`, bricht ein Echtlauf ab | `CHANGE-ME-IG-USER-ID` |
 | `bildBasisUrl` | öffentliche Adresse des Bild-Zweigs, so wie Meta sie abruft | `https://instagram-bilder-prod.pke-lab.de/webhook/instagram-bild` |
 | `bildVerzeichnis` | Ordner der JPEGs im Pod, muss zum Mount im Chart passen | `/data/instagram-bilder` |
-| `sender`, `betreff` | erlaubter Absender (Teilstring) und Betreff (exakt). Die Adresse steht zusätzlich in den *Custom Email Rules* des Nodes **E-Mail empfangen** | `peter.kretzer@dlrg.org`, `INSTAGRAM` |
+| `sender`, `betreff` | erlaubter Absender (Teilstring) und Betreff (exakt). Die Adresse steht zusätzlich in den *Custom Email Rules* des Nodes **E-Mail empfangen** | `peter.kretzer@dlrg.org`, `INSTAGRAM1002011` |
 | `maxBilder` | Obergrenze Bilder pro Beitrag | `10` |
 | `minVerhaeltnis`, `maxVerhaeltnis` | erlaubtes Seitenverhältnis (Breite/Höhe), außerhalb wird zugeschnitten | `0.8`, `1.91` |
 | `maxCaptionZeichen`, `maxHashtags`, `maxErwaehnungen` | Grenzen der Graph API | `2200`, `30`, `20` |
@@ -264,7 +264,7 @@ Das widerspricht dem sonst geltenden Grundsatz „n8n bleibt aus dem Internet“
 - **Links in der Caption sind bei Instagram nicht anklickbar.**
 - **Dauer**: Im Test mit Mock-API brauchte ein Lauf wenige Sekunden pro Bild plus die Wartezeit der Statusabfrage (mindestens 5 s). Bei der echten API kommt die Verarbeitung bei Meta dazu; die Statusabfrage gibt bis zu 3 Minuten Zeit. Echte Werte im Betrieb messen.
 - **Läuft das Posten ins Leere** (z. B. Token ungültig), steht der Fehler von Meta wörtlich in der ntfy-Meldung. Die Mail ist dann gelesen und wird nicht erneut verarbeitet: nach der Korrektur eine neue Mail senden.
-- **Antwort auf Mails mit demselben Betreff** (`Re: INSTAGRAM`) wird nicht verarbeitet, der Betreff muss exakt `INSTAGRAM` sein.
+- **Antwort auf Mails mit demselben Betreff** (`Re: INSTAGRAM1002011`) wird nicht verarbeitet, der Betreff muss exakt `INSTAGRAM1002011` sein.
 
 ---
 
