@@ -255,9 +255,9 @@ curl -s http://127.0.0.1:8080/readyz
 
 Der fertige Workflow liegt unter [`argocd/apps/tech/n8n/workflows/isc-news-veroeffentlichen.json`](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/n8n/workflows/isc-news-veroeffentlichen.json). Die Schritte nach dem Import stehen auch als Notiz im Workflow.
 
-**Eingang per E-Mail (Hauptweg):** Der Node **E-Mail empfangen** (IMAP) liest den Ordner **`ISC-News`** und holt ungelesene Mails mit dem Betreff `HOMEPAGE1002011` vom Absender `peter.kretzer@dlrg.org`. Danach werden sie als gelesen markiert. Mails von anderen Absendern lösen keinen Lauf aus.
+**Eingang per E-Mail (Hauptweg):** Der Node **E-Mail empfangen** (IMAP) liest den Ordner **`ISC-NEWS`** und holt ungelesene Mails mit dem Betreff `HOMEPAGE1002011` vom Absender `peter.kretzer@dlrg.org`. Danach werden sie als gelesen markiert. Mails von anderen Absendern lösen keinen Lauf aus.
 
-**Einmalig im Postfach einrichten:** Ordner `ISC-News` anlegen. Regel: Betreff enthält `1002011` → in den Ordner `ISC-News` verschieben. Erst dann landen die News-Mails nicht mehr in der INBOX, in der der WhatsApp-Trigger liest. Solange die Regel fehlt, bleiben die Mails in der INBOX, und der ISC-Workflow sieht sie nicht. Fehlt der Ordner, meldet n8n beim Aktivieren einen Fehler.
+**Verteilung ins Postfach:** Den Ordner `ISC-NEWS` füllt der [Mail-Router](30070-n8n.md#mail-router-posteingang-verteilen): Betreff enthält `HOMEPAGE1002011`, Absender exakt `peter.kretzer@dlrg.org` und eine gültige `KeyFile.json` mit `ort` `homepage`. Der Ordnername schreibt sich in Großbuchstaben. Ohne den Router bleiben die Mails in der INBOX, und der ISC-Workflow sieht sie nicht. Fehlt der Ordner, meldet n8n beim Aktivieren einen Fehler.
 
 Anhänge:
 

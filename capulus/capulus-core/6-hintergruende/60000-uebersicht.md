@@ -25,6 +25,7 @@ Die Fach-Kategorien (`a`–`f`, `1`–`3`) beschreiben, **was läuft und wie man
 | [600b0 Nachprüfung nach der Repo-Aufspaltung](600b0-nachpruefung-repo-aufspaltung.md) | Befunde und Fixes nach dem Split, Renovate (wiki-sync, Zeitplan, Repos ohne Config), Rulesets und Release-Commit, Testmatrix, Live-Tests, offene Entscheidungen |
 | [600c0 capulus-operator](600c0-capulus-operator.md) | Entscheidungen, Backup-Controller (Spec-Hash, restic-Gruppierung, Skript-Argumente), Alerts, Chart und CI, Reihenfolge der Umstellung |
 | [600d0 MDM](600d0-mdm.md) | Cloudflare und Geräte-Authentifizierung, SCEP-Image, Datenbank, NanoMDM-/NanoDEP-Fallstricke, n8n-Workflows |
+| [600e0 Mail-Router](600e0-mail-router.md) | Warum der Posteingang per n8n-Workflow verteilt wird, Absender-, Token- und Ort-Prüfung, Regelreihenfolge, Fallstricke, Rückweg |
 
 ## Fehlersuche statt Begründung
 
@@ -57,6 +58,7 @@ siehe [TEMPLATE](../TEMPLATE.md)).
 | `argocd/apps/tech/pacman` | [60090](60090-pacman-schulungsobjekt.md) |
 | `argocd/apps/tech/capulus-operator`, `capulus-operator` (Repo) | [600c0](600c0-capulus-operator.md) |
 | `argocd/apps/tech/mdm`, `argocd/apps/tech/n8n/workflows/mdm-*.json` | [600d0](600d0-mdm.md) |
+| `argocd/apps/tech/n8n/workflows/mail-router.json` | [600e0](600e0-mail-router.md) |
 | `.github/workflows/`, `.github/actions/`, `.github/dependabot.yml`, `renovate.json`, `scripts/`, `Makefile`, `.ansible-lint`, `.yamllint`, `ops/`, `CLAUDE.md`, `.gitignore` | [600a0](600a0-ci-workflows-und-skripte.md) |
 
 ## Sync ins Wiki

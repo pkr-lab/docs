@@ -162,9 +162,9 @@ Kommt der Benutzername zurück, stimmen Token, ID und Berechtigungen.
 Im Postfach, das der Workflow liest:
 
 1. Ordner **`Instagram`** anlegen.
-2. Regel: Betreff **enthält** `INSTAGRAM` → verschieben nach `Instagram`.
+2. Der [Mail-Router](30070-n8n.md#mail-router-posteingang-verteilen) verschiebt Mails mit dem Betreff-Kennzeichen `INSTAGRAM1002011` und einer gültigen `KeyFile.json` (`ort` `instagram`) nach `Instagram`. Im Postfach selbst ist dafür keine Regel nötig.
 
-Beides vor dem Aktivieren erledigen. Ohne die Regel bleibt die Mail in der INBOX, und der [WhatsApp-Workflow](30070-n8n.md#beispiel-workflow-e-mail-von-absender--whatsapp-kanal) liest dort. Verwendet er denselben Absender, würde er die Mail in den WhatsApp-Kanal schicken. Der Betreff darf kein `1002011` enthalten: Die bestehende Regel `Betreff enthält 1002011 → ISC-News` würde die Mail sonst in den ISC-Ordner verschieben, und der Instagram-Workflow sähe sie nie.
+Beides vor dem Aktivieren erledigen. Ohne den Router bleibt die Mail in der INBOX. Der Router verteilt nur Mails mit dem Betreff-Kennzeichen, die sonst im WhatsApp-Kanal landen würden: Mails ohne JSON-Anhang gehen an den [WhatsApp-Workflow](30070-n8n.md#beispiel-workflow-e-mail-von-absender--whatsapp-kanal).
 
 Der Trigger liest nur den Ordner `Instagram` und markiert jede Mail nach dem Abholen als gelesen. Ein zweiter Workflow auf demselben Ordner würde sie deshalb nie sehen.
 
@@ -273,8 +273,8 @@ Das widerspricht dem sonst geltenden Grundsatz „n8n bleibt aus dem Internet“
 | Symptom | Ursache und Lösung |
 |---|---|
 | Nichts passiert bei neuen Mails | Workflow aktiv? Liegt die Mail im Ordner `Instagram` (Regel!), ist sie ungelesen, stimmt Absender und Betreff exakt? Execution-Liste ansehen. Der IMAP-Trigger holt nur `UNSEEN` |
-| Mail landet in INBOX oder im WhatsApp-Kanal | Postfachregel `INSTAGRAM → Instagram` fehlt oder greift nicht. Die Mail im Ordner `Instagram` prüfen |
-| Mail landet im Ordner `ISC-News` | Betreff enthält `1002011`. Betreff ändern |
+| Mail landet in INBOX, in `Unklar` oder im WhatsApp-Kanal | Der Router hat sie nicht dem Ordner `Instagram` zugeordnet. ntfy-Thema `mail-router` und die `KeyFile.json` (`ort` `instagram`) prüfen |
+| Mail landet im Ordner `ISC-NEWS` | Betreff enthält `HOMEPAGE1002011`. Betreff ändern |
 | ntfy: Schritt `Eingabe`, „Kein JSON-Anhang“ oder „JSON-Anhang ist nicht lesbar“ | Datei fehlt, ist weder gültiges JSON noch Base64-kodiertes JSON oder die Wurzel ist kein Objekt (Liste). Die Mail ist danach gelesen und muss neu gesendet werden |
 | ntfy: „Keine Caption“ | `title`, `text`, `html` und `caption` fehlen oder sind leer |
 | ntfy: „Mehr als 30 Hashtags“ / „20 @-Erwähnungen“ | Grenzen der Graph API. Text kürzen |
