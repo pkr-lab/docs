@@ -986,7 +986,7 @@ Der Node `Konfiguration` hält die Seminar-IDs und `dryRun`. Der Standard ist `t
 
 ## Beispiel-Workflow: ISC-Abzeichen melden
 
-`argocd/apps/tech/n8n/workflows/isc-abzeichen-melden.json`: Donnerstags von 17:00 bis 19:10 Uhr fragt der Workflow alle 5 Minuten `GET /abnahmen` beim `isc-abzeichen-bot` ab, schickt je neuer Abnahme eine Mail über Publish und meldet um 19:10, wenn nichts abgenommen wurde. Fehler kommen per Mail und ntfy (Topic `isc-urkunden`). Braucht das Credential **ISC-Abzeichen-Bot API-Token**. Details: **[capulus-core/02000_Tech/02100_Isc/02101_IscAbzeichenBot/index.md](../../02100_Isc/02101_IscAbzeichenBot/index.md)**.
+`argocd/apps/tech/n8n/workflows/isc-abzeichen-melden.json`: Donnerstags von 17:00 bis 19:10 Uhr und dienstags von 18:30 bis 19:45 Uhr fragt der Workflow alle 5 Minuten `GET /abnahmen` beim `isc-abzeichen-bot` ab, schickt je neuer Abnahme eine Mail über Publish und meldet im letzten Lauf des Tages (Do 19:10, Di 19:45), wenn nichts abgenommen wurde. Das Fenster je Wochentag steht im Node `Konfiguration` unter `fenster`. Fehler kommen per Mail und ntfy (Topic `isc-urkunden`). Braucht das Credential **ISC-Abzeichen-Bot API-Token**. Details: **[capulus-core/02000_Tech/02100_Isc/02101_IscAbzeichenBot/index.md](../../02100_Isc/02101_IscAbzeichenBot/index.md)**.
 
 ## Beispiel-Workflow: ISC-Anwesenheit melden
 

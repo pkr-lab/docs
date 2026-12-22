@@ -1,6 +1,6 @@
-# ISC-Abzeichen-Bot — donnerstags abgenommene Abzeichen melden
+# ISC-Abzeichen-Bot — donnerstags und dienstags abgenommene Abzeichen melden
 
-Donnerstags von 17:00 bis 19:10 Uhr fragt n8n alle 5 Minuten, welche Abzeichen **am selben Tag abgenommen** wurden (Feld „Prüfung am“ in der Urkunden-App des DLRG-ISC). Jede Abnahme wird einmal gemeldet, wurde bis 19:10 Uhr nichts abgenommen, folgt eine Meldung darüber. Eine Zusammenfassung der Abnahmen gibt es nicht. Der Flow ersetzt den früheren Workflow „ISC-Urkunden melden“.
+Donnerstags von 17:00 bis 19:10 Uhr und dienstags von 18:30 bis 19:45 Uhr fragt n8n alle 5 Minuten, welche Abzeichen **am selben Tag abgenommen** wurden (Feld „Prüfung am“ in der Urkunden-App des DLRG-ISC). Jede Abnahme wird einmal gemeldet, wurde bis zum Ende des Fensters (Do 19:10, Di 19:45 Uhr) nichts abgenommen, folgt eine Meldung darüber. Eine Zusammenfassung der Abnahmen gibt es nicht. Der Flow ersetzt den früheren Workflow „ISC-Urkunden melden“.
 
 > **Cluster:** TECH · Bot: `argocd/apps/tech/isc-abzeichen-bot/` · Workflow: [`isc-abzeichen-melden.json`](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/n8n/workflows/isc-abzeichen-melden.json)
 
@@ -9,7 +9,7 @@ Donnerstags von 17:00 bis 19:10 Uhr fragt n8n alle 5 Minuten, welche Abzeichen *
 ## Überblick
 
 ```
-n8n (Do 17:00–19:10, alle 5 min)
+n8n (Do 17:00–19:10, Di 18:30–19:45, alle 5 min)
   │  GET /abnahmen?datum=JJJJ-MM-TT          Bearer API_TOKEN
   ▼
 isc-abzeichen-bot ──► Chromium ──► dlrg.net: Login, Gliederung 1002011, Urkunden-App
@@ -17,9 +17,9 @@ isc-abzeichen-bot ──► Chromium ──► dlrg.net: Login, Gliederung 10020
   ▼
 n8n
   ├─ neue Abnahmen   ─► je Abzeichen eine Mail über „Publish: Benachrichtigung“
-  ├─ Lauf um 19:10   ─► ohne Abnahmen: „keine Abzeichen abgenommen“
+  ├─ Letzter Lauf    ─► (Do 19:10, Di 19:45) ohne Abnahmen: „keine Abzeichen abgenommen“
   ├─ nichts Neues    ─► Ende
-  └─ Fehler vom Bot  ─► Mail und ntfy-Topic isc-urkunden, je Fehlercode einmal pro Abend und um 19:10
+  └─ Fehler vom Bot  ─► Mail und ntfy-Topic isc-urkunden, je Fehlercode einmal pro Abend und im letzten Lauf
 ```
 
 Gemeldet werden Seepferdchen (111), Deutsches Schwimmabzeichen Bronze, Silber, Gold (121 bis 123) und Juniorretter (141). Rettungsschwimmabzeichen (151 bis 153) nicht. Andere Auswahl: `&ausbildungen=111,121,151` an die URL im Node **Abnahmen abrufen** hängen.
@@ -102,7 +102,7 @@ Die Meldungen enthalten Namen, Geburtsdaten, Anschriften, meist zu Kindern. `mai
 
 ## Grenzen
 
-- Eine Abnahme, die erst nach 19:10 Uhr im ISC eingetragen wird, wird nicht gemeldet, auch nicht am Folgetag.
+- Eine Abnahme, die erst nach dem letzten Lauf (Do 19:10, Di 19:45 Uhr) im ISC eingetragen wird, wird nicht gemeldet, auch nicht am Folgetag.
 - Schlägt der Versand fehl, kann die Abnahme schon als gemeldet gelten. Dann wird sie nicht erneut gemeldet.
 - n8n speichert den Stand nur bei Läufen eines aktiven Workflows.
 - Ändert der DLRG die Urkunden-App, muss `isc-news-bot/src/isc/urkunden.ts` angepasst werden.
@@ -125,4 +125,4 @@ Die Tests laufen gegen das Mock-ISC des News-Bots.
 | ntfy: `LOGIN_FAILED` | Zugangsdaten neu versiegeln |
 | ntfy: `keine Antwort vom ISC-Abzeichen-Bot` | Pod läuft nicht (`replicaCount`, Secret, Image-Tag) oder Credential falsch |
 | Keine Mail, kein Fehler | `mailAn` im Node **Konfiguration** und Ausführung von „Publish: Benachrichtigung“ prüfen |
-| Abnahme fehlt | „Prüfung am“ ist nicht heute, Abzeichen nicht in der Auswahl oder erst nach 19:10 eingetragen |
+| Abnahme fehlt | „Prüfung am“ ist nicht heute, Abzeichen nicht in der Auswahl oder erst nach dem letzten Lauf eingetragen |
