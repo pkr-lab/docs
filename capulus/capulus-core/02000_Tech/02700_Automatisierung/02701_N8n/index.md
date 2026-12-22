@@ -300,6 +300,28 @@ Die acht Mail-Bauer (`…-Mail bauen`) liefern nur Daten und rufen danach einmal
 
 ---
 
+## Mail-Anhang `KeyFile.json` (Absender-Authentifizierung)
+
+An jeder Mail des Absenders hängt eine `KeyFile.json`. Sie dient nur dazu, den Absender zu bestätigen, und gehört in keinen Ablauf. Alle Flows mit Mail-Trigger, die Anhänge lesen, entfernen sie gleich im ersten Code-Node, bevor sie Anhänge auswerten.
+
+| Flow | Node |
+|---|---|
+| E-Mail von Absender → WhatsApp-Kanal | Nachricht bauen |
+| DLRG-iPad-Nachricht → Mattermost | Nachricht aufbereiten |
+| Instagram-Post per Mail | Mail lesen |
+| ISC-News veröffentlichen | Mail lesen |
+| MDM-Auftrag per Mail | Auftrag lesen |
+| Task-Formular → Mattermost-Karte | Anhang parsen |
+| ISC-Manager-Bot Personen anlegen | JSON lesen |
+
+- Erkannt wird der Dateiname ohne Beachtung der Groß-/Kleinschreibung: `KeyFile.json`, `Key File.json`, `key_file (1).json`.
+- Die Datei wird aus den Anhängen entfernt. Sie wird nicht als Auftrags-JSON gelesen, nicht als Bild oder Datei gesendet und taucht in keiner Meldung auf (nicht in WhatsApp, Mattermost, ntfy oder in „ignorierte Anhänge“).
+- Eine Mail mit nur der `KeyFile.json` gilt als Mail ohne Anhang.
+- Flows ohne Anhangsverarbeitung (ELWIS, ISC-Manager-Bot Sync) sind nicht betroffen.
+- Der Inhalt der Datei wird in n8n nicht geprüft. Die Absenderprüfung läuft weiter über den Absenderfilter des Triggers.
+
+---
+
 ## Beispiel-Workflow: Paperless → ntfy
 
 ```
@@ -686,7 +708,7 @@ Postfach (IMAP, IDLE) ── FROM-Filter ──► Nachricht bauen ──► An 
 Das Image enthielt zuvor `wwebjs@1.23.1-alpha.7`: eine Alpha von 04/2024 mit
 Puppeteer 18, ohne Kanal-Unterstützung (kein `Channel`, keine
 `@newsletter`-IDs) und von einem anderen npm-Account veröffentlicht als das
-offizielle Paket. Ersetzt durch **`whatsapp-web.js@1.34.7`** (Puppeteer 24,
+offizielle Paket. Ersetzt durch **`whatsapp-web.js@1.34.8`** (Puppeteer 24,
 `Channel`-Klasse, Senden per `client.sendMessage('<id>@newsletter', …)`).
 
 ### Warum ein eigener Prozess statt `require()` im Code-Node
@@ -711,24 +733,77 @@ Angriffsfläche wächst also nicht.
 
 ### Laufzeit-Patches für den Medien-Versand
 
-whatsapp-web.js 1.34.7 kommt mit dem aktuellen WhatsApp Web beim Senden von
-**Medien** (nicht bei Text) an zwei Stellen nicht mehr zurecht. Der Sendeprozess
+whatsapp-web.js kommt mit dem aktuellen WhatsApp Web beim Senden von
+**Medien** (nicht bei Text) an einer Stelle nicht mehr zurecht. Der Sendeprozess
 ändert deshalb vor dem Laden der Bibliothek deren Injektions-Funktion
 (`patchMediaSend` in `waChild`); jede Änderung entfällt von selbst, sobald eine
 künftige Version die Stelle behebt — dann Patch und Funktion entfernen und die
-Version im Dockerfile anheben.
+Version im Dockerfile anheben. Seit 1.34.8 entfällt das `__x_id`-Patch von selbst
+(die Version enthält den Fix); der `avParams`-Ersatz bleibt nötig.
 
 | Symptom | Ursache | Änderung |
 |---|---|---|
 | `Data passed to getter must include an id property (it's how we memoize) but got undefined` | Das interne `__x_id` des Medien-Modells überschreibt die Nachrichten-ID (Issues [#201921](https://github.com/wwebjs/whatsapp-web.js/issues/201921), [#201922](https://github.com/wwebjs/whatsapp-web.js/issues/201922)) | `delete message.__x_id;` |
 | `msg.avParams is not a function` | WhatsApp Web hat `Msg.avParams()` entfernt (Issue [#201823](https://github.com/wwebjs/whatsapp-web.js/issues/201823), PR [#201824](https://github.com/wwebjs/whatsapp-web.js/pull/201824)) | Aufruf ersetzt durch `WAWebMediaMetadata.mediaMetadata(msg)` |
 
-Stand 26.09.2026: beide Fixes sind upstream nicht released. Geprüft gegen
+Stand 26.09.2026 (1.34.7): beide Fixes waren upstream nicht released. Geprüft gegen
 WhatsApp Web `2.3000.1048563346`: `WAWebMediaMetadata.mediaMetadata` existiert,
 `avParams` fehlt am Nachrichten-Modell, und beide Änderungen stehen im
 injizierten `sendMessage`. Ob ein Bild damit tatsächlich im Kanal ankommt, ist
 erst mit einem echten Lauf bestätigt; weitere Brüche im selben Pfad sind
 möglich.
+
+### Fehlerbild: Anhang scheitert mit `t`
+
+Ein Lauf mit Text, aber ohne Bild meldet im ntfy-Topic `whatsapp-relay`
+„Text gesendet, aber 1 Anhang/Anhänge fehlgeschlagen: `<Datei>`: t“. Der Text
+steht im Kanal. Es gibt zwei Ursachen (Läufe vom 22.12.2026):
+
+| Ursache | Erkennung | Behebung |
+|---|---|---|
+| **Bild als Base64-Text**: Power Automate legt eingefügte Teams-Bilder (`Eingefuegtes_Bild_1.png/.jpg`) teils als Base64-**Text** in die Datei. Die Datei beginnt mit `iVBORw0KGgo` (PNG) bzw. `/9j/` (JPEG) statt mit den Bytes. WhatsApp bekommt Text als Bild und wirft `t`; die Umwandlung in Chromium meldet `EncodingError: The source image cannot be decoded` | Anfang der Datei im Binärspeicher des Pods ansehen | „An WhatsApp senden“ erkennt das und dekodiert einmal (`unwrapBase64Text`) |
+| **ID-Änderung in WhatsApp Web**: seit Juli 2026 heißt `_serialized` in Nachrichten-IDs `$1`. whatsapp-web.js 1.34.7 greift beim Medien-Versand auf `undefined` zu; `messageId` ist `null` | `messageId` der Text-Ergebnisse ist `null` | whatsapp-web.js **1.34.8** normalisiert die ID |
+
+Der Node meldet Fehler mit Typ und erster Stack-Zeile. Gleiche Bilddaten, die
+Teams zweimal liefert (eingefügt und als Datei), werden nur einmal gesendet.
+
+### Mails, die nicht veröffentlicht werden
+
+Ist ein Bild nicht verwendbar, geht von dieser Mail **nichts** in den Kanal, auch
+der Text nicht. Dann endet „An WhatsApp senden“ im Fehlerzweig, und
+„Fehler-Push (ntfy)“ meldet über
+[Publish](#publish-zentrale-meldung-und-morgenbericht) „WhatsApp: Mail NICHT
+veröffentlicht (Bild fehlt)“ an Mattermost, ntfy (`whatsapp-relay`) und per
+Mail/Teams-Karte in den **News-Chat**. Die Mail ist im Postfach als gelesen
+markiert; der Absender schickt sie neu.
+
+| Fall | Erkennung |
+|---|---|
+| Bild nur als Link im Text: `graph.microsoft.com/…/hostedContents/…` oder `cid:`-Verweis, kein Anhang | „Nachricht bauen“ setzt `inlineImageMissing`; der Link wird aus dem Text entfernt |
+| Bild nur als SharePoint/OneDrive-Link, Datei hängt **nicht** an der Mail. Gilt für Links im Text (`Name<https://…>`, nackte Adresse) und für Hypertext (`<a href>`) im HTML. Erkannt werden Links mit Bild-Dateiname (`…/<Datei>.png`) und Bildlinks ohne Dateiname (`…sharepoint.com/:i:/…`, `1drv.ms/i/…`) | wie oben. Bei Links mit Dateiname muss genau diese Datei anhängen, bei Links ohne Dateiname reicht irgendein Bild-Anhang. Hängt die Datei an, wird nur der Link aus dem Text entfernt und das Bild gesendet |
+| Anhang ist nicht, was sein Typ sagt (kein JPEG/PNG/GIF/WebP/MP4/PDF nach den ersten Bytes, auch nach dem Entpacken von Base64-Text) | „An WhatsApp senden“ prüft die Dateikennung vor dem Senden |
+| Anhang lässt sich nicht in JPEG umwandeln (Chromium kann ihn nicht dekodieren) | der Sendeprozess lässt alle Beiträge dieser Mail aus, bevor etwas gesendet wird |
+
+n8n kann `hostedContents`-Links nicht abrufen (Anmeldung nötig); den Bild-Link
+muss der Absender-Flow (Power Automate) als echten Anhang mitschicken.
+
+### Links im Text
+
+Teams liefert Links als `Linktext<https://…>`; das sah in WhatsApp kaputt aus.
+„Nachricht bauen“ macht daraus den Linktext in einer Zeile und die Adresse in
+der nächsten, die WhatsApp als klickbaren Link zeigt:
+
+```
+Pull Request #1182 · pkr-lab/capulus-core
+https://github.com/pkr-lab/capulus-core/pull/1182
+```
+
+Tracking-Parameter (`utm_*`, `fbclid`, `gclid`, `mc_eid`, `mc_cid`, `igshid`,
+`ref_src`, `mkt_tok`) werden aus allen Adressen entfernt, auch aus nackten im
+Fließtext; Satzzeichen hinter der Adresse bleiben stehen. Ist der Linktext leer
+oder selbst eine Adresse, steht nur die Adresse da. Die Linkvorschau (Karte mit Titel und Bild für den ersten Link) ist über `linkPreview: true` in `CONFIG` des Sende-Nodes eingeschaltet; `false` schaltet sie ab. Bei Mails ohne Textteil
+(nur HTML) bleiben die Links aus `<a href>` erhalten. In der Code-Node-Sandbox gibt
+es keine `URL`-Klasse; Adressen werden deshalb per Regex zerlegt.
 
 ### Einrichtung
 
