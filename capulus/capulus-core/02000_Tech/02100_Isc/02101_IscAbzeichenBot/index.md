@@ -60,6 +60,8 @@ Der Power-Automate-Flow **1002011-News-Chat** postet Mails an diese Adresse in d
 
 ### Eigener Teams-Chat für Abnahmen
 
+Der Workflow setzt `teamsChat` = `abzeichen`. Publish schickt die Karte über den Webhook in den Chat Abzeichen & Schnuppertraining, siehe [Teams-Chats](../../02700_Automatisierung/02701_N8n/index.md#teams-chats). Der Betreff-Weg unten gilt nur noch für den Rückfall per Mail.
+
 Mails zu Abnahmen (eine je Abnahme) beginnen im Betreff mit `[Abzeichen]`. Fehlermeldungen und die Meldung „keine Abzeichen abgenommen“ haben die Marke nicht und bleiben im Chat News. Die Trennung passiert im Power-Automate-Flow **1002011-News-Chat**: Die Aktion **Chat_Abzeichen** enthält die ID des neuen Chats (`19:…@thread.v2`), alle Teams-Aktionen wählen den Chat nach dem Betreff. Solange dort keine ID steht, die mit `19:` beginnt, landet alles im Chat News.
 
 | Mail | Betreff |
