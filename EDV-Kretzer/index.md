@@ -45,21 +45,21 @@ flowchart LR
 | `data/` | `apps.json`, `releases.json`, `status.json`, `updates.json` (alt) |
 | `automation/` | n8n-Workflows: Status-Hinweis schalten, früherer Update-Feed |
 | `scripts/build-releases.mjs` | erzeugt `data/releases.json` aus der GitHub-API |
-| `.github/workflows/` | `deploy.yml`, `releases.yml`, `status.yml`, `release.yml`, `commitlint.yml`, siehe [Automatisierung](automatisierung.md) |
+| `.github/workflows/` | `deploy.yml`, `releases.yml`, `status.yml`, `release.yml`, `commitlint.yml`, siehe [Automatisierung](01000_Nutzung/01001_Automatisierung.md) |
 
 ## Seiten
 
-- [Installation](installation.md)
-- [Konfiguration](konfiguration.md)
-- [Nutzung](nutzung.md)
-- [Komponenten](komponenten.md): JavaScript, Status-Banner, Kontaktformular mit E-Mail-Bestätigung, Katalog, Changelog, Status-Widget
-- [Automatisierung](automatisierung.md): Deployment, Release-Verlauf, Status-Hinweis, n8n
-- [Debugging und Fehlersuche](debugging.md)
-- [Releases](releases.md)
-- [SEO](seo.md)
-- [Phase 5: Ausbau](phase-5-ausbau.md)
+- [Installation](00000_Einrichtung/00001_Installation.md)
+- [Konfiguration](00000_Einrichtung/00002_Konfiguration.md)
+- [Nutzung](01000_Nutzung/01002_Nutzung.md)
+- [Komponenten](02000_Entwicklung/02002_Komponenten.md): JavaScript, Status-Banner, Kontaktformular mit E-Mail-Bestätigung, Katalog, Changelog, Status-Widget
+- [Automatisierung](01000_Nutzung/01001_Automatisierung.md): Deployment, Release-Verlauf, Status-Hinweis, n8n
+- [Debugging und Fehlersuche](02000_Entwicklung/02001_Debugging.md)
+- [Releases](03000_Releases/03001_Releases.md)
+- [SEO](02000_Entwicklung/02004_Seo.md)
+- [Phase 5: Ausbau](02000_Entwicklung/02003_Phase5Ausbau.md)
 
 
 ## Fehlersuche
 
-Fehlerbilder, Logs und Checkliste: [Debugging und Fehlersuche](debugging.md). Komponentenweise: [Komponenten](komponenten.md#debugging-und-fehlersuche), [Automatisierung](automatisierung.md#debugging-und-fehlersuche). Zentral: [zentrale Fehlersuche](../capulus/capulus-core/2-betrieb-hardware/20070-troubleshooting-zentral.md).
+Fehlerbilder, Logs und Checkliste: [Debugging und Fehlersuche](02000_Entwicklung/02001_Debugging.md). Komponentenweise: [Komponenten](02000_Entwicklung/02002_Komponenten.md#debugging-und-fehlersuche), [Automatisierung](01000_Nutzung/01001_Automatisierung.md#debugging-und-fehlersuche). Zentral: [zentrale Fehlersuche](../capulus/capulus-core/00000_Hardware/00004_TroubleshootingZentral.md).

@@ -269,7 +269,7 @@
 * **argocd:** Web-UI per HTTPS ueber Traefik, UFW-Regel fuer 30080 im Repo, Doku korrigiert ([d1936ba](https://github.com/pkr-lab/pkr-lab-docs/commit/d1936bad9c06c65d7f5c206790c9107a4342ba9c))
 * **authentik:** revert appVersion and image.tag to 2025.8.3 to ensure compatibility with existing database ([eaf2a49](https://github.com/pkr-lab/pkr-lab-docs/commit/eaf2a49faf1e716df617e517666becf84dfe8c99))
 * **carplay-api:** power-agent über die cni0-Adresse des homeservers aufrufen (Incident 011, Stufe B1) ([aac810d](https://github.com/pkr-lab/pkr-lab-docs/commit/aac810d0ff49aafdfb43447d4c8b771586426f41))
-* **ci): Actions auf Commit-SHAs gepinnt, Tailscale-Client fest, Anmeldung per Federated Identity (Incident 015) + docs(d0080:** Stand der GitHub-Sicherheitsfunktionen (Incident 014) ([937cbcb](https://github.com/pkr-lab/pkr-lab-docs/commit/937cbcba2d55f105f892277940941c7b44ae930b))
+* **ci): Actions auf Commit-SHAs gepinnt, Tailscale-Client fest, Anmeldung per Federated Identity (Incident 015) + docs(06007_CodeqlDependabot:** Stand der GitHub-Sicherheitsfunktionen (Incident 014) ([937cbcb](https://github.com/pkr-lab/pkr-lab-docs/commit/937cbcba2d55f105f892277940941c7b44ae930b))
 * **common:** UFW ohne offene Cluster-Ports und ohne pauschale LAN-/Tailnet-Regel (Incident 008) ([51bc3da](https://github.com/pkr-lab/pkr-lab-docs/commit/51bc3da3697761f566dbdbdde1ef10f95601cab1))
 * **dependencies:** update Go version and indirect dependencies for security patches ([de0af2e](https://github.com/pkr-lab/pkr-lab-docs/commit/de0af2e782c10ee3f90170fa4e58560c5c016b1d))
 * **docs:** Change number so it matches docs ([ba307e5](https://github.com/pkr-lab/pkr-lab-docs/commit/ba307e534de25044d8cfd26d113776326e5ed471))

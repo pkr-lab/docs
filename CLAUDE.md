@@ -5,24 +5,26 @@ Zentrales Dokumentations-Repo aller pkr-lab-Projekte. Sprache ist **Deutsch**. D
 ## Aufbau
 
 - Ein Ordner pro Projekt, benannt wie das Repo. Die capulus-Projekte liegen gebündelt unter `capulus/`: `capulus/capulus-core/`, `capulus/capulus-ansible/`, `capulus/capulus-ios/`, `capulus/capulus-operator/`. Die übrigen liegen direkt im Wurzelverzeichnis: `cubi/`, `ui-terminal-config/`, `DocFlowEngine/`, `PowerShell/`, `ps-data-fixtures/`, `EDV-Kretzer/`, `github-workflows/`, `pkr-lab/`.
-- Die Doku von capulus-wiki-sync liegt in `capulus/capulus-core/wiki-sync.md` (Betrieb im Cluster), die Code-Repos verlinken ihre Doku mit den Pfaden `capulus/<repo>/…`.
-- Mindestens je Projekt: `index.md` (Zweck, Überblick, Architektur), `installation.md`, `konfiguration.md`, `nutzung.md`, `releases.md`. Größere Projekte bekommen Unterseiten pro Komponente, Rolle oder Modul.
-- Docs zu Host-Provisionierung liegen unter `capulus/capulus-ansible/`, cluster- und GitOps-bezogene unter `capulus/capulus-core/`. Incidents bleiben gesammelt unter `capulus/capulus-core/5-incidents/` und `capulus/capulus-core/7-security-incidents/`.
+- Die Doku von capulus-wiki-sync liegt in `capulus/capulus-core/0b000_Projekt/0b006_WikiSync.md` (Betrieb im Cluster), die Code-Repos verlinken ihre Doku mit den Pfaden `capulus/<repo>/…`.
+- Namensschema für alle Ordner und Dateien unterhalb des Repo-Ordners: `<hex>_<Name>` mit 5 Hex-Stellen `AABBB` (`AA` Bereich, `BBB` Unterbereich), z. B. `00000_Hardware/` mit `00001_NotebookHp`. Nur `index.md` bleibt unnummeriert (Hauptseite eines Ordners, vom Wiki-Sync benötigt). `fffff` ist das Maximum. Große Bereiche haben Gruppen `AAG00_Name` mit Einträgen `AAGnn_Name` und einer erklärenden `index.md` (z. B. `02000_Tech/02100_Isc/`).
+- Mindestens je Projekt: `index.md` (Zweck, Überblick, Architektur) und Seiten zu Installation, Konfiguration, Nutzung und Releases. Größere Projekte bekommen Unterseiten pro Komponente, Rolle oder Modul.
+- Prod, Tech und Entw sind getrennte Bereiche (`01000_Prod`, `02000_Tech`, `03000_Entw`) und spiegeln `argocd/apps/{prod,tech,entw}`.
+- Docs zu Host-Provisionierung liegen unter `capulus/capulus-ansible/`, cluster- und GitOps-bezogene unter `capulus/capulus-core/`. Incidents bleiben gesammelt unter `capulus/capulus-core/08000_Incidents/` (Security: `08100_Security/`).
 
-## Doku-Konventionen für capulus-core (`capulus/capulus-core/TEMPLATE.md`)
+## Doku-Konventionen für capulus-core (`capulus/capulus-core/0b000_Projekt/0b001_TEMPLATE.md`)
 
-- Dateiname `<id>-<slug>.md`, `<id>` = Kategorie-Zeichen + 4 Hex-Ziffern, neue IDs in Schritten von `0x10`. Kategorien: `a` OS, `b` Kubernetes/GitOps, `c` Netzwerk/DNS, `d` Sicherheit, `e` extern, `f` CI/CD, `1` Benachrichtigungen, `2` Betrieb/Hardware, `3` Apps, `4` Planung, `5` Incidents, `6` Hintergründe.
-- Doc-Typen: A Setup/Runbook, B Konzept/Referenz, C Incident — Skelette in `capulus/capulus-core/TEMPLATE.md`.
+- Namensschema und Bereiche (`00` Hardware, `01` Prod, `02` Tech, `03` Entw, `04` Plattform, `05` Netzwerk, `06` Sicherheit, `07` CI/CD, `08` Incidents, `09` Hintergründe, `0a` Planung, `0b` Projekt, `0c` Archiv, `0d` Assets): siehe Template. Neue Einträge bekommen die nächste freie Nummer des Bereichs.
+- Doc-Typen: A Setup/Runbook, B Konzept/Referenz, C Incident — Skelette in `capulus/capulus-core/0b000_Projekt/0b001_TEMPLATE.md`.
 - Nur `##`/`###`, `---` zwischen Abschnitten, Tabellen für Konfiguration und Troubleshooting.
 - Neue Docs in den Index in `capulus/capulus-core/index.md` (Abschnitt „Dokumentation“) eintragen.
-- Docs beschreiben den Ist-Zustand, außer `4-planung/`.
-- Begründungen, Fallstricke und Vorfall-Regeln zum Code stehen in `capulus/capulus-core/6-hintergruende/` (Zuordnung Pfad → Doc: `60000-uebersicht.md`). Die Code-Repos sind kommentarfrei.
+- Docs beschreiben den Ist-Zustand, außer `0a000_Planung/`.
+- Begründungen, Fallstricke und Vorfall-Regeln zum Code stehen in `capulus/capulus-core/09000_Hintergruende/` (Zuordnung Pfad → Doc: `09001_Uebersicht.md`). Die Code-Repos sind kommentarfrei.
 
 ## Links
 
-- Innerhalb dieses Repos relativ (`../c-netzwerk-dns/c0040-domain-tiers.md`, projektübergreifend `../../capulus-ansible/…`).
+- Innerhalb dieses Repos relativ (`../05000_Netzwerk/05006_DomainTiers.md`, projektübergreifend `../../capulus-ansible/…`).
 - In Code-Dateien eines anderen Repos als absolute GitHub-URL (`https://github.com/pkr-lab/capulus-core/blob/main/…`).
-- Bilder liegen beim Projekt (`cubi/pics/`, `capulus/capulus-core/assets/`).
+- Bilder liegen beim Projekt (`cubi/04000_Bilder/`, `capulus/capulus-core/0d000_Assets/`).
 - Prüfen: `python3 scripts/check-doc-links.py`. Die CI führt zusätzlich lychee aus (`lychee.toml`).
 
 ## Secrets und interne Daten

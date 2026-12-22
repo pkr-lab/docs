@@ -2,7 +2,7 @@
 
 SwiftUI-App für iPhone und iPad. Sie zeigt Alarme, Host-Metriken und Dienststatus des Capulus-Homelabs, steuert Helligkeit und Wake/Shutdown der Server und bietet einen zweiten Modus „Alltag“ mit Wetter, Rhein-Pegel, Tankstellenpreisen und Nachrichten.
 
-Repository: [pkr-lab/capulus-ios](https://github.com/pkr-lab/capulus-ios). Das Backend ist `carplay-api` im TECH-Cluster von [capulus-core](../capulus-core/index.md) ([Dienst](../capulus-core/3-apps-workloads/300d0-carplay-api.md), [Hintergründe](../capulus-core/6-hintergruende/60080-carplay-api-und-ios-app.md)). Trotz des Namens der API enthält die App kein CarPlay: Szene, Entitlement und `CarPlay.framework` sind entfernt.
+Repository: [pkr-lab/capulus-ios](https://github.com/pkr-lab/capulus-ios). Das Backend ist `carplay-api` im TECH-Cluster von [capulus-core](../capulus-core/index.md) ([Dienst](../capulus-core/02000_Tech/02800_Geraete/02802_CarplayApi/index.md), [Hintergründe](../capulus-core/09000_Hintergruende/09008_CarplayApiUndIosApp.md)). Trotz des Namens der API enthält die App kein CarPlay: Szene, Entitlement und `CarPlay.framework` sind entfernt.
 
 ---
 
@@ -23,10 +23,10 @@ flowchart LR
 | Teil | Wo | Doku |
 |---|---|---|
 | App | dieses Repo | diese Seiten |
-| Backend `carplay-api` | [capulus-core](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/carplay-api) | [carplay-api](../capulus-core/3-apps-workloads/300d0-carplay-api.md) |
-| power-agent (Host-Dienst) | [capulus-ansible](https://github.com/pkr-lab/capulus-ansible/tree/main/roles/power_agent) | [Rolle power_agent](../capulus-ansible/rollen/power_agent.md) |
-| WoL-Agent auf dem Banana Pi | [capulus-ansible](https://github.com/pkr-lab/capulus-ansible/tree/main/roles/banana_pi_kiosk) | [Vereinsheim-Alarmmonitor](../capulus-ansible/3-apps-workloads/30020-vereinsheim-alarmmonitor.md), [Rolle banana_pi_kiosk](../capulus-ansible/rollen/banana_pi_kiosk.md) |
-| Root-CA | `Resources/homeserver-root-ca.pem` (Kopie von `pki/homeserver-root-ca.pem` in capulus-core) | [Internes TLS](../capulus-core/d-sicherheit/d0040-internal-tls.md) |
+| Backend `carplay-api` | [capulus-core](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/carplay-api) | [carplay-api](../capulus-core/02000_Tech/02800_Geraete/02802_CarplayApi/index.md) |
+| power-agent (Host-Dienst) | [capulus-ansible](https://github.com/pkr-lab/capulus-ansible/tree/main/roles/power_agent) | [Rolle power_agent](../capulus-ansible/00000_Hardware/00100_Energie/00104_PowerAgent/index.md) |
+| WoL-Agent auf dem Banana Pi | [capulus-ansible](https://github.com/pkr-lab/capulus-ansible/tree/main/roles/banana_pi_kiosk) | [Vereinsheim-Alarmmonitor](../capulus-ansible/00000_Hardware/00200_Kiosks/00202_VereinsheimAlarmmonitor/index.md), [Rolle banana_pi_kiosk](../capulus-ansible/00000_Hardware/00200_Kiosks/00201_InfotafelKiosk/00001_RolleBananaPiKiosk.md) |
+| Root-CA | `Resources/homeserver-root-ca.pem` (Kopie von `pki/homeserver-root-ca.pem` in capulus-core) | [Internes TLS](../capulus-core/06000_Sicherheit/06004_InternalTls.md) |
 | Design | Farben und Glas-Karten aus der Website | [EDV-Kretzer](../../EDV-Kretzer/index.md) |
 
 ---
@@ -37,15 +37,15 @@ Zwei Modi, umschaltbar mit dem Segmentschalter „PKR-Lab / Alltag“ oben. Die 
 
 | Modus | Tab | Inhalt | Seite |
 |---|---|---|---|
-| PKR-Lab | Übersicht | Hosts, Dienststatus, Dienst-Aktivität, Updates | [Übersicht und Alerts](uebersicht-und-alerts.md) |
-| PKR-Lab | Steuerung | Helligkeit, Wake/Shutdown, Vereinsheim-PC | [Steuerung](steuerung.md) |
-| PKR-Lab | Alerts | aktive Alarme aus ntfy | [Übersicht und Alerts](uebersicht-und-alerts.md) |
-| Alltag | Dashboard | Wetter heute und morgen, Rhein-Pegel Andernach, Links zu den selbst gehosteten Diensten | [Alltag-Modus](alltag-modus.md) |
-| Alltag | Tankstellen | drei feste Stationen plus nächste Station ohne Konzernmarke | [Alltag-Modus](alltag-modus.md) |
-| Alltag | News | je eine Top-Meldung von Tagesschau, Heise und WELT | [Alltag-Modus](alltag-modus.md) |
-| beide | Einstellungen (Zahnrad auf Steuerung und Tankstellen) | Tokens und API-Key im Keychain | [Konfiguration](konfiguration.md) |
+| PKR-Lab | Übersicht | Hosts, Dienststatus, Dienst-Aktivität, Updates | [Übersicht und Alerts](01000_Nutzung/01004_UebersichtUndAlerts.md) |
+| PKR-Lab | Steuerung | Helligkeit, Wake/Shutdown, Vereinsheim-PC | [Steuerung](01000_Nutzung/01003_Steuerung.md) |
+| PKR-Lab | Alerts | aktive Alarme aus ntfy | [Übersicht und Alerts](01000_Nutzung/01004_UebersichtUndAlerts.md) |
+| Alltag | Dashboard | Wetter heute und morgen, Rhein-Pegel Andernach, Links zu den selbst gehosteten Diensten | [Alltag-Modus](01000_Nutzung/01001_AlltagModus.md) |
+| Alltag | Tankstellen | drei feste Stationen plus nächste Station ohne Konzernmarke | [Alltag-Modus](01000_Nutzung/01001_AlltagModus.md) |
+| Alltag | News | je eine Top-Meldung von Tagesschau, Heise und WELT | [Alltag-Modus](01000_Nutzung/01001_AlltagModus.md) |
+| beide | Einstellungen (Zahnrad auf Steuerung und Tankstellen) | Tokens und API-Key im Keychain | [Konfiguration](00000_Einrichtung/00002_Konfiguration.md) |
 
-Die Verbindung zum Homeserver (TLS-Pinning, Bearer-Token, Erreichbarkeitsanzeige) beschreibt [Verbindung und Sicherheit](verbindung-und-sicherheit.md).
+Die Verbindung zum Homeserver (TLS-Pinning, Bearer-Token, Erreichbarkeitsanzeige) beschreibt [Verbindung und Sicherheit](01000_Nutzung/01005_VerbindungUndSicherheit.md).
 
 ---
 
@@ -100,18 +100,18 @@ Farben, Typografie und Glas-Karten stammen aus [EDV-Kretzer](https://github.com/
 
 | Seite | Inhalt |
 |---|---|
-| [Installation](installation.md) | Voraussetzungen, Projekt erzeugen, Token einrichten, auf Gerät starten |
-| [Konfiguration](konfiguration.md) | Adressen, Keychain-Einträge, Projekteinstellungen |
-| [Nutzung](nutzung.md) | Bedienung in Kurzform |
-| [Übersicht und Alerts](uebersicht-und-alerts.md) | Hosts, Dienste, Aktivität, Updates, Alarme |
-| [Steuerung](steuerung.md) | Helligkeit, Wake, Shutdown, Vereinsheim-PC |
-| [Alltag-Modus](alltag-modus.md) | Wetter, Pegel, Dienste-Links, Tankstellen, News |
-| [Verbindung und Sicherheit](verbindung-und-sicherheit.md) | TLS-Pinning, Token, Keychain, Erreichbarkeit |
-| [Debugging und Fehlersuche](debugging.md) | Fehlermeldungen, Checkliste, Debugging in Xcode |
-| [Entwicklung](entwicklung.md) | Build, CI, Tests, Erweiterung |
-| [Releases](releases.md) | Release-Prozess |
+| [Installation](00000_Einrichtung/00001_Installation.md) | Voraussetzungen, Projekt erzeugen, Token einrichten, auf Gerät starten |
+| [Konfiguration](00000_Einrichtung/00002_Konfiguration.md) | Adressen, Keychain-Einträge, Projekteinstellungen |
+| [Nutzung](01000_Nutzung/01002_Nutzung.md) | Bedienung in Kurzform |
+| [Übersicht und Alerts](01000_Nutzung/01004_UebersichtUndAlerts.md) | Hosts, Dienste, Aktivität, Updates, Alarme |
+| [Steuerung](01000_Nutzung/01003_Steuerung.md) | Helligkeit, Wake, Shutdown, Vereinsheim-PC |
+| [Alltag-Modus](01000_Nutzung/01001_AlltagModus.md) | Wetter, Pegel, Dienste-Links, Tankstellen, News |
+| [Verbindung und Sicherheit](01000_Nutzung/01005_VerbindungUndSicherheit.md) | TLS-Pinning, Token, Keychain, Erreichbarkeit |
+| [Debugging und Fehlersuche](02000_Entwicklung/02001_Debugging.md) | Fehlermeldungen, Checkliste, Debugging in Xcode |
+| [Entwicklung](02000_Entwicklung/02002_Entwicklung.md) | Build, CI, Tests, Erweiterung |
+| [Releases](03000_Releases/03001_Releases.md) | Release-Prozess |
 
 
 ## Fehlersuche
 
-Fehlermeldungen, Checkliste und Debugging in Xcode: [Debugging und Fehlersuche](debugging.md). Funktionsbezogen: [Übersicht und Alerts](uebersicht-und-alerts.md#debugging-und-fehlersuche), [Steuerung](steuerung.md#debugging-und-fehlersuche), [Alltag-Modus](alltag-modus.md#debugging-und-fehlersuche), [Verbindung und Sicherheit](verbindung-und-sicherheit.md#debugging-und-fehlersuche).
+Fehlermeldungen, Checkliste und Debugging in Xcode: [Debugging und Fehlersuche](02000_Entwicklung/02001_Debugging.md). Funktionsbezogen: [Übersicht und Alerts](01000_Nutzung/01004_UebersichtUndAlerts.md#debugging-und-fehlersuche), [Steuerung](01000_Nutzung/01003_Steuerung.md#debugging-und-fehlersuche), [Alltag-Modus](01000_Nutzung/01001_AlltagModus.md#debugging-und-fehlersuche), [Verbindung und Sicherheit](01000_Nutzung/01005_VerbindungUndSicherheit.md#debugging-und-fehlersuche).

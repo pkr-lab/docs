@@ -18,7 +18,7 @@ flowchart LR
   A["1. Starship"] --> B["2. KI-CLIs (optional)"] --> C["3. Nerd Font"]
 ```
 
-Das Skript schreibt nur an vier Stellen: `~/.local/bin` (Starship, npm-Programme), `~/.config/starship.toml` (Symlink), `~/.local/share/fonts` (Schrift) und die npm-Einstellung `prefix` (nur falls das globale Verzeichnis nicht beschreibbar ist). Die Shell-Konfiguration (`~/.bashrc`) ändert es nicht, siehe [Installation](installation.md#danach).
+Das Skript schreibt nur an vier Stellen: `~/.local/bin` (Starship, npm-Programme), `~/.config/starship.toml` (Symlink), `~/.local/share/fonts` (Schrift) und die npm-Einstellung `prefix` (nur falls das globale Verzeichnis nicht beschreibbar ist). Die Shell-Konfiguration (`~/.bashrc`) ändert es nicht, siehe [Installation](00000_Einrichtung/00001_Installation.md#danach).
 
 ### Ablauf im Detail
 
@@ -43,13 +43,13 @@ Schritte, die schon erledigt sind, meldet das Skript als `[SKIP]`, erledigte als
 
 ## Seiten
 
-- [Installation](installation.md)
-- [Konfiguration](konfiguration.md)
-- [Nutzung](nutzung.md)
-- [Debugging und Fehlersuche](debugging.md)
-- [Releases](releases.md)
+- [Installation](00000_Einrichtung/00001_Installation.md)
+- [Konfiguration](00000_Einrichtung/00002_Konfiguration.md)
+- [Nutzung](01000_Nutzung/01001_Nutzung.md)
+- [Debugging und Fehlersuche](02000_Entwicklung/02001_Debugging.md)
+- [Releases](03000_Releases/03001_Releases.md)
 
 
 ## Fehlersuche
 
-Meldungen von `install.sh`, Fehlerbilder im Terminal und Checkliste: [Debugging und Fehlersuche](debugging.md).
+Meldungen von `install.sh`, Fehlerbilder im Terminal und Checkliste: [Debugging und Fehlersuche](02000_Entwicklung/02001_Debugging.md).
