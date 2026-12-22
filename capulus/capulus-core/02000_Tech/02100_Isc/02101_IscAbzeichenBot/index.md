@@ -22,7 +22,7 @@ n8n
   └─ Fehler vom Bot  ─► Mail und ntfy-Topic isc-urkunden, je Fehlercode einmal pro Abend und im letzten Lauf
 ```
 
-Gemeldet werden Seepferdchen (111), Deutsches Schwimmabzeichen Bronze, Silber, Gold (121 bis 123) und Juniorretter (141). Rettungsschwimmabzeichen (151 bis 153) nicht. Andere Auswahl: `&ausbildungen=111,121,151` an die URL im Node **Abnahmen abrufen** hängen.
+Gemeldet werden Seepferdchen (111), Deutsches Schwimmabzeichen Bronze, Silber, Gold (121 bis 123) und Juniorretter (141). Rettungsschwimmabzeichen (151 bis 153) und Schnorcheltauchen (161) nur dienstags: Der Workflow hängt dann `&ausbildungen=151,152,153,161` an (Node `Konfiguration`, Feld `fenster`, je Wochentag `ausbildungen`), donnerstags gilt die Standardauswahl. Andere Auswahl: `&ausbildungen=111,121,151` an die URL im Node **Abnahmen abrufen** hängen.
 
 ## Inhalt der Meldung
 
@@ -46,7 +46,7 @@ Lehrgang PLZ / Ort: 56626 Andernach
 Bemerkungen: -
 ```
 
-Die Zeile **Fällig** nennt die Gebühr für das Abzeichen: 5,00 €, bei Juniorretter 8,50 €. Die Beträge stehen als `preis` und `preisJuniorretter` im Node **Konfiguration**, Juniorretter erkennt der Flow am Abzeichen-Namen.
+Die Zeile **Fällig** nennt die Gebühr für das Abzeichen: 5,00 €, bei Juniorretter 8,50 €, bei Rettungsschwimmabzeichen (151 bis 153) 4,00 € und bei Schnorcheltauchen (161) 5,00 €. Die Beträge stehen als `preis`, `preisJuniorretter` und `preiseJePo` (je PO-Nummer) im Node **Konfiguration**. Gilt eine PO-Nummer in `preiseJePo`, hat sie Vorrang, sonst erkennt der Flow Juniorretter am Abzeichen-Namen.
 
 Die Kartendaten liest der Bot je Abnahme mit der Aktion `ladeUrkunde`. Schlägt das für eine Karte fehl, kommt die Abnahme ohne diese Felder mit dem Hinweis „Details konnten nicht gelesen werden“. Prüfungskarten, Dokumente und Historie liefert der Bot, sie stehen aber weder in der Mail noch in der Teams-Karte.
 
