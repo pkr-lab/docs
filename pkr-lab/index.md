@@ -23,7 +23,7 @@ Die README bleibt im Profil-Repo, weil GitHub genau diese Datei als Profil anzei
 
 ## Seiten
 
-- [Installation](installation.md)
-- [Konfiguration](konfiguration.md)
-- [Nutzung](nutzung.md)
-- [Releases](releases.md)
+- [Installation](00000_Einrichtung/00001_Installation.md)
+- [Konfiguration](00000_Einrichtung/00002_Konfiguration.md)
+- [Nutzung](01000_Nutzung/01001_Nutzung.md)
+- [Releases](03000_Releases/03001_Releases.md)

@@ -1,0 +1,126 @@
+# ISC-Abzeichen-Bot — donnerstags abgenommene Abzeichen melden
+
+Donnerstags von 17:00 bis 19:10 Uhr fragt n8n alle 5 Minuten, welche Abzeichen **am selben Tag abgenommen** wurden (Feld „Prüfung am“ in der Urkunden-App des DLRG-ISC). Jede Abnahme wird einmal gemeldet, wurde bis 19:10 Uhr nichts abgenommen, folgt eine Meldung darüber. Eine Zusammenfassung der Abnahmen gibt es nicht. Der Flow ersetzt den früheren Workflow „ISC-Urkunden melden“.
+
+> **Cluster:** TECH · Bot: `argocd/apps/tech/isc-abzeichen-bot/` · Workflow: [`isc-abzeichen-melden.json`](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/n8n/workflows/isc-abzeichen-melden.json)
+
+---
+
+## Überblick
+
+```
+n8n (Do 17:00–19:10, alle 5 min)
+  │  GET /abnahmen?datum=JJJJ-MM-TT          Bearer API_TOKEN
+  ▼
+isc-abzeichen-bot ──► Chromium ──► dlrg.net: Login, Gliederung 1002011, Urkunden-App
+  │  JSON: Urkunden mit Prüfung am = datum, nur PO 111, 121, 122, 123, 141
+  ▼
+n8n
+  ├─ neue Abnahmen   ─► je Abzeichen eine Mail über „Publish: Benachrichtigung“
+  ├─ Lauf um 19:10   ─► ohne Abnahmen: „keine Abzeichen abgenommen“
+  ├─ nichts Neues    ─► Ende
+  └─ Fehler vom Bot  ─► Mail und ntfy-Topic isc-urkunden, je Fehlercode einmal pro Abend und um 19:10
+```
+
+Gemeldet werden Seepferdchen (111), Deutsches Schwimmabzeichen Bronze, Silber, Gold (121 bis 123) und Juniorretter (141). Rettungsschwimmabzeichen (151 bis 153) nicht. Andere Auswahl: `&ausbildungen=111,121,151` an die URL im Node **Abnahmen abrufen** hängen.
+
+## Inhalt der Meldung
+
+```
+Name: Erika Beispiel
+Geburtsdatum: 03.04.2019
+Abzeichen: Frühschwimmer (Seepferdchen)
+Registriernummer: 1002011/111/041/26
+Ausbilder/Prüfer: Prüferin Muster
+Prüfernummer: 10/181/99/01
+Prüfung am: 17.12.2026
+Ausstellungsdatum: 17.12.2026
+Fällig: 5,00 €
+Geschlecht: weiblich
+Straße: Musterweg 1
+PLZ / Ort: 56626 Andernach
+Land: DE
+Status: aktiv, bestätigt
+Lehrgang von / bis: - / -
+Lehrgang PLZ / Ort: 56626 Andernach
+Bemerkungen: -
+```
+
+Die Zeile **Fällig** nennt die Gebühr für das Abzeichen: 5,00 €, bei Juniorretter 8,50 €. Die Beträge stehen als `preis` und `preisJuniorretter` im Node **Konfiguration**, Juniorretter erkennt der Flow am Abzeichen-Namen.
+
+Die Kartendaten liest der Bot je Abnahme mit der Aktion `ladeUrkunde`. Schlägt das für eine Karte fehl, kommt die Abnahme ohne diese Felder mit dem Hinweis „Details konnten nicht gelesen werden“. Prüfungskarten, Dokumente und Historie liefert der Bot, sie stehen aber weder in der Mail noch in der Teams-Karte.
+
+Die Urkunden-App kennt kein eigenes Feld „Ausbilder“. Der Prüfer wird dort aus der Liste der Ausbilder gewählt und ist die gemeldete Person.
+
+## Versand
+
+Der Workflow ruft [„Publish: Benachrichtigung“](../../02700_Automatisierung/02701_N8n/index.md#publish-zentrale-meldung-und-morgenbericht) mit `mailRoh` auf und wartet darauf. Die Mail geht an `mailAn` (`peter.kretzer@dlrg.org`), Mattermost und ntfy sind aus. Schlägt der Versand fehl, endet der Lauf mit Fehler und der Fehler-Handler meldet per ntfy.
+
+Der Power-Automate-Flow **1002011-News-Chat** postet Mails an diese Adresse in den Teams-Gruppenchat News. Der Workflow gibt eine eigene `teamsKarte` mit: Die Karte je Abnahme enthält alle Felder der Mail, also auch Geburtsdatum und Anschrift. Lehnt Teams die Karte ab, postet der Flow nur den Betreff. Ab etwa 26 KB kürzt Publish die Karte.
+
+### Eigener Teams-Chat für Abnahmen
+
+Mails zu Abnahmen (eine je Abnahme) beginnen im Betreff mit `[Abzeichen]`. Fehlermeldungen und die Meldung „keine Abzeichen abgenommen“ haben die Marke nicht und bleiben im Chat News. Die Trennung passiert im Power-Automate-Flow **1002011-News-Chat**: Die Aktion **Chat_Abzeichen** enthält die ID des neuen Chats (`19:…@thread.v2`), alle Teams-Aktionen wählen den Chat nach dem Betreff. Solange dort keine ID steht, die mit `19:` beginnt, landet alles im Chat News.
+
+| Mail | Betreff |
+|---|---|
+| Abnahme | `[Abzeichen] <Name>: <Abzeichen> abgenommen am <Datum>` |
+| nichts abgenommen | `Am <Datum> wurden keine Abzeichen abgenommen` |
+
+---
+
+## API
+
+| Endpunkt | Bedeutung |
+|---|---|
+| `GET /abnahmen` | Abnahmen eines Tages. Parameter `datum` (Standard: heute, Europe/Berlin), `ausbildungen` (PO-Nummern) |
+| `GET /healthz`, `GET /readyz` | ohne Token |
+
+Antwort: `ok`, `datum`, `poNummern`, `gelesen`, `abnahmen` (`uid`, `name`, `geburtsdatum`, `abzeichen`, `poNr`, `registriernummer`, `prueferName`, `prueferNummer`, `pruefungAm`, `ausgestelltAm`, `details` mit Anschrift, Status, Lehrgang, Bemerkung, Prüfungskarten, Dokumentnamen und Historie oder `null`), `durationMs`. Fehler: `ok: false`, `errorCode`, `step`, `error`. Ungültige Parameter ergeben `400`.
+
+Login, Gliederungswechsel, Auslesen und Filter kommen per Import aus `isc-news-bot` (`src/basis.ts`), siehe [0200b_IscNewsBot](../02104_IscNewsBot/index.md).
+
+## Secrets anlegen und versiegeln
+
+Der Chart startet inaktiv (`replicaCount: 0`, `secrets.enabled: false`). `scripts/seal-isc-abzeichen-bot.sh` fragt `ISC_USERNAME` und `ISC_PASSWORD` ab, erzeugt den `API_TOKEN`, trägt alles in `values.yaml` ein und schaltet den Chart ein. Der ISC-Benutzer braucht in der Gliederung `1002011` Leserechte für die Urkunden-App.
+
+## Einrichtung
+
+1. Ansible-PR mergen (Namespace `isc-abzeichen-bot`) und `argocd/bootstrap/projects.yaml` im Hub anwenden (`kubectl diff`, dann `kubectl apply`), siehe [09003_ArgocdUndBootstrap](../../../09000_Hintergruende/09003_ArgocdUndBootstrap.md).
+2. capulus-core-PR mergen. `build-images.yml` baut das Image, der Bump-PR setzt `image.tag`. Diesen PR mergen.
+3. Secrets versiegeln, per PR mergen.
+4. Der Workflow liegt in n8n als **ISC-Abzeichen melden** (ID `XZ8NkKXEOVCu0BgV`). Credential **ISC-Abzeichen-Bot API-Token** anlegen (Header Auth, `Authorization: Bearer <API_TOKEN>`) und im Node **Abnahmen abrufen** auswählen.
+5. Probelauf mit `testModus: true` über **Manuell testen** (meldet die Abnahmen von heute als `[TEST]`, auch in Teams), dann `testModus: false` und aktivieren. Für einen Lauf mit einem früheren Tag zusätzlich `testDatum: 'JJJJ-MM-TT'` setzen, es wirkt nur im Testmodus. Der Testmodus meldet jedes Mal alle Abnahmen des Tages und merkt sich nichts.
+
+Zeitfenster ändern: Trigger (`0 */5 17-18 * * 4`, `0 0,5,10 19 * * 4`) und `startAb`, `abschlussAb`, `endeBis` im Node **Konfiguration** gemeinsam anpassen.
+
+## Datenschutz
+
+Die Meldungen enthalten Namen, Geburtsdaten, Anschriften, meist zu Kindern. `mailAn` nur auf interne Adressen setzen. Alle Mitglieder des Teams-Chats News sehen sämtliche Angaben je Abnahme. Der Bot loggt keine Namen. n8n speichert die Antworten in der Ausführungshistorie, die gemerkten UIDs stehen ohne Namen in den Static Data.
+
+## Grenzen
+
+- Eine Abnahme, die erst nach 19:10 Uhr im ISC eingetragen wird, wird nicht gemeldet, auch nicht am Folgetag.
+- Schlägt der Versand fehl, kann die Abnahme schon als gemeldet gelten. Dann wird sie nicht erneut gemeldet.
+- n8n speichert den Stand nur bei Läufen eines aktiven Workflows.
+- Ändert der DLRG die Urkunden-App, muss `isc-news-bot/src/isc/urkunden.ts` angepasst werden.
+
+## Lokal testen
+
+```bash
+cd argocd/apps/tech/isc-abzeichen-bot
+npm ci
+npm test
+```
+
+Die Tests laufen gegen das Mock-ISC des News-Bots.
+
+## Troubleshooting
+
+| Symptom | Ursache und Lösung |
+|---|---|
+| ntfy: `FORM_CHANGED` im Schritt `urkunden` | Benutzer ohne Rechte für die Urkunden-App oder Seite geändert |
+| ntfy: `LOGIN_FAILED` | Zugangsdaten neu versiegeln |
+| ntfy: `keine Antwort vom ISC-Abzeichen-Bot` | Pod läuft nicht (`replicaCount`, Secret, Image-Tag) oder Credential falsch |
+| Keine Mail, kein Fehler | `mailAn` im Node **Konfiguration** und Ausführung von „Publish: Benachrichtigung“ prüfen |
+| Abnahme fehlt | „Prüfung am“ ist nicht heute, Abzeichen nicht in der Auswahl oder erst nach 19:10 eingetragen |

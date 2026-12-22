@@ -41,12 +41,12 @@ capulus-core, capulus-ansible, capulus-ios, capulus-wiki-sync, cubi, ui-terminal
 
 ## Seiten
 
-- [Installation](installation.md)
-- [Konfiguration](konfiguration.md)
-- [Nutzung](nutzung.md)
-- [Releases](releases.md)
+- [Installation](00000_Einrichtung/00001_Installation.md)
+- [Konfiguration](00000_Einrichtung/00002_Konfiguration.md)
+- [Nutzung](01000_Nutzung/01001_Nutzung.md)
+- [Releases](03000_Releases/03001_Releases.md)
 
 
 ## Fehlersuche
 
-Fehlerbilder der Release- und Commitlint-Workflows: [Nutzung: Fehlersuche](nutzung.md#fehlersuche). Je Repo, das die Workflows nutzt, gibt es zusätzlich die Fehlerbilder der Aufrufer (zum Beispiel [capulus-core: Skripte und Workflows](../capulus/capulus-core/f-cicd-automatisierung/f00c0-skripte-und-workflows-referenz.md#workflows)). Stand der Prüfung (2026-11-15): Die Angaben sind gegen das Repo `pkr-lab/.github` selbst geprüft.
+Fehlerbilder der Release- und Commitlint-Workflows: [Nutzung: Fehlersuche](01000_Nutzung/01001_Nutzung.md#fehlersuche). Je Repo, das die Workflows nutzt, gibt es zusätzlich die Fehlerbilder der Aufrufer (zum Beispiel [capulus-core: Skripte und Workflows](../capulus/capulus-core/07000_CiCd/0700b_SkripteUndWorkflowsReferenz.md#workflows)). Stand der Prüfung (2026-11-15): Die Angaben sind gegen das Repo `pkr-lab/.github` selbst geprüft.

@@ -2,7 +2,7 @@
 
 Kubernetes-Operator des Capulus-Homelabs. Er ersetzt kopierte CronJobs, Skripte und manuelle Abläufe durch deklarative Ressourcen: Ein Eintrag im Git-Repo beschreibt den Soll-Zustand, der Operator setzt ihn im Cluster um und meldet den Ist-Zustand zurück.
 
-Repository: [pkr-lab/capulus-operator](https://github.com/pkr-lab/capulus-operator). Ausgerollt wird er wie jede andere App über ArgoCD aus [capulus-core](../capulus-core/index.md) (Chart `argocd/apps/tech/capulus-operator`), Hintergründe und Fallstricke stehen in [600c0](../capulus-core/6-hintergruende/600c0-capulus-operator.md).
+Repository: [pkr-lab/capulus-operator](https://github.com/pkr-lab/capulus-operator). Ausgerollt wird er wie jede andere App über ArgoCD aus [capulus-core](../capulus-core/index.md) (Chart `argocd/apps/tech/capulus-operator`), Hintergründe und Fallstricke stehen in [0900c_CapulusOperator](../capulus-core/09000_Hintergruende/0900c_CapulusOperator.md).
 
 ---
 
@@ -40,7 +40,7 @@ Die Ressourcen der geplanten Bereiche sind Entwürfe. Ihr Schema kann sich ände
 
 | Seite | Inhalt |
 |---|---|
-| [Installation](installation.md) | Deployment, Reihenfolge, Pull-Secret |
-| [Konfiguration](konfiguration.md) | Flags, Chart-Values, `Backup`-Spec |
-| [Nutzung](nutzung.md) | Backup anlegen, Status, Metriken, Alerts, Wiederherstellung, Fehlersuche |
-| [Releases](releases.md) | Versionierung und Image-Build |
+| [Installation](00000_Einrichtung/00001_Installation.md) | Deployment, Reihenfolge, Pull-Secret |
+| [Konfiguration](00000_Einrichtung/00002_Konfiguration.md) | Flags, Chart-Values, `Backup`-Spec |
+| [Nutzung](01000_Nutzung/01001_Nutzung.md) | Backup anlegen, Status, Metriken, Alerts, Wiederherstellung, Fehlersuche |
+| [Releases](03000_Releases/03001_Releases.md) | Versionierung und Image-Build |

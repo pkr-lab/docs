@@ -12,17 +12,17 @@ Repository: [pkr-lab/PowerShell](https://github.com/pkr-lab/PowerShell)
 
 ## Überblick
 
-Die Sammlung besteht aus Skripten für Windows-10/11-Clients, die per Watchdog bei jeder Anmeldung aus einer Sync-Quelle (OneDrive/SharePoint) in ein lokales Verzeichnis kopiert und ausgeführt werden. Alle Skripte nutzen das gemeinsame Modul `Logging.psm1`, die meisten zusätzlich `Common.psm1` (Admin-Prüfung, Inventur, Paket-Bootstrap, Konfiguration). Werte je Einrichtung stehen in der lokalen, nicht versionierten `Konfiguration.psd1` ([Konfiguration](konfiguration.md#lokale-konfiguration-konfigurationpsd1)).
+Die Sammlung besteht aus Skripten für Windows-10/11-Clients, die per Watchdog bei jeder Anmeldung aus einer Sync-Quelle (OneDrive/SharePoint) in ein lokales Verzeichnis kopiert und ausgeführt werden. Alle Skripte nutzen das gemeinsame Modul `Logging.psm1`, die meisten zusätzlich `Common.psm1` (Admin-Prüfung, Inventur, Paket-Bootstrap, Konfiguration). Werte je Einrichtung stehen in der lokalen, nicht versionierten `Konfiguration.psd1` ([Konfiguration](00000_Einrichtung/00002_Konfiguration.md#lokale-konfiguration-konfigurationpsd1)).
 
 | Ordner | Aufgabe | Seite |
 |---|---|---|
-| `Ausfuehrung/` | einmalige Einrichtungs- und Hilfsskripte (Watchdog und Startaufgabe installieren, Dateien in eine VM kopieren), vom Watchdog ausgeschlossen | [ausfuehrung.md](ausfuehrung.md) |
-| `StartUp/` | Start- und Login-Skripte: Erst-Einrichtung, WLAN-Erinnerung, Watchdog, Startskript für Updates und Personalisierung | [startup.md](startup.md) |
-| `Richtlinien/` | Windows-Policy-Konfiguration (Firewall, PIN, Personalisierung, Store, Branding) | [richtlinien.md](richtlinien.md) |
-| `Programme/` | Verwaltungsskripte (Software-Inventur, Word-Vorlagen) | [programme.md](programme.md) |
-| `Update/` | Windows-, Treiber- und Winget-Updates | [update.md](update.md) |
-| `InstallSoftware/` | Hersteller-Tools für BIOS-Updates (HP, Lenovo) | [installsoftware.md](installsoftware.md) |
-| Wurzel | `Logging.psm1`, `Common.psm1`, `Konfiguration.example.psd1`, `SSH_toMac.ps1` (vom Watchdog nicht gestartet) | [konfiguration.md](konfiguration.md) |
+| `Ausfuehrung/` | einmalige Einrichtungs- und Hilfsskripte (Watchdog und Startaufgabe installieren, Dateien in eine VM kopieren), vom Watchdog ausgeschlossen | [ausfuehrung.md](01000_Nutzung/01001_Ausfuehrung.md) |
+| `StartUp/` | Start- und Login-Skripte: Erst-Einrichtung, WLAN-Erinnerung, Watchdog, Startskript für Updates und Personalisierung | [startup.md](01000_Nutzung/01006_Startup.md) |
+| `Richtlinien/` | Windows-Policy-Konfiguration (Firewall, PIN, Personalisierung, Store, Branding) | [richtlinien.md](02000_Entwicklung/02002_Richtlinien.md) |
+| `Programme/` | Verwaltungsskripte (Software-Inventur, Word-Vorlagen) | [programme.md](01000_Nutzung/01005_Programme.md) |
+| `Update/` | Windows-, Treiber- und Winget-Updates | [update.md](01000_Nutzung/01007_Update.md) |
+| `InstallSoftware/` | Hersteller-Tools für BIOS-Updates (HP, Lenovo) | [installsoftware.md](01000_Nutzung/01003_Installsoftware.md) |
+| Wurzel | `Logging.psm1`, `Common.psm1`, `Konfiguration.example.psd1`, `SSH_toMac.ps1` (vom Watchdog nicht gestartet) | [konfiguration.md](00000_Einrichtung/00002_Konfiguration.md) |
 
 ## Namensschema der Skripte
 
@@ -116,7 +116,7 @@ Bei jedem Windows-Start (2 Minuten verzögert, als SYSTEM):
 
 | Bereich | Inhalt | Seite |
 |---|---|---|
-| `bash/git-pull-push/` | Bash-Skript: Git-Repository aktualisieren, bei neuer Version nach `ZIEL` kopieren und einen Befehl ausführen | [bash-git-pull-push.md](bash-git-pull-push.md) |
+| `bash/git-pull-push/` | Bash-Skript: Git-Repository aktualisieren, bei neuer Version nach `ZIEL` kopieren und einen Befehl ausführen | [bash-git-pull-push.md](01000_Nutzung/01002_BashGitPullPush.md) |
 
 Im Repo liegen die PowerShell-Skripte unter `powershell/`, das Bash-Skript unter `bash/`. Die Pfade in dieser Doku sind relativ zu `powershell/` bzw. zu `Software\Scripte\` auf dem Gerät.
 
@@ -142,14 +142,14 @@ Kodierung: `.ps1`, `.psm1` und `.psd1` sind UTF-8 mit BOM (`.editorconfig`), dam
 
 ## Seiten
 
-- [Installation](installation.md)
-- [Konfiguration](konfiguration.md)
-- [Nutzung](nutzung.md)
-- [Debugging und Fehlersuche](debugging.md): Logs, Meldungen je Skript, Verhalten des Watchdogs
-- [git-pull-push](bash-git-pull-push.md)
-- [Releases](releases.md)
+- [Installation](00000_Einrichtung/00001_Installation.md)
+- [Konfiguration](00000_Einrichtung/00002_Konfiguration.md)
+- [Nutzung](01000_Nutzung/01004_Nutzung.md)
+- [Debugging und Fehlersuche](02000_Entwicklung/02001_Debugging.md): Logs, Meldungen je Skript, Verhalten des Watchdogs
+- [git-pull-push](01000_Nutzung/01002_BashGitPullPush.md)
+- [Releases](03000_Releases/03001_Releases.md)
 
 
 ## Fehlersuche
 
-Logs, Meldungen je Skript und Verhalten des Watchdogs: [Debugging und Fehlersuche](debugging.md). Je Ordner steht ein Abschnitt „Fehlersuche“ auf den Seiten [Ausführung](ausfuehrung.md#fehlersuche), [StartUp](startup.md#fehlersuche), [Richtlinien](richtlinien.md#fehlersuche), [Programme](programme.md#fehlersuche), [Update](update.md#fehlersuche) und [InstallSoftware](installsoftware.md#fehlersuche).
+Logs, Meldungen je Skript und Verhalten des Watchdogs: [Debugging und Fehlersuche](02000_Entwicklung/02001_Debugging.md). Je Ordner steht ein Abschnitt „Fehlersuche“ auf den Seiten [Ausführung](01000_Nutzung/01001_Ausfuehrung.md#fehlersuche), [StartUp](01000_Nutzung/01006_Startup.md#fehlersuche), [Richtlinien](02000_Entwicklung/02002_Richtlinien.md#fehlersuche), [Programme](01000_Nutzung/01005_Programme.md#fehlersuche), [Update](01000_Nutzung/01007_Update.md#fehlersuche) und [InstallSoftware](01000_Nutzung/01003_Installsoftware.md#fehlersuche).
