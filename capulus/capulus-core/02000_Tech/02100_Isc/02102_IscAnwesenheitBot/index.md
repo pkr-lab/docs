@@ -34,7 +34,7 @@ Der Bot öffnet „Trainingsgruppen → alle aktiven Gruppen“, stellt die Ansi
 | Mehrere Gruppen | Ist eine Person in mehreren Gruppen, zählt jeder Tag nur einmal |
 | Person hinter der Nummer | Der Bot sucht bei jedem Lauf, wer die Nummer **gerade** hat. Wechselt die Person, zählt die neue Person |
 | Mitglieder | Personen mit `mitglied = true` werden übersprungen |
-| Doppelt vergebene Nummer | Der Bot meldet `doppelt`. Der Flow zählt dafür nichts und schickt je Tag eine rote Mail `WARNUNG: Manager-ID <Nr> doppelt vergeben` in den Chat News, bis das geklärt ist |
+| Doppelt vergebene Nummer | Der Bot meldet `doppelt`. Der Flow zählt dafür nichts und schickt je Tag eine rote Mail `WARNUNG: Manager-ID <Nr> doppelt vergeben` in den Chat Abzeichen & Schnuppertraining, bis das geklärt ist |
 | Unbekannte Nummer | `nicht_gefunden`, der Flow überspringt sie ohne Mail |
 | Nicht doppelt melden | Gemerkt wird `Manager-ID:Person:Stufe`. Eine Person bekommt die Erinnerung (2) einmal und die Warnung (ab 3) einmal. Eine andere Person hinter derselben Nummer wird neu gemeldet |
 
@@ -77,14 +77,14 @@ Mit `zammadAktiv: true` im Node **Konfiguration** legt der Flow für jedes Kind 
 
 Der Text steht im Node **Entwürfe vorbereiten** und ist als Brief aufgebaut: Anrede („Sehr geehrte Eltern von <Name>,“), zwei Absätze mit dem Link zum Schnuppertraining, Gruß von „Daniela Saxer, Team Ausbildung“ und die Signatur der Ortsgruppe. Ist kein Name bekannt, steht „Sehr geehrte Damen und Herren,“. Die interne Notiz im Ticket nennt Name, Manager-ID und Besuche und enthält den Text zur Ansicht. Den Entwurf selbst findet man beim Antworten mit Typ E-Mail (geteilter Entwurf). Die Notiz steht dort, weil das Antwortfeld bei einem Ticket, dessen erster Artikel eine Notiz ist, zunächst auf Notiz steht und den Entwurf nicht zeigt.
 
-Die E-Mail-Adressen liest der Flow in einem eigenen Schritt: **Kinder für Entwurf** → **E-Mail im ISC auslesen** (`POST /emails` am Anwesenheit-Bot) → **Entwürfe vorbereiten**. Der Manager-Bot ist daran nicht beteiligt. Nicht jedes Kind hat eine E-Mail im Kontakt. Dann legt der Flow trotzdem das Ticket an, ohne Entwurf, mit dem Text als interne Notiz zum Ausdrucken oder persönlichen Übergeben, und meldet das im Chat News.
+Die E-Mail-Adressen liest der Flow in einem eigenen Schritt: **Kinder für Entwurf** → **E-Mail im ISC auslesen** (`POST /emails` am Anwesenheit-Bot) → **Entwürfe vorbereiten**. Der Manager-Bot ist daran nicht beteiligt. Nicht jedes Kind hat eine E-Mail im Kontakt. Dann legt der Flow trotzdem das Ticket an, ohne Entwurf, mit dem Text als interne Notiz zum Ausdrucken oder persönlichen Übergeben, und meldet das im Chat Abzeichen & Schnuppertraining.
 
-Der Flow versendet nichts. Der Entwurf geht erst raus, wenn ihn jemand im Ticket öffnet, prüft und absendet. Danach meldet der Flow im Chat News, dass ein Entwurf bereitliegt.
+Der Flow versendet nichts. Der Entwurf geht erst raus, wenn ihn jemand im Ticket öffnet, prüft und absendet. Danach meldet der Flow im Chat Abzeichen & Schnuppertraining, dass ein Entwurf bereitliegt.
 
 | Fall | Verhalten |
 |---|---|
-| Keine E-Mail im ISC-Kontakt | Ticket mit dem Text als interner Notiz, kein Entwurf, Meldung im Chat News |
-| Kontakt nicht lesbar | Kein Ticket, rote Meldung im Chat News, höchstens einmal je Person und Tag. Spätere Läufe versuchen es erneut |
+| Keine E-Mail im ISC-Kontakt | Ticket mit dem Text als interner Notiz, kein Entwurf, Meldung im Chat Abzeichen & Schnuppertraining |
+| Kontakt nicht lesbar | Kein Ticket, rote Meldung im Chat Abzeichen & Schnuppertraining, höchstens einmal je Person und Tag. Spätere Läufe versuchen es erneut |
 | Ticket nicht angelegt | Rote Meldung, der nächste Lauf versucht es erneut |
 | Ticket angelegt, Entwurf nicht gespeichert | Rote Meldung mit Ticketnummer, Entwurf von Hand schreiben. Kein zweites Ticket |
 | `/emails` schlägt fehl | Eine rote Meldung, der nächste Lauf versucht es erneut |
@@ -111,7 +111,7 @@ Die IDs stehen im Node **Konfiguration** des Workflows: `managerIdPraefix` (`100
 
 ## Versand
 
-Der Workflow ruft [„Publish: Benachrichtigung“](../../02700_Automatisierung/02701_N8n/index.md#publish-zentrale-meldung-und-morgenbericht) mit `mailRoh` auf, genau wie der [ISC-Abzeichen-Bot](../02101_IscAbzeichenBot/index.md). Der Betreff hat keine Marke, deshalb postet der Power-Automate-Flow **1002011-News-Chat** die Meldung in den Teams-Chat News, ebenso die Fehlermeldungen. Ein Betreff mit `[Abzeichen]` ginge in den [Abzeichen-Chat](../02101_IscAbzeichenBot/index.md#eigener-teams-chat-für-abnahmen).
+Der Workflow ruft [„Publish: Benachrichtigung“](../../02700_Automatisierung/02701_N8n/index.md#publish-zentrale-meldung-und-morgenbericht) mit `mailRoh` auf, genau wie der [ISC-Abzeichen-Bot](../02101_IscAbzeichenBot/index.md). Der Workflow setzt `teamsChat` = `abzeichen`, Publish schickt die Meldung und die Fehlermeldungen über den Webhook in den Teams-Chat Abzeichen & Schnuppertraining ([Teams-Chats](../../02700_Automatisierung/02701_N8n/index.md#teams-chats)). Beim Rückfall per Mail postet der Power-Automate-Flow **1002011-News-Chat** sie in den News-Chat. Ein Betreff mit `[Abzeichen]` ginge in den [Abzeichen-Chat](../02101_IscAbzeichenBot/index.md#eigener-teams-chat-für-abnahmen).
 
 Der Zeitplan: Trigger `0 0,10,20 16 * * 4`. Läuft der erste Versuch fehl, folgen 16:10 und 16:20 Uhr. Nach einem erfolgreichen Lauf überspringt der Flow die weiteren Versuche des Tages. Läuft der Flow nach 16:30 Uhr an, tut er nichts, damit keine Mail zu spät kommt.
 

@@ -157,11 +157,12 @@ Der Workflow `publish-benachrichtigung` („Publish: Benachrichtigung“) ist de
 | `mailHtml` | fertiger HTML-Inhalt für die Mail. Der Aufrufer maskiert selbst. Ohne das Feld wird `text` maskiert und mit Zeilenumbrüchen eingesetzt |
 | `mailAbsaetze` | `true` setzt `mailHtml` ohne eigenen Rahmen direkt in den Mailrahmen |
 | `teamsKarte` | JSON-Text `{"body": [...], "actions": [...]}` mit Adaptive-Card-Elementen (Version 1.4). Publish setzt Kopf in Statusfarbe, Quelle/Zeit und Rahmen dazu und hängt die fertige Karte unsichtbar an die Mail. Die [Teams-Weiterleitung](#teams-weiterleitung-der-mails) postet sie dann unverändert. Ohne das Feld baut Publish die Karte selbst aus `mattermostText` (Markdown) oder `text`, Buttons kommen aus `aktionen` (nur `view`) und `klick`. Über 26 KB kürzt Publish die Karte. Roh-Mails (`mailRoh`) bekommen nur dann eine Karte, wenn `teamsKarte` gesetzt ist |
+| `teamsChat` | Ziel-Chat in Teams: `releases`, `betrieb`, `abzeichen`, `seminare`, `zammad`, `news` oder `privat`. Leer oder unbekannt heißt `betrieb`. Siehe [Teams-Chats](#teams-chats) |
 | `mailLayout` | strukturierte Mail, siehe [Strukturierte Mail](#strukturierte-mail-maillayout) |
 
 ### Morgenbericht 06:45
 
-Der Workflow `morgenbericht-news` läuft täglich um 06:45 Uhr und ruft Publish mit `mattermostText` (Markdown), `mailHtml` (dasselbe als HTML), `titel` („Morgenbericht <Datum>“) und `mail: true` auf. Ergebnis ist derselbe Bericht im privaten Mattermost-Channel News und als HTML-Mail. ntfy ist aus. Der Node `Bericht bauen` wandelt Überschriften, Listen, Tabellen (Termine, Wetter, Versionen), Links, Fett, Kursiv und Trennlinien aus dem Markdown in HTML um.
+Der Workflow `morgenbericht-news` läuft täglich um 06:45 Uhr und ruft Publish mit `mattermostText` (Markdown), `mailHtml` (dasselbe als HTML), `titel` („Morgenbericht <Datum>“) und `mail: true` auf. Ergebnis ist derselbe Bericht im privaten Mattermost-Channel News und als Teams-Karte im privaten Chat mit `peter.kretzer@dlrg.org` (`teamsChat` = `privat`). ntfy ist aus. Der Node `Bericht bauen` wandelt Überschriften, Listen, Tabellen (Termine, Wetter, Versionen), Links, Fett, Kursiv und Trennlinien aus dem Markdown in HTML um.
 
 | Abschnitt | Inhalt |
 |---|---|
@@ -208,6 +209,8 @@ Die PRs ergeben sich aus dem Vergleich vorheriger Tag ... neuer Tag (`Merge pull
 | Ausfall-Mail kommt bei jedem Lauf | statische Daten werden nicht gespeichert (Lauf manuell gestartet) | Workflow aktivieren, nicht manuell ausführen |
 | Teams-Karte sieht aus wie früher (Text aus der Mail statt PR-Kästen) | Flow ohne Abzweig `Fertige_Karte` oder Mail ohne `[[teams-karte:` | Flow-Version prüfen, in der Mail-Quelle nach der Marke suchen |
 | Teams zeigt „Die Teams-Karte konnte nicht gepostet werden“ | Teams hat die Karte abgelehnt (zu groß, ungültiges Element) | Karte aus der Mail dekodieren und im [Adaptive Cards Designer](https://adaptivecards.io/designer/) prüfen |
+
+**Doku im Wiki.** Jede Release-Karte und -Mail verweist auf die Wiki-Seiten (`https://wiki-prod.pkr-lab.de/docs/…`), in denen die geänderten Teile stehen. Der Node `Mails bauen` lädt dazu bei jedem Lauf den Dateibaum von `pkr-lab/docs`, `PRs bestimmen` liefert die geänderten Dateien des Vergleichs. Zugeordnet wird nach dem Ordnernamen: `argocd/apps/<cluster>/<app>/…` und `roles/<rolle>/…` gehen auf die Seite mit gleichem Namen ohne Hex-Präfix (`isc-abzeichen-bot` → `02101_IscAbzeichenBot`), Workflow-Dateien auf die Seite, deren Name ihr Anfang ist (`isc-news-veroeffentlichen.json` → `IscNewsBot`, `mdm-*.json` → `Mdm`), sonst auf `N8n`. Bis zu drei Seiten stehen als Liste „Doku im Wiki“ in Karte und Mail, die wichtigste zusätzlich als Button `Doku`. Findet sich keine Seite (oder ist das erste Release ohne Vergleich), geht der Link auf die Startseite des Repos im Wiki. Ist GitHub nicht erreichbar, entfällt der Abschnitt, die Karte kommt trotzdem. Der Sammelrelease verweist auf `https://wiki-prod.pkr-lab.de/docs/releases/<Datum>`, die Seite gibt es erst nach dem Merge und dem nächsten Wiki-Sync.
 
 ### Sammelrelease alle 40 Tage
 
@@ -276,6 +279,26 @@ Alle Mails, die n8n an `peter.kretzer@dlrg.org` schickt, tragen diese Karte (Sta
 | Buttons | die Links im Rahmen, doppelte entfernt, höchstens 6 |
 
 Stand 08.12.2026 (vorher kamen nur direkte `<p>` als Text an, jede Tabellenzeile als Fakt und jeder Link als Button). Andere Mails mit Tabellen-Layout (`padding:22px`) behandelt der Flow unverändert. Der Flow liest die Mail als XML. Ein nicht geschlossenes Tag (`<img>`, `<input>`) oder ein benanntes HTML-Entity außer `&amp;`, `&lt;`, `&gt;`, `&quot;` und `&nbsp;` lässt die Karte scheitern, dann postet er nur den Rohtext. Zeilenumbrüche deshalb genau als `<br>` schreiben, nicht `<br/>`. Für neue Meldungen mit viel Inhalt ist `teamsKarte` der einfachere Weg.
+
+#### Teams-Chats
+
+Teams hat keine zentrale Meldestelle mehr, die Meldungen sind nach Thema auf sieben Ziele verteilt. Publish setzt den Wert aus `teamsChat` als Feld `chat` in den Body des Power-Automate-Webhooks (`{"chat": "abzeichen", "type": "message", "attachments": [...]}`). Jeder Aufrufer trägt `teamsChat` in dem Node ein, der die Felder für Publish liefert (Set `… vorbereiten`, `Mail fuer Publisher` oder Code-Node `… bauen`).
+
+| `teamsChat` | Teams-Chat | Workflows |
+|---|---|---|
+| `releases` | Releases | `releases-mail-mit-pr-texten` (Einzel- und Sammelrelease) |
+| `betrieb` | Betrieb & Störungen | Dienste-Ausfall, Banana-Pi, ALAMOS, Status-Hinweis, Infotafel, MDM, Instagram, WhatsApp-Prüfung, Mail-Router, ELWIS, Fehler-Handler, Watchdog, Alertmanager und alles ohne eigenen Eintrag |
+| `abzeichen` | Abzeichen & Schnuppertraining | `isc-abzeichen-melden`, `isc-anwesenheit-melden` |
+| `seminare` | ISC Seminarverwaltung | `isc-manager-bot-neue-mitglieder`, `isc-manager-bot-personen-anlegen`, `isc-manager-bot-sync`, `isc-rechnungs-bot-lauf` |
+| `zammad` | Zammad KI-Antworten | `zammad-tickets-verarbeiten` (DLRG Zammad - Ticket), `zammad-administration-mail-entwuerfe`, `zammad-ki-mail-formular`: KI-Mails, Freigabe- und Fehler-Pushes |
+| `news` | Automations (bestehender Teams-Chat, bisher News) | `isc-news-veroeffentlichen` |
+| `privat` | Privatchat mit `peter.kretzer@dlrg.org` | `morgenbericht-news` |
+
+Der Power-Automate-Flow muss die Karte nach `chat` verteilen: eine Bedingung (Schalter) auf `triggerBody()?['chat']` mit je einer Aktion „Nachricht in einem Chat posten“ pro Ziel, jeweils mit der Chat-ID (`19:…@thread.v2`) und der Karte aus `attachments`. Der Standardzweig geht in den Chat Betrieb & Störungen. Solange der Flow das Feld nicht auswertet, landet weiterhin alles im bisherigen News-Chat. Zwei Ziele lassen sich zusammenlegen, indem der Schalter beide Werte auf dieselbe Chat-ID legt, in n8n ändert sich dann nichts.
+
+Die Webhook-URL (neuer Flow, `cu/26`) steht im Node `An Teams senden` mit dem `sig` direkt in der URL. Das `token` legt die Credential `Teams Webhook Chats` (Custom Auth, `{"body":{"token":"<TOKEN>"}}`) in den Body. Der Power-Automate-Flow startet nur, wenn es mit der Bedingung im Trigger übereinstimmt, sonst antwortet er trotzdem mit `202` und tut nichts. Im Repo steht dort `SIG_PLATZHALTER`, der Live-Workflow trägt das echte `sig`. Bei einem Import der Repo-Datei muss es neu gesetzt werden, bei Änderungen an Publish deshalb gezielt im Live-Node arbeiten.
+
+Der Rückfall per Mail (Webhook fehlgeschlagen) kennt kein `chat`, diese Mails postet die [Teams-Weiterleitung](#teams-weiterleitung-der-mails) wie bisher in den News-Chat.
 
 #### Wo n8n Mails verschickt
 
