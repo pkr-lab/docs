@@ -24,7 +24,9 @@ Handgepflegte Liste der Projekte für die Karten auf `capulus.html`, in der Reih
 | `name` | String | Anzeigename |
 | `summary` | String | Kurzbeschreibung |
 | `stack` | Liste | Technologien, das erste Element erscheint als `programmingLanguage` im JSON-LD |
-| `docs` | String | Link zur Doku in pkr-lab-docs |
+| `docs` | String | Link zur Doku im Wiki (`https://wiki-prod.pkr-lab.de/docs/…`), optional. Fehlt das Feld, zeigt die Karte keinen Dokumentation-Link |
+
+Nicht nur `capulus-*`-Repos stehen in der Liste (auch `DocFlowEngine`, `Scripts`, `chatbot`, `platform-foundations`, `website`, `docs` und `.github`). Jedes Repo bekommt eine Karte und eine Version in `data/versions.json`, den Release-Verlauf auf `updates.html` füllen weiterhin nur die `capulus-*`-Repos. Der n8n-Workflow „Releases: Mail mit PR-Texten“ liest dieselbe Liste und meldet neue Releases **aller** Repos darin nach Teams ([n8n](../../capulus/capulus-core/02000_Tech/02700_Automatisierung/02701_N8n/index.md#releases-per-mail-mit-pr-texten)). Ein neues Repo steht also erst nach einem Eintrag hier in den Release-Karten.
 
 ## `data/versions.json`
 
