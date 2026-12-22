@@ -20,9 +20,10 @@ Begründungen und Fallstricke zu `argocd/apps/tech/n8n/workflows/mail-router.jso
 | `KeyFile.json` mit Token und Ort | Wer den Absender fälscht, kennt den Token nicht. Gültiger Absender, aber kaputte oder fehlende KeyFile geht nach `Unklar` und wird einmal gemeldet |
 | Nur der SHA-256 im Workflow | Der Klartext-Token steht weder im Repo noch in n8n. Ein Leck des Repos verrät ihn nicht |
 | Prüfung in den Ziel-Workflows | Jeder Ziel-Workflow prüft den Absender nochmals und ignoriert `KeyFile.json` als Anhang. Das fängt Mails ab, die jemand direkt in einen Ordner legt |
-| `authPruefen` | Optional `dmarc=pass` im Header `Authentication-Results` verlangen. Standardmäßig aus, bis die Header der echten Mails geprüft sind |
+| DKIM im Header `Authentication-Results` | Nur der oberste Eintrag zählt, ihn setzt der eigene Mailserver beim Empfang. Ein vom Absender mitgeschickter oder gefälschter Eintrag steht weiter unten und wird ignoriert. Verlangt wird `dkim=pass` für `dlrg.org`. `dmarc=pass` taugt nicht: für `dlrg.org` ist kein DMARC veröffentlicht, Microsoft meldet `dmarc=none`. Abschaltbar mit `authPruefen` |
 
 - **Warum `Unklar` und nicht liegen lassen.** Eine Mail mit gültigem Absender und kaputter KeyFile bliebe ungelesen in der INBOX und löste jede Minute dieselbe Meldung aus. In `Unklar` wird sie einmal gemeldet.
+- **Die KeyFile kommt Base64-kodiert an.** Der Power-Automate-Flow liefert den Anhang als Base64-Text, nicht als JSON. Der Router erkennt beides. Ohne das hätte die erste echte Mail nach `Unklar` geführt (aufgefallen mit einer Testmail am 22.12.2026).
 - **Der Ort steht doppelt.** Er muss zum Ordner passen, den die Regel ermittelt. Ein gestohlener Token allein reicht nicht, um eine Mail in einen anderen Ordner zu lenken, als ihr Inhalt vorgibt.
 - **Der Token reist in jeder Mail mit.** Er schützt vor Fälschung des Absenders, nicht vor Mitlesen. Bei Verdacht Token tauschen (Hash im Node `Konfiguration` und Klartext beim Absender).
 
@@ -39,7 +40,7 @@ Begründungen und Fallstricke zu `argocd/apps/tech/n8n/workflows/mail-router.jso
 ## Fallstricke
 
 - **Nur die JSON-Anhänge werden geladen,** nicht Bilder. Sonst würde jede liegende WhatsApp-Mail mit Fotos jede Minute komplett heruntergeladen.
-- **Der Router muss die Mails ungelesen lassen.** Die Ziel-Workflows suchen `UNSEEN`. Der Router listet die Mails per FETCH, lädt Anhänge schreibgeschützt und verschiebt sie, ohne Flags zu setzen (`n8n-nodes-imap` 2.17.1, siehe `EmailGetList`, `EmailDownloadAttachment` und `EmailMove` im Paket).
+- **Der Router muss die Mails ungelesen lassen.** Die Ziel-Workflows suchen `UNSEEN`. Der Router listet die Mails per FETCH, lädt Anhänge schreibgeschützt und verschiebt sie, ohne Flags zu setzen (`n8n-nodes-imap` 2.17.1). Mit einer ungelesenen Testmail am 22.12.2026 belegt: Auflisten mit Headern und Anhang-Download ließen sie ungelesen, `moveEmail` mit dem Zielordner aus einem Ausdruck verschob sie, und sie kam im Zielordner ungelesen an.
 - **Ausführungsreihenfolge.** `Anhaenge laden` liefert je Mail genau ein Item in derselben Reihenfolge wie die Eingabe. `Entscheiden` ordnet sie darüber zu und bricht bei abweichender Anzahl ab.
 - **Laufzeit.** `executionTimeout` ist 50 Sekunden, damit sich Läufe bei einem hängenden IMAP nicht überlappen und dieselbe UID zweimal verschieben wollen.
 - **Dateiname der KeyFile.** Der Router und die Ziel-Workflows erkennen `KeyFile.json` auch als `Key File.json` oder `KeyFile (1).json`. Das verhindert, dass Mail-Programme den Anhang umbenennen und der Absender damit durchfällt.
