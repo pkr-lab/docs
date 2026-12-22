@@ -384,7 +384,7 @@ weil ein Ausfall des Clusters (und damit kein Anruf) bewusst in Kauf genommen wi
   - **Zuschnitt mit Sicherheitsabstand** (`0,805` statt `0,8`, `1,905` statt `1,91`): Nach dem Skalieren rundet das Bild auf ganze Pixel und könnte sonst knapp außerhalb
     von 4:5 bis 1,91:1 landen, was Meta ablehnt.
   - **Gleiche JSON-Datei wie beim ISC-Workflow.** Der Power-Automate-Flow liefert den Anhang Base64-kodiert und mit deutschen Feldnamen (`titel`). „Mail lesen“ dekodiert deshalb bei Bedarf, „Beitrag pruefen“ kennt `titel` und `untertitel`. Ohne das endete der erste Lauf mit „JSON-Anhang ist nicht lesbar“ (gleicher Fehler wie beim ISC-Workflow am 11.10.2026).
-  - **Betreff `INSTAGRAM` ohne `1002011`.** Die Postfachregel für ISC-News verschiebt jeden Betreff mit `1002011` in `ISC-News`. Ein Betreff mit dieser Zahl landete dort und
+  - **Betreff `INSTAGRAM1002011` statt `HOMEPAGE1002011`.** Der [Mail-Router](600e0-mail-router.md) ordnet Betreffe mit `HOMEPAGE1002011` dem Ordner `ISC-NEWS` zu. Ein Betreff mit diesem Kennzeichen landete dort und
     der Instagram-Trigger sähe ihn nie.
 - **ISC-Abzeichen-Bot** (Bot `argocd/apps/tech/isc-abzeichen-bot`, Workflow `isc-abzeichen-melden.json`, [300z0](../3-apps-workloads/300z0-isc-abzeichen-bot.md)):
   - **Eigener Dienst, gemeinsamer Code.** Login, Gliederungswechsel, `ladeUrkundenListe` und Filter kommen per Import aus `isc-news-bot/src`. Der Aufbau mit Docker-Kontext `argocd/apps/tech` entspricht dem Rechnungs-Bot (siehe unten).

@@ -387,6 +387,7 @@ Einstieg und Zuordnung von Dateien zu Docs: **[capulus-core/6-hintergruende/6000
 | [Nachprüfung nach der Repo-Aufspaltung](6-hintergruende/600b0-nachpruefung-repo-aufspaltung.md) | Befunde, Fixes, Testmatrix, Renovate und Rulesets, offene Entscheidungen |
 | [capulus-operator](6-hintergruende/600c0-capulus-operator.md) | Entscheidungen, Backup-Controller, Alerts, Chart und CI |
 | [MDM](6-hintergruende/600d0-mdm.md) | Cloudflare und Geräte-Authentifizierung, SCEP-Image, Datenbank, NanoMDM-/NanoDEP-Fallstricke, n8n-Workflows |
+| [Mail-Router](6-hintergruende/600e0-mail-router.md) | Verteilung des Posteingangs per n8n, Absender-, Token- und Ort-Prüfung, Regelreihenfolge, Rückweg |
 
 Komponenten-Seiten (früher Ordner-READMEs): [ENTW-Ordner](komponenten/entw-apps.md) (ENTW-Ordner),
 [PROD im Hub](komponenten/bootstrap-prod.md) (PROD im Hub anbinden, Umzug mit Daten),
