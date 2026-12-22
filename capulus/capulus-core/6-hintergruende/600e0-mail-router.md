@@ -34,15 +34,16 @@ Begründungen und Fallstricke zu `argocd/apps/tech/n8n/workflows/mail-router.jso
 - **`NewPerson` und `NewUebertrag` sind abgeschaltet.** Bisher füllt keine Netcup-Regel diese Ordner. Eine passende Mail geht nach `Unklar`. Ohne diese Zuordnung würde eine Mail mit JSON im Text in der Regel „kein JSON-Anhang“ landen und im WhatsApp-Kanal erscheinen.
 - **`KeyFile.json` ist kein Daten-JSON.** Für die Regeln zählen nur die übrigen JSON-Anhänge. Sonst hätte jede Mail einen JSON-Anhang und Regel „WhatsApp“ träfe nie zu.
 - **Ordnername `ISC-NEWS`.** Der Ordner heißt im Postfach in Großbuchstaben. Der Router verschiebt in den Namen, den der Server auflistet.
-- **Testmodus meldet je UID einmal.** Erfolgreiche Läufe werden nicht gespeichert, deshalb ist ntfy der einzige Ort, an dem man das Ziel sieht. Die UIDs stehen in den statischen Daten des Workflows, damit eine liegende Mail nicht jede Minute meldet.
-- **Fehler beim Verschieben** gehen an `Publish: Fehler-Handler`. Die Mail bleibt in der INBOX und wird in der nächsten Minute erneut versucht.
+- **Testmodus meldet je UID einmal.** Erfolgreiche Läufe werden nicht gespeichert, deshalb ist ntfy der einzige Ort, an dem man das Ziel sieht. Die UIDs stehen in den statischen Daten des Workflows, damit eine liegende Mail nicht bei jedem Lauf erneut meldet.
+- **Fehler beim Verschieben** gehen an `Publish: Fehler-Handler`. Die Mail bleibt in der INBOX und wird beim nächsten Eintreffen einer Mail erneut versucht.
 
 ## Fallstricke
 
-- **Nur die JSON-Anhänge werden geladen,** nicht Bilder. Sonst würde jede liegende WhatsApp-Mail mit Fotos jede Minute komplett heruntergeladen.
+- **Nur die JSON-Anhänge werden geladen,** nicht Bilder. Sonst würde bei jedem Lauf jede liegende Mail mit Fotos komplett heruntergeladen.
 - **Der Router muss die Mails ungelesen lassen.** Die Ziel-Workflows suchen `UNSEEN`. Der Router listet die Mails per FETCH, lädt Anhänge schreibgeschützt und verschiebt sie, ohne Flags zu setzen (`n8n-nodes-imap` 2.17.1). Mit einer ungelesenen Testmail am 22.12.2026 belegt: Auflisten mit Headern und Anhang-Download ließen sie ungelesen, `moveEmail` mit dem Zielordner aus einem Ausdruck verschob sie, und sie kam im Zielordner ungelesen an.
 - **Ausführungsreihenfolge.** `Anhaenge laden` liefert je Mail genau ein Item in derselben Reihenfolge wie die Eingabe. `Entscheiden` ordnet sie darüber zu und bricht bei abweichender Anzahl ab.
-- **Laufzeit.** `executionTimeout` ist 50 Sekunden, damit sich Läufe bei einem hängenden IMAP nicht überlappen und dieselbe UID zweimal verschieben wollen.
+- **Trigger statt Zeitplan.** Der Router startet über einen IMAP-Trigger (IDLE, `postProcessAction: nothing`, nur `UNSEEN`) und markiert nichts als gelesen. Der Trigger ist nur das Signal, die Mails holt der Listen-Node. Fremde Mails bleiben ungelesen in der INBOX und lösen keinen weiteren Lauf aus, weil `trackLastMessageId` jede UID nur einmal meldet. Fällt der Trigger aus, startet ihn der Workflow-Watchdog neu ([30070](../3-apps-workloads/30070-n8n.md#workflow-watchdog)).
+- **Laufzeit.** `executionTimeout` ist 50 Sekunden. Treffen zwei Mails kurz nacheinander ein, laufen zwei Läufe. Der zweite findet die Mail meist schon verschoben nicht mehr in der INBOX. Greifen beide dieselbe UID, schlägt das Verschieben fehl und der Fehler-Handler meldet es.
 - **Dateiname der KeyFile.** Der Router und die Ziel-Workflows erkennen `KeyFile.json` auch als `Key File.json` oder `KeyFile (1).json`. Das verhindert, dass Mail-Programme den Anhang umbenennen und der Absender damit durchfällt.
 - **Instagram.** Der Instagram-Workflow akzeptiert den Betreff exakt `INSTAGRAM1002011`, genau das Kennzeichen des Routers. Beide müssen zusammenpassen, sonst verwirft der Workflow die Mail nach dem Verschieben. Bis zur Umstellung auf dieses Kennzeichen war der Betreff `INSTAGRAM` und der Zielordner dennoch über eine Netcup-Regel auf `INSTAGRAM1002011` erreichbar, die der Workflow verwarf.
 - **Der Router ändert die Ziel-Workflows nicht.** Neue Ziele brauchen einen Eintrag in `regeln` und `marker` im Node `Konfiguration` und einen Test.
