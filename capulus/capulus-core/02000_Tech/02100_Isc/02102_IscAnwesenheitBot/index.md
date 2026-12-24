@@ -103,6 +103,8 @@ Vor dem Lesen prüft und korrigiert der Bot die Ansicht der Seite:
 | Filter | „Suche zurücksetzen“ leert Suchfeld und Spaltenfilter der Teilnehmertabelle |
 | Spalten | Im Menü „Spalten auswählen“ schaltet er **Name**, **Vorname** und **DLRG-Manager-ID** ein, falls sie fehlen. Andere Spalten bleiben, wie sie sind |
 
+Lassen sich Filter oder Spalten nicht einstellen, liest der Bot trotzdem weiter und schreibt eine Warnung ins Log, denn die Daten hängen nicht von der Ansicht ab. Fehlen Tabelle oder Gruppenauswahl, bricht er ab.
+
 Der Bot zählt danach die Zeilen der Tabelle. Weicht die Zahl von der Teilnehmerliste ab, schreibt er eine Warnung ins Log. Die Antwort enthält die Zahl als `gelesen.tabellenzeilen`.
 
 ## Manager-IDs
@@ -177,7 +179,8 @@ Die Tests laufen gegen das Mock-ISC des News-Bots.
 | Symptom | Ursache und Lösung |
 |---|---|
 | ntfy: `FORM_CHANGED` im Schritt `training` | Benutzer ohne Rechte für die Training-App oder Seite geändert |
-| ntfy: `FORM_CHANGED` im Schritt `ansicht` | Teilnehmertabelle, Gruppenauswahl oder Spaltenmenü haben sich geändert, `src/training.ts` anpassen |
+| ntfy: `FORM_CHANGED` im Schritt `ansicht` | Teilnehmertabelle oder Gruppenauswahl haben sich geändert, `src/training.ts` anpassen |
+| Log: „Ansicht der Teilnehmerliste nicht vollständig hergestellt“ | Filter- oder Spaltenknopf hat sich geändert. Die Meldungen laufen weiter, `src/training.ts` bei Gelegenheit anpassen |
 | ntfy: `LOGIN_FAILED` | Zugangsdaten neu versiegeln |
 | ntfy: `keine Antwort vom ISC-Anwesenheits-Bot` | Pod läuft nicht (`replicaCount`, Secret, Image-Tag) oder Credential falsch |
 | Keine Mail, kein Fehler | Person ist Mitglied, hat nicht genau 2 (oder mindestens 3) Anwesenheiten, wurde schon gemeldet oder die Nummer ist unbekannt. Die Antwort des Bots steht in der Ausführung unter **Anwesenheiten abrufen** |
