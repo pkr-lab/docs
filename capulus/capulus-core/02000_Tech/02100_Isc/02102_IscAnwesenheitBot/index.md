@@ -100,8 +100,8 @@ Vor dem Lesen prüft und korrigiert der Bot die Ansicht der Seite:
 | Schritt | Was der Bot tut |
 |---|---|
 | Gruppe | Zeigt die Gruppenauswahl etwas anderes als „Alle aktiven Gruppen“, wählt der Bot diesen Eintrag. Gelingt das nicht, endet der Lauf mit `FORM_CHANGED` im Schritt `ansicht` |
-| Filter | „Lösche Filter“ leert Suchfeld und Spaltenfilter der Teilnehmertabelle |
-| Spalten | Im Menü „Spalten“ schaltet er **Name**, **Vorname** und **DLRG-Manager-ID** ein, falls sie fehlen. Andere Spalten bleiben, wie sie sind |
+| Filter | „Suche zurücksetzen“ leert Suchfeld und Spaltenfilter der Teilnehmertabelle |
+| Spalten | Im Menü „Spalten auswählen“ schaltet er **Name**, **Vorname** und **DLRG-Manager-ID** ein, falls sie fehlen. Andere Spalten bleiben, wie sie sind |
 
 Der Bot zählt danach die Zeilen der Tabelle. Weicht die Zahl von der Teilnehmerliste ab, schreibt er eine Warnung ins Log. Die Antwort enthält die Zahl als `gelesen.tabellenzeilen`.
 

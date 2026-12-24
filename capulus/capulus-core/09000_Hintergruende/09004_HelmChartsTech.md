@@ -401,6 +401,7 @@ weil ein Ausfall des Clusters (und damit kein Anruf) bewusst in Kauf genommen wi
   - **Nur Status `A` zählt, jeder Tag einmal.** Eine Person in zwei Gruppen am selben Tag zählt nicht doppelt.
   - **Doppelt vergebene Nummern werden übersprungen.** Das ist eine Datenpflege-Frage im ISC, keine Aufgabe des Bots.
   - **Wiederholung um 16:10 und 16:20, aber nach 16:30 nichts mehr.** Ein ISC-Aussetzer kostet so nicht den ganzen Donnerstag, und die Mails kommen nie zu spät.
+  - **Spaltenmenü über die Struktur, nicht über die Beschriftung.** Der Bot klickt `.keep-open > button` in der Werkzeugleiste der Teilnehmertabelle. Am 24.12.2026 hieß der Knopf im ISC „Spalten auswählen“ statt wie im Bot erwartet „Spalten“, alle drei Läufe des Tages scheiterten im Schritt `training`.
   - **Chart startet inaktiv** bis `scripts/seal-isc-anwesenheit-bot.sh` gelaufen ist.
 - **ISC-Manager-Bot** (Bot `argocd/apps/tech/isc-manager-bot`, Workflow `isc-manager-bot-sync.json`, [0200a_IscManagerBot](../02000_Tech/02100_Isc/02103_IscManagerBot/index.md)):
   - **Start mit `replicaCount: 0` und `secrets.enabled: false`.** SealedSecrets sind an Namespace und Name gebunden, ein Pod ohne die sechs Werte stünde im `CreateContainerConfigError`. `scripts/seal-isc-manager-bot.sh` versiegelt die Werte, schaltet das SealedSecret ein und setzt eine Replica.
