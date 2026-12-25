@@ -57,7 +57,8 @@ Eigener Dienst [`isc-nachweis-bot`](https://github.com/pkr-lab/capulus-core/tree
 | Erste-Hilfe-Kurs | ein Nachweis mit Datum erkannt ist, der zum Kursbeginn höchstens 2 Jahre alt ist |
 | Online-Theorie | 11 verschiedene Theorie-Zertifikate erkannt sind |
 | Selbsterklärung oder ärztliche Tauglichkeit | eine davon erkannt ist (im Crashkurs setzt das ISC sie schon bei der Anmeldung) |
-| Mindestalter und alles Übrige | nie, steht als „von Hand prüfen“ in der Meldung |
+| Mindestalter | das Geburtsdatum **aus dem ISC** zum Kursbeginn mindestens 14 Jahre ergibt. Unter 12: „NICHT erfüllt“. Mit 12 oder 13: „von Hand prüfen“, weil es nur für Bronze reicht |
+| Alles Übrige | nie, steht als „von Hand prüfen“ in der Meldung |
 
 Nicht gewertet werden Dateien, deren Name nicht zur Datei passt oder unvollständig ist, und Daten in der Zukunft.
 
