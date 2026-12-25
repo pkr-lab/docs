@@ -347,6 +347,9 @@ weil ein Ausfall des Clusters (und damit kein Anruf) bewusst in Kauf genommen wi
   markiert. `poppler-utils`, `vips-tools` und `vips-heif` im Image wandeln Scans und HEIC in JPG um, das Modell liest nur JPG und PNG.
   Die Workflow-Einstellungen speichern keine Ausführungen, weil diese die Nachweise enthielten und im restic-Backup landen könnten.
   Gelöscht wird nach 7 statt 10 Tagen, damit ein ausgefallener Lauf die Frist nicht reißt. „Aktuelle Datei“ ist ein leerer Node hinter der Schleife, damit die Code-Nodes nicht auf einen Ausgang des Schleifen-Nodes verweisen.
+- **Nachweis-Bot (`isc-nachweis-bot`).** Eigener Dienst statt eines weiteren Endpunkts im Auskunft-Bot, damit dieser rein lesend bleibt.
+  Ohne `modus: active` sperrt der Browser jeden Schreibzugriff, auch bei einem Fehler im Code. Im Modus `active` geht nur das Abhaken
+  ohne Mail für die gerade bearbeitete Anmeldung durch.
 - **Postfach-Aufräumen (`postfach-aufraeumen.json`).** Verschiebt nur in den Papierkorb, damit sich ein Fehlgriff zurückholen lässt. `Nachweise` ist
   ausgenommen, weil Zertifikate sonst im Papierkorb liegen blieben.
 - Das Image ist ein Custom-Build (`argocd/apps/tech/n8n/image/Dockerfile`): `n8n-nodes-imap` plus `whatsapp-web.js` und Chromium für die

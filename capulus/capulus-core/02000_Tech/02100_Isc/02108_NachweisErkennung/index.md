@@ -1,6 +1,6 @@
 # Nachweis-Erkennung — hochgeladene Kursnachweise lesen und melden
 
-n8n-Workflow, der Nachweise liest, die Teilnehmende für einen Kurs in SharePoint hochladen, und das Ergebnis in den Teams-Chat Seminarverwaltung meldet. Er prüft **nicht**, ob ein Nachweis echt ist, gleicht **noch nicht** mit dem ISC ab und ändert dort nichts.
+n8n-Workflow, der Nachweise liest, die Teilnehmende für einen Kurs in SharePoint hochladen, und das Ergebnis in den Teams-Chat Seminarverwaltung meldet. Er prüft **nicht**, ob ein Nachweis echt ist, lässt den [Nachweis-Bot](#nachweis-bot-voraussetzungen-im-isc) die Voraussetzungen im ISC abgleichen. Dieser läuft als **Probelauf** und ändert dort nichts, solange `modus` nicht auf `active` steht.
 
 > **Cluster:** TECH · Workflow `Nachweise: Upload erkennen` in [`nachweise-erkennen.json`](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/n8n/workflows/nachweise-erkennen.json) · Modell `gemma3:27b-it-q8_0` auf dem [Ollama-PC](../../02700_Automatisierung/02702_Ollama/index.md).
 
@@ -21,8 +21,9 @@ SharePoint (Kursordner) ──▶ Power-Automate-Flow ──▶ Mail ──▶ P
 | 2. Ollama-PC wecken | über die carplay-api, bis zu 300 Sekunden warten |
 | 3. Prüfen | nur Absender aus `cfg.absender`, Betreff `Nachweis \| <Seminarnummer> \| <Dateiname>` |
 | 4. Lesen | PDF mit Text: Textebene. Gescanntes PDF (erste zwei Seiten), JPG, PNG, HEIC, HEIF, WEBP, TIFF, GIF: Bilderkennung |
-| 5. Melden | eine Teams-Meldung, nach Seminarnummer gruppiert |
-| 6. Löschen | verarbeitete Mails aus `Nachweise` sofort, alle übrigen nach 7 Tagen (täglich 03:00) |
+| 5. ISC abgleichen | je Person über den Nachweis-Bot |
+| 6. Melden | eine Teams-Meldung, nach Seminarnummer gruppiert, mit dem Ergebnis des Abgleichs |
+| 7. Löschen | verarbeitete Mails aus `Nachweise` sofort, alle übrigen nach 7 Tagen (täglich 03:00) |
 
 ---
 
@@ -43,11 +44,53 @@ Arten: Erste Hilfe, DLRG E-Learning, Schwimm-/Rettungsschwimmabzeichen, Ärztlic
 | Dateiformat wird nicht gelesen | z. B. Word oder BMP |
 | Erkennung fehlgeschlagen | Modell nicht erreichbar oder Antwort unlesbar |
 
-Bei Mails mit Seminarnummer (der Sammel-Flow sendet nur Crashkurse) steht je Person dabei, ob alle geforderten Arten erkannt wurden oder was fehlt. Das Alter der Ersten Hilfe zählt zum Tag der Meldung, nicht zum Kursbeginn. Ob ein Nachweis für den Kurs **ausreicht**, entscheidet ein Mensch.
+Bei Mails mit Seminarnummer (der Sammel-Flow sendet nur Crashkurse) steht je Person dabei, ob alle geforderten Arten erkannt wurden oder was fehlt. Das Alter der Ersten Hilfe zählt zum Tag der Meldung, nicht zum Kursbeginn. Ob ein Nachweis echt ist, entscheidet ein Mensch.
+
+---
+
+## Nachweis-Bot (Voraussetzungen im ISC)
+
+Eigener Dienst [`isc-nachweis-bot`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/isc-nachweis-bot) im Cluster. n8n schickt ihm je Person, was erkannt wurde. Er sucht die Anmeldung über Kursnummer und Namen und liest die offenen Voraussetzungen.
+
+| Voraussetzung im ISC | Wird abgehakt, wenn |
+|---|---|
+| Erste-Hilfe-Kurs | ein Nachweis mit Datum erkannt ist, der zum Kursbeginn höchstens 2 Jahre alt ist |
+| Online-Theorie | 11 verschiedene Theorie-Zertifikate erkannt sind |
+| Selbsterklärung oder ärztliche Tauglichkeit | eine davon erkannt ist (im Crashkurs setzt das ISC sie schon bei der Anmeldung) |
+| Mindestalter und alles Übrige | nie, steht als „von Hand prüfen“ in der Meldung |
+
+Nicht gewertet werden Dateien, deren Name nicht zur Datei passt oder unvollständig ist, und Daten in der Zukunft.
+
+### Probelauf und aktiv
+
+| `config.modus` in `values.yaml` | Verhalten |
+|---|---|
+| `dry` (Vorgabe) | meldet „würde markiert“ und „NICHT erkannt“. Schreibzugriffe aufs ISC sind im Browser gesperrt |
+| `active` | hakt genau die erkannten Voraussetzungen ab, mit der Bemerkung „Nachweis automatisch erkannt“, **ohne Mail an Teilnehmende**, und prüft danach, ob der Haken sitzt |
+
+Umgestellt wird nur per PR auf `values.yaml`. Eine Anfrage an den Dienst kann den Modus nicht ändern. Der Bot entfernt nie einen Haken und überschreibt keinen Eintrag, der als nicht erfüllt vermerkt ist.
+
+**Vor dem Umstellen:** einige Probeläufe mit dem Original vergleichen. Fotos und Scans werden auch im Modus `active` gewertet, und das Modell kann ein Datum falsch lesen. Die Echtheit prüft niemand.
 
 ---
 
 ## Einrichtung
+
+### Secrets anlegen und versiegeln
+
+```bash
+scripts/seal-isc-nachweis-bot.sh
+```
+
+Das Skript fragt ISC-Benutzer und -Passwort ab, erzeugt das API-Token, setzt `secrets.enabled: true` und `replicaCount: 1` und gibt das Token für n8n aus. In n8n dafür ein Credential „Header Auth“ mit dem Namen `ISC-Nachweis-Bot API-Token` anlegen (Header `Authorization`, Wert `Bearer <TOKEN>`) und im Node „Im ISC prüfen“ auswählen.
+
+### Reihenfolge der Inbetriebnahme
+
+1. PR in `capulus-ansible` mergen und die Rolle `argocd` ausrollen (Namespace `isc-nachweis-bot`).
+2. PR in `capulus-core` mergen, den danach geöffneten PR mit dem neuen Image-Tag ebenfalls.
+3. Secrets versiegeln und per PR einspielen.
+4. Workflow in n8n neu importieren.
+
 
 ### Was beim Crashkurs vorliegen muss
 
@@ -232,5 +275,12 @@ Vor dem Aktivieren einmal nur bis „Nur Treffer“ ausführen und ansehen, was 
 cd argocd/apps/tech/n8n/ollama-pc
 node --test test/nachweis.test.js
 ```
+
+```bash
+cd argocd/apps/tech/isc-nachweis-bot
+npm ci && npm test
+```
+
+Die Bot-Tests laufen gegen eine nachgebaute ISC-Seite.
 
 Die Tests führen den Code der Workflow-Nodes mit Testdaten aus, ohne n8n, Postfach oder Modell.
