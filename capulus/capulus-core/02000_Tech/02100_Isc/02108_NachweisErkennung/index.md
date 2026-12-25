@@ -43,7 +43,7 @@ Arten: Erste Hilfe, DLRG E-Learning, Schwimm-/Rettungsschwimmabzeichen, Ärztlic
 | Dateiformat wird nicht gelesen | z. B. Word oder BMP |
 | Erkennung fehlgeschlagen | Modell nicht erreichbar oder Antwort unlesbar |
 
-Bei Crashkursen (`-CK` in der Seminarnummer) steht je Person dabei, ob alle geforderten Arten erkannt wurden oder was fehlt. Das Alter der Ersten Hilfe zählt zum Tag der Meldung, nicht zum Kursbeginn. Ob ein Nachweis für den Kurs **ausreicht**, entscheidet ein Mensch.
+Bei Mails mit Seminarnummer (der Sammel-Flow sendet nur Crashkurse) steht je Person dabei, ob alle geforderten Arten erkannt wurden oder was fehlt. Das Alter der Ersten Hilfe zählt zum Tag der Meldung, nicht zum Kursbeginn. Ob ein Nachweis für den Kurs **ausreicht**, entscheidet ein Mensch.
 
 ---
 
@@ -61,9 +61,14 @@ Stand: ISC, Seminar 2027-CK01, gelesen am 25.12.2026. Hochzuladen bis 7 Tage vor
 
 ### Sammel-Flow in Power Automate
 
-Der Flow sendet die Dateien einer Person erst, wenn **mindestens 13** da sind, alle in einer Mail. Er zählt nur. Ob es die richtigen sind, prüft n8n und meldet je Person, was fehlt.
+Der Flow sendet die Dateien einer Person erst, wenn mindestens 11 Zertifikate, eine Selbsterklärung und eine weitere Datei (Erste Hilfe) da sind, alle in einer Mail. Er urteilt nur nach Dateinamen. Ob es die richtigen sind, prüft n8n und meldet je Person, was fehlt.
 
-Annahme: Dateinamen beginnen mit dem Namen der Person, gefolgt von ` - ` (`Erika Muster - EH.pdf`), wie bei „Dateien anfordern“. Vor dem Einschalten an einem Kursordner prüfen.
+| Was | Aufbau |
+|---|---|
+| Ordner | `General/Seminarverwaltung/Seminare/Upload/<Jahr>/<Seminarnummer>`, Nummer aus dem ISC („Automatische SeminarNr“), z. B. `2027-0018` für 2027-CK01 |
+| Datei | `Vorname_Nachname_<ursprünglicher Name>`, z. B. `Erika_Muster_Zertifikat (1).pdf` |
+
+Die Site ist die, in deren Bibliothek „Dokumente“ dieser Pfad liegt. Gesendet werden nur Ordner, deren Nummer in `Kurstermine` steht, also Crashkurse.
 
 Vorbereitung: In der Bibliothek eine Spalte `Versendet` (Ja/Nein, Standard **Nein**) anlegen.
 
@@ -71,43 +76,65 @@ Vorbereitung: In der Bibliothek eine Spalte `Versendet` (Ja/Nein, Standard **Nei
 |---|---|---|
 | 1 | Wiederholung | alle 1 Stunde. Parallelität des Auslösers: 1 |
 | 2 | Variable initialisieren | `Anhaenge`, Typ Array |
-| 3 | SharePoint „Dateien abrufen (nur Eigenschaften)“ | Site `andernach.ausbildung`, Ordner mit den Kursordnern, verschachtelte Elemente einschließen, Filter `Versendet eq 0`, Paginierung ein |
-| 4 | Array filtern `Kursdateien` | Von `value` aus Schritt 3, Bedingung `@contains(item()?['{Path}'], '-CK')` |
-| 5 | Auswählen `Schluessel` | Von: Ausgabe von Schritt 4, Textmodus, Ausdruck A |
-| 6 | Verfassen `Personen` | Ausdruck B |
-| 7 | Auf alle anwenden (über Schritt 6) | Parallelität 1 |
-| 7.1 | Array filtern `Dateien der Person` | Von: Ausgabe von Schritt 4, Bedingung Ausdruck C |
-| 7.2 | Bedingung | `length(body('Dateien_der_Person'))` ist größer oder gleich `13` |
-| 7.3 | Ja: Variable festlegen | `Anhaenge` = `json('[]')` |
-| 7.4 | Ja: Auf alle anwenden (über 7.1) | SharePoint „Dateiinhalt abrufen“ mit `{Identifier}`, dann „An Arrayvariable anfügen“, Wert D |
-| 7.5 | Ja: Outlook „E-Mail senden (V2)“ | an das Automations-Postfach, Betreff E, Anlagen auf „gesamtes Array“ umschalten: `Anhaenge` |
-| 7.6 | Ja: Auf alle anwenden (über 7.1) | SharePoint „Dateieigenschaften aktualisieren“, `ID` der Datei, `Versendet` = Ja |
+| 3 | SharePoint „Dateien abrufen (nur Eigenschaften)“ | Ordner `General/Seminarverwaltung/Seminare/Upload`, verschachtelte Elemente einschließen, Filter `Versendet eq 0`, Paginierung ein |
+| 4 | Verfassen `Kurstermine` | die Tabelle aus dem Abschnitt „Aufräum-Flow“ |
+| 5 | Array filtern `Kursdateien` | Von `value` aus Schritt 3, Bedingung A |
+| 6 | Auswählen `Schluessel` | Von: Ausgabe von Schritt 5, Textmodus, Ausdruck B |
+| 7 | Verfassen `Personen` | Ausdruck C |
+| 8 | Auf alle anwenden (über Schritt 7) | Parallelität 1 |
+| 8.1 | Array filtern `Dateien der Person` | Von: Ausgabe von Schritt 5, Bedingung D |
+| 8.2 | Array filtern `Zertifikate`, `Erklaerungen`, `Sonstige` | jeweils von Schritt 8.1, Bedingungen E |
+| 8.3 | Bedingung (alle drei mit UND) | `length(body('Zertifikate'))` ≥ `11`, `length(body('Erklaerungen'))` ≥ `1`, `length(body('Sonstige'))` ≥ `1` (Erste Hilfe) |
+| 8.4 | Ja: Variable festlegen | `Anhaenge` = `json('[]')` |
+| 8.5 | Ja: Auf alle anwenden (über 8.1) | SharePoint „Dateiinhalt abrufen“ mit `{Identifier}`, dann „An Arrayvariable anfügen“, Wert F |
+| 8.6 | Ja: Outlook „E-Mail senden (V2)“ | an das Automations-Postfach, Betreff G, Anlagen auf „gesamtes Array“ umschalten: `Anhaenge` |
+| 8.7 | Ja: Auf alle anwenden (über 8.1) | SharePoint „Dateieigenschaften aktualisieren“, `ID` der Datei, `Versendet` = Ja |
 
-Ausdruck A:
+Bedingung A (erweiterter Modus):
 
 ```text
-concat(split(item()?['{Path}'], '/')[sub(length(split(item()?['{Path}'], '/')), 2)], '|', first(split(item()?['{FilenameWithExtension}'], ' - ')))
+@and(contains(outputs('Kurstermine'), split(item()?['{Path}'], '/')[sub(length(split(item()?['{Path}'], '/')), 2)]), greater(length(split(item()?['{FilenameWithExtension}'], '_')), 2))
 ```
 
 Ausdruck B:
 
 ```text
+concat(split(item()?['{Path}'], '/')[sub(length(split(item()?['{Path}'], '/')), 2)], '|', concat(split(item()?['{FilenameWithExtension}'], '_')[0], ' ', split(item()?['{FilenameWithExtension}'], '_')[1]))
+```
+
+Ausdruck C:
+
+```text
 union(body('Schluessel'), body('Schluessel'))
 ```
 
-Ausdruck C (im erweiterten Modus, mit `@`):
+Bedingung D (erweiterter Modus):
 
 ```text
-@equals(concat(split(item()?['{Path}'], '/')[sub(length(split(item()?['{Path}'], '/')), 2)], '|', first(split(item()?['{FilenameWithExtension}'], ' - '))), items('Auf_alle_anwenden'))
+@equals(concat(split(item()?['{Path}'], '/')[sub(length(split(item()?['{Path}'], '/')), 2)], '|', concat(split(item()?['{FilenameWithExtension}'], '_')[0], ' ', split(item()?['{FilenameWithExtension}'], '_')[1])), items('Auf_alle_anwenden'))
 ```
 
-Wert D (Aktionsnamen an die eigenen anpassen):
+Bedingungen E, in der Reihenfolge `Zertifikate`, `Erklaerungen`, `Sonstige`:
+
+```text
+@contains(toLower(item()?['{FilenameWithExtension}']), 'zertifikat')
+```
+
+```text
+@or(contains(toLower(item()?['{FilenameWithExtension}']), 'selbsterkl'), contains(toLower(item()?['{FilenameWithExtension}']), 'ärztlich'))
+```
+
+```text
+@and(not(contains(toLower(item()?['{FilenameWithExtension}']), 'zertifikat')), not(contains(toLower(item()?['{FilenameWithExtension}']), 'selbsterkl')), not(contains(toLower(item()?['{FilenameWithExtension}']), 'ärztlich')))
+```
+
+Wert F (Aktionsnamen an die eigenen anpassen):
 
 ```text
 { "Name": "@{items('Auf_alle_anwenden_2')?['{FilenameWithExtension}']}", "ContentBytes": @{body('Dateiinhalt_abrufen')} }
 ```
 
-Betreff E:
+Betreff G:
 
 ```text
 Nachweis | @{first(split(items('Auf_alle_anwenden'), '|'))} | @{last(split(items('Auf_alle_anwenden'), '|'))}
@@ -117,6 +144,7 @@ Bei „Dateiinhalt abrufen“, „An Arrayvariable anfügen“ und „E-Mail sen
 
 Grenzen:
 
+- Ein Zertifikat ohne „Zertifikat“ im Namen zählt nicht mit. Ein Erste-Hilfe-Nachweis, der „Zertifikat“ heißt, zählt als Theorie. In beiden Fällen kann die Person unvollständig bleiben.
 - Alle Dateien einer Person gehen in eine Mail. Die Größengrenze für Anhänge von Outlook und dem Postfach gilt für die Summe, große Fotos können sie sprengen.
 - Lädt jemand nach dem Versand etwas nach, geht es nicht von allein raus: bei den Dateien der Person `Versendet` zurücksetzen.
 - Unvollständige Uploads bleiben bis zum Kursbeginn liegen und werden dann gelöscht.
@@ -139,8 +167,10 @@ Ein zweiter Flow läuft täglich:
 Kurstermine für die Aktion „Verfassen“ (Stand ISC 25.12.2026, neue Kurse hier nachtragen):
 
 ```json
-{ "2027-CK01": "2027-02-26", "2027-CK02": "2027-03-12", "2027-CK03": "2027-04-23", "2027-CK04": "2027-05-21", "2027-CK05": "2027-09-24", "2027-CK06": "2027-10-22", "2027-CK07": "2027-11-12" }
+{ "2027-0033": "2027-01-22", "2027-0018": "2027-02-26", "2027-0021": "2027-03-12", "2027-0023": "2027-04-23", "2027-0025": "2027-05-21", "2027-0026": "2027-09-24", "2027-0027": "2027-10-22", "2027-0028": "2027-11-12" }
 ```
+
+**Vor dem ersten Lauf:** Im Upload-Ordner liegen noch Dateien aus 2026. Ihre Ordner stehen nicht in der Tabelle, sie fallen unter die 42-Tage-Regel und wären sofort endgültig gelöscht. Vorher sichern, was noch gebraucht wird.
 
 Den SharePoint-Teil zuerst nur auflisten lassen und den Ordnerfilter prüfen, dann das Löschen ergänzen. Mit einer Testdatei nachsehen, dass sie **nicht** im Papierkorb der Site landet. Gelöschte Originale lassen sich nicht zurückholen.
 
