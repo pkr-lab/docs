@@ -2,6 +2,8 @@
 
 > **Cluster:** TECH · Ordner `argocd/apps/tech/mediamtx/` · URL `https://stream.prod.homeserver` und `https://stream-prod.pke-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
 
+> **Stand 25.12.2026: dauerhaft abgeschaltet** (`replicaCount: 0`, `autoscaling.enabled: false`). `stream.prod.homeserver`, der öffentliche Host und die NodePorts für Publish haben kein Backend. Die Anleitung unten gilt erst wieder nach dem [Wiedereinschalten](#rollback).
+
 [MediaMTX](https://github.com/bluenviron/mediamtx) ist ein selbst-gehosteter
 Streaming-Server: Encoder (Kamera, OBS, ffmpeg) **publishen** ein Live-Signal
 per RTMP oder RTSP, MediaMTX macht es intern als HLS und WebRTC verfügbar,
@@ -262,7 +264,7 @@ Bedarf separat einrichten, um den Speicherbedarf bewusst zu halten.
 
 ## Skalierung (HPA)
 
-Skaliert per HPA auf 1–2 Replicas (CPU 75%). Wichtig: RTMP/RTSP-Publish-
+Zurzeit ist der HPA aus. Eingeschaltet skaliert er auf 1–2 Replicas (CPU 75%). Wichtig: RTMP/RTSP-Publish-
 Verbindungen sind pro Pod langlebig — kube-proxy verteilt nur **neue**
 Verbindungen über die Service-IP auf Replicas, ein bereits verbundener
 Stream wandert nicht automatisch zu einem anderen Pod. Der HPA hilft also
@@ -358,7 +360,10 @@ git revert <commit-hash>
 git push
 ```
 
-Um mediamtx vorübergehend abzuschalten, ohne die App zu löschen, reicht
-`replicaCount: 0` in `values.yaml` setzen und pushen — der
-`stream.pke-lab.de`-Hostname liefert danach mangels laufendem Backend nur
-noch einen 502.
+Zum Abschalten ohne Löschen der App in `values.yaml` sowohl `replicaCount: 0`
+als auch `autoscaling.enabled: false` setzen. Solange der HPA aktiv ist, lässt
+das Template `replicas:` weg und `replicaCount` wirkt nicht. Zum
+Wiedereinschalten `replicaCount: 1` und `autoscaling.enabled: true` setzen.
+
+Ist in Argo CD der Auto-Sync der Application `mediamtx` aus, danach von Hand
+mit Prune synchronisieren, sonst bleibt der alte HPA stehen.
