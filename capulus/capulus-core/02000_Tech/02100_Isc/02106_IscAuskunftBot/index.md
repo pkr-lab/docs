@@ -47,6 +47,7 @@ Das ISC löst viele Änderungen über einfache `GET`-Links aus (`action=saverech
 | `restPlanungTeilnehmer` | keine |
 | `restAdminUebersicht` | `seminarAdminList` |
 | `restVoraussetzungen` | `offenetn` |
+| `restNachweise` | `list` |
 
 Ändert das ISC diese Aufrufe, schlägt die Abfrage fehl (`FORM_CHANGED` oder `TIMEOUT`), sie schreibt nichts.
 
@@ -56,6 +57,9 @@ Das ISC löst viele Änderungen über einfache `GET`-Links aus (`action=saverech
 
 - Gesucht wird in Seminaren mit Beginn ab 30 Tagen zurück bis 400 Tage voraus, höchstens 60 (`RUECKBLICK_TAGE`, `HORIZONT_TAGE`, `MAX_SEMINARE`). Darüber hinaus steht `unvollstaendig`.
 - Nachweise (hochgeladene Dateien) liest er nicht, nur die Liste der Voraussetzungen.
+- Voraussetzungen ergeben sich aus zwei Abfragen: erfasste Nachweise mit „Erfüllt“ (`restNachweise`) und Voraussetzungen ohne Nachweis (`restVoraussetzungen`, Alternativen mit „oder“ verbunden).
+- Kostenfreie Seminare haben keine Angaben zu Rechnung und Zahlung, die Notiz lässt sie dann weg.
+- Ist die Teilnehmerseite nicht lesbar, bleibt der Treffer als Namenstreffer erhalten, mit „Voraussetzungen: nicht lesbar“. Den Grund nennt das Log des Pods.
 - Ein Elternteil, dessen Adresse nicht bei dem Kind hinterlegt ist, ergibt nur einen Namenstreffer.
 - Der Dienst nutzt den RPA-Zugang des ISC. Ob gleichzeitige Läufe anderer Bots die Sitzung stören, ist noch nicht geprüft.
 
