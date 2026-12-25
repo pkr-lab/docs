@@ -1,6 +1,6 @@
-# ISC-Rechnungs-Bot — anstehende Rechnungen im ISC-Seminar melden (RPA, nur lesend)
+# ISC-Rechnungs-Bot — Rechnungen kommender ISC-Seminare melden oder anlegen (RPA)
 
-Eigenständiger Dienst, der im DLRG-ISC (`https://dlrg.net`, App „Seminar“) ermittelt, für welche Teilnehmenden der kommenden Seminare eine Rechnung anzulegen wäre. **Er liest nur**: Er legt keine Rechnung an, setzt keinen Status, ändert kein Zahlungsziel und verschickt weder Erinnerungen noch Mahnungen. Er steuert einen headless Chromium über Playwright und nutzt Login, Session, Helfer, Logger und Fehlerklassen des [ISC-News-Bots](../02104_IscNewsBot/index.md) per Import. n8n ruft ihn täglich auf und meldet das Ergebnis in den Teams-Chat Seminarverwaltung.
+Eigenständiger Dienst, der im DLRG-ISC (`https://dlrg.net`, App „Seminar“) ermittelt, für welche Teilnehmenden der kommenden Seminare eine Rechnung anzulegen wäre. Im Modus `dry` (Standard) **liest er nur**, im Modus `active` legt er die Rechnungen an und bestätigt die Teilnehmenden ([Schalter](#schalter-dry--active)). Erinnerungen und Mahnungen verschickt er in keinem Modus. Er steuert einen headless Chromium über Playwright und nutzt Login, Session, Helfer, Logger und Fehlerklassen des [ISC-News-Bots](../02104_IscNewsBot/index.md) per Import. n8n ruft ihn täglich auf und meldet das Ergebnis in den Teams-Chat Seminarverwaltung.
 
 > **Cluster:** TECH · Ordner `argocd/apps/tech/isc-rechnungs-bot/` · kein Ingress, nur cluster-intern unter `http://isc-rechnungs-bot.isc-rechnungs-bot.svc.cluster.local:8080`. `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
 
@@ -15,7 +15,7 @@ n8n (Namespace n8n)                              Namespace isc-rechnungs-bot
       │  POST /lauf  (Bearer-Token)  ──────────▶ │ Node.js + Playwright         │
       │  NetworkPolicy: Ingress nur aus n8n      │ headless Chromium (uid 1000) │
       ▼                                          └──────────────┬───────────────┘
-   Teams-Chat Seminarverwaltung (Publish)                       │ HTTPS 443 (Egress), nur lesend
+   Teams-Chat Seminarverwaltung (Publish)                       │ HTTPS 443 (Egress)
                                                                 ▼
                                                         dlrg.net (ISC, App „Seminar“)
 ```
@@ -55,15 +55,29 @@ Da der Bot nichts ändert, erscheint ein offener Fall in jedem Lauf erneut, bis 
 
 ---
 
-## Schutz gegen Änderungen
+## Schalter dry / active
 
-| Schutz | Wirkung |
-|---|---|
-| Kein Schreibcode | Der Dienst enthält keine Funktion zum Anlegen, Speichern oder Versenden |
-| Sperre im Browser | Nach Login und Gliederungswechsel bricht der Browser jede Anfrage ab, die nicht `GET` oder `HEAD` ist, dazu jede URL mit `actionMain` (`src/nurlesen.ts`). Zahl der Abbrüche steht in `blockierteZugriffe` |
-| Strenge API | `POST /lauf` kennt nur `stichtag`. `dryRun` oder `seminarId` werden mit `400` abgelehnt |
+`config.modus` in `argocd/apps/tech/isc-rechnungs-bot/values.yaml` (Umgebungsvariable `MODUS`). Umschalten per PR, ArgoCD startet den Pod nach dem Merge neu.
 
-Teilnehmernamen stehen nur in der Antwort, nicht im Log. Zugangsdaten und Token loggt der Dienst nie.
+| | `dry` (Standard) | `active` |
+|---|---|---|
+| Im ISC | nichts | Zahlungsziel setzen, Rechnung anlegen, Status „Bestätigt durch Verwalter“, Zahlungsziel zurücksetzen |
+| E-Mails | keine | Das ISC verschickt die **echte Rechnung** an die Teilnehmenden, dazu die Status-Mail (`STATUS_MAIL`) |
+| Browser | bricht alles außer `GET`/`HEAD` und jede URL mit `actionMain` ab (`src/nurlesen.ts`, `blockierteZugriffe`) | keine Sperre |
+| `stichtag` | erlaubt | `400` |
+| Meldung | „hätte …“ | „hat …“ |
+
+**Vor dem Umschalten:** Die `dry`-Meldungen ansehen. Der erste aktive Lauf erledigt alle dort gemeldeten „hätte“-Fälle in allen Seminaren des Zeitfensters.
+
+Schutz im Modus `active`:
+
+- Vor jeder Aktion liest der Bot den Teilnehmer neu. Hat sich der Stand geändert, wird er übersprungen (`STATE_CHANGED`).
+- Nach jedem Schritt prüft er, ob er im ISC angekommen ist (`SAVE_UNCONFIRMED`).
+- „bitte prüfen“-Fälle führt er nie aus, auch nicht Nachrücker mit schon vorhandener Rechnung.
+- Scheitert das Zurücksetzen des Zahlungsziels, steht das mit „ACHTUNG“ in der Meldung.
+- Das Zahlungsziel gilt seminarweit. Während des Laufs keine Rechnungen von Hand anlegen.
+
+`POST /lauf` kann den Modus nicht ändern. Teilnehmernamen stehen nur in der Antwort, nicht im Log.
 
 ---
 
@@ -72,10 +86,11 @@ Teilnehmernamen stehen nur in der Antwort, nicht im Log. Zugangsdaten und Token 
 | Schritt | Was passiert | Bei Fehler |
 |---|---|---|
 | 1. Login | wie [ISC-News-Bot](../02104_IscNewsBot/index.md#ablauf-eines-laufs) | `LOGIN_FAILED`, `LOGIN_UNEXPECTED` |
-| 2. Gliederung | Ziel-EDV `1002011` einstellen, danach Schreibsperre aktivieren | `WRONG_GLIEDERUNG` |
+| 2. Gliederung | Ziel-EDV `1002011` einstellen, im Modus `dry` danach Schreibsperre aktivieren | `WRONG_GLIEDERUNG` |
 | 3. Seminarliste | `/apps/seminar?page=planung`, Liste je Startjahr des Zeitfensters laden | `FORM_CHANGED` |
 | 4. Je Seminar | Teilnehmerliste, Meldeschluss, Beginn, Zahlungsziel, kostenfrei lesen | Fehler nur für dieses Seminar |
 | 5. Je offene Rechnung | Teilnehmerseite, Reiter Finanzen: Ist eine Gebühr zugeordnet? | Fehler nur für diesen Teilnehmer |
+| 6. Ausführen | nur `active`: je Teilnehmer neu lesen, schreiben, nachprüfen, am Ende des Seminars Zahlungsziel zurücksetzen | Fehler nur für diesen Teilnehmer |
 
 ---
 
@@ -86,7 +101,7 @@ Teilnehmernamen stehen nur in der Antwort, nicht im Log. Zugangsdaten und Token 
 | `POST /lauf` | Lauf über alle Seminare im Zeitfenster, Body `{}` oder `{"stichtag":"JJJJ-MM-TT"}` |
 | `GET /healthz`, `GET /readyz` | ohne Token |
 
-`/lauf` verlangt `Authorization: Bearer <API_TOKEN>` und `Content-Type: application/json`. Die Antwort enthält `ok`, `von`, `bis`, `seminare[]` (je `titel`, `beginn`, `aktionen[]`), `zaehler`, `ohneAnmeldungen` und `blockierteZugriffe`. `aktion`: `rechnung_und_bestaetigung`, `bestaetigung`, `keine`, `manuell`. `ergebnis`: `geplant`, `uebersprungen`, `manuell`, `fehler`.
+`/lauf` verlangt `Authorization: Bearer <API_TOKEN>` und `Content-Type: application/json`. Die Antwort enthält `ok`, `von`, `bis`, `seminare[]` (je `titel`, `beginn`, `aktionen[]`), `zaehler`, `ohneAnmeldungen` und `blockierteZugriffe`. `aktion`: `rechnung_und_bestaetigung`, `bestaetigung`, `keine`, `manuell`. `ergebnis`: `geplant`, `ausgefuehrt`, `uebersprungen`, `manuell`, `fehler`.
 
 ---
 
@@ -98,6 +113,8 @@ ConfigMap `isc-rechnungs-bot-config` (`values.yaml` → `config`).
 |---|---|---|
 | `ISC_BASE_URL` | `https://dlrg.net` | nur `https://` (außer für lokale Tests) |
 | `GLIEDERUNG_EDV` | `1002011` | Ortsgruppe Andernach e.V. |
+| `MODUS` | `dry` | `dry` oder `active` |
+| `STATUS_MAIL` | `true` | „E-Mail versenden“ beim Status „Bestätigt durch Verwalter“ |
 | `VORLAUF_TAGE` | `14` | frühester Seminarbeginn ab heute |
 | `HORIZONT_TAGE` | `400` | spätester Seminarbeginn ab heute |
 | `FAELLIG_VOR_BEGINN_TAGE` | `1` | Fälligkeit vor Seminarbeginn |
@@ -157,7 +174,7 @@ curl -s http://127.0.0.1:8080/readyz
 
 ## n8n-Workflow
 
-`ISC-Rechnungen: anstehende Rechnungen (nur lesen)` in [`isc-rechnungs-bot-lauf.json`](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/n8n/workflows/isc-rechnungs-bot-lauf.json).
+`ISC-Rechnungen: anstehende Rechnungen` in [`isc-rechnungs-bot-lauf.json`](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/n8n/workflows/isc-rechnungs-bot-lauf.json).
 
 - **Auslöser:** täglich 07:30 und manuell.
 - **Ablauf:** ein `POST /lauf`, Auswertung, Meldung über „Publish: Benachrichtigung“ mit `teamsChat` = `seminare` in den Teams-Chat ISC Seminarverwaltung ([Teams-Chats](../../02700_Automatisierung/02701_N8n/index.md#teams-chats)). Mattermost und ntfy sind abgeschaltet. Ohne offene Fälle und ohne Fehler kommt keine Meldung.

@@ -980,7 +980,7 @@ im Chart des Dienstes (`allow-ingress-n8n`).
 
 ## Beispiel-Workflow: ISC-Rechnungen
 
-`argocd/apps/tech/n8n/workflows/isc-rechnungs-bot-lauf.json`: Täglich 07:30 (und manuell) ruft der Workflow einmal `POST /lauf` beim `isc-rechnungs-bot` auf. Der Dienst liest nur und ermittelt, welche Rechnungen in Seminaren mit Beginn in 14 bis 400 Tagen anzulegen wären (siehe [ISC-Rechnungs-Bot](../../02100_Isc/02105_IscRechnungsBot/index.md)). Offene Fälle und Fehler gehen über „Publish: Benachrichtigung“ nur in den Teams-Chat Seminarverwaltung. Credential: Header Auth `ISC-Rechnungs-Bot API-Token`.
+`argocd/apps/tech/n8n/workflows/isc-rechnungs-bot-lauf.json`: Täglich 07:30 (und manuell) ruft der Workflow einmal `POST /lauf` beim `isc-rechnungs-bot` auf. Der Dienst ermittelt für Seminare mit Beginn in 14 bis 400 Tagen die offenen Rechnungen und legt sie nur im Modus `active` an (siehe [ISC-Rechnungs-Bot](../../02100_Isc/02105_IscRechnungsBot/index.md)). Offene Fälle und Fehler gehen über „Publish: Benachrichtigung“ nur in den Teams-Chat Seminarverwaltung. Credential: Header Auth `ISC-Rechnungs-Bot API-Token`.
 
 ## Beispiel-Workflow: ISC-Abzeichen melden
 

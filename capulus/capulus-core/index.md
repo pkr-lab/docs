@@ -329,7 +329,7 @@ Die Spalte *Cluster* zeigt, wo die App läuft (Ordner unter `argocd/apps/`).
 | [ISC-Manager-Bot](02000_Tech/02100_Isc/02103_IscManagerBot/index.md) | TECH | Person aus SEWOBE ins ISC übertragen (Playwright-RPA mit eigenem TOTP), aufgerufen aus n8n, cluster-intern |
 | [Plaudi](01000_Prod/01300_Assistenz/01301_Plaudi/index.md) | PROD | Selbst gehosteter Chat mit Claude oder Ollama, Anmeldung per Passwort und Mail-Code, Mailversand über ticket-gate |
 | [Instagram-Post per Mail](02000_Tech/02600_Kommunikation/02602_InstagramPostPerMail/index.md) | TECH | n8n-Workflow: Mail mit JSON und Bildern wird zum Instagram-Beitrag (Graph API), Bilder kurz über einen einzelnen öffentlichen Pfad für Meta |
-| [ISC-Rechnungs-Bot](02000_Tech/02100_Isc/02105_IscRechnungsBot/index.md) | TECH | Meldet anstehende Rechnungen kommender ISC-Seminare nach Teams, nur lesend (Playwright, n8n) |
+| [ISC-Rechnungs-Bot](02000_Tech/02100_Isc/02105_IscRechnungsBot/index.md) | TECH | Meldet offene Rechnungen kommender ISC-Seminare nach Teams, legt sie im Modus `active` an (Playwright, n8n) |
 | [ISC-Abzeichen-Bot](02000_Tech/02100_Isc/02101_IscAbzeichenBot/index.md) | TECH | Donnerstags 17:00–19:10 die am Tag abgenommenen Abzeichen per Mail melden (Playwright-RPA + n8n) |
 | [ISC-Anwesenheit-Bot](02000_Tech/02100_Isc/02102_IscAnwesenheitBot/index.md) | TECH | Donnerstags 16:00 Anwesenheiten je DLRG-Manager-ID zählen und an die Mitgliedschaft erinnern (Playwright-RPA + n8n) |
 | [Zentrales Logging](02000_Tech/02400_Monitoring/02402_Logging/index.md) | TECH | VictoriaLogs: journald aller Hosts und Pod-Logs an einem Ort |
