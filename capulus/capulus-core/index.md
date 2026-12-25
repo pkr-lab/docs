@@ -258,7 +258,7 @@ Was ist der ISC? Das ISC ist das Online-Portal der DLRG (`https://dlrg.net`). Es
 | [ISC-News-Bot](02000_Tech/02100_Isc/02104_IscNewsBot/index.md) | TECH | News im DLRG ISC per API anlegen (Playwright-RPA), aufgerufen aus n8n, cluster-intern. Weitere Seiten: [isc-news-bot](02000_Tech/02100_Isc/02104_IscNewsBot/00001_Komponente.md). |
 | [ISC-Rechnungs-Bot](02000_Tech/02100_Isc/02105_IscRechnungsBot/index.md) | TECH | Meldet offene Rechnungen kommender ISC-Seminare nach Teams, legt sie im Modus `active` an (Playwright, n8n). Weitere Seiten: [isc-rechnungs-bot](02000_Tech/02100_Isc/02105_IscRechnungsBot/00001_Komponente.md). |
 | [ISC-Auskunft-Bot](02000_Tech/02100_Isc/02106_IscAuskunftBot/index.md) | TECH | Schlägt zu Statusfragen aus Zammad den Anmeldestand im ISC nach, nur lesend (Playwright, n8n) |
-| [ISC-Duplikate-Bot](02000_Tech/02100_Isc/02107_IscDuplikateBot/index.md) | TECH | Meldet doppelte Personen im ISC und führt sie nach Freigabe zusammen (Playwright, n8n) |
+| [ISC-Duplikate-Bot](02000_Tech/02100_Isc/02107_IscDuplikateBot/index.md) | TECH | Meldet doppelte Personen im ISC und führt sichere Paare monatlich zusammen (Playwright, n8n) |
 
 #### 02200 — Alarmierung
 

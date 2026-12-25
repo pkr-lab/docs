@@ -1,6 +1,6 @@
 # ISC-Duplikate-Bot — doppelte Personen melden und zusammenführen (RPA)
 
-Eigenständiger Dienst für die App „Personen“ im DLRG-ISC (`https://dlrg.net`, Datenqualität → Duplikate). Er meldet am 1. jedes Monats doppelte Personen und führt ein Paar zusammen, wenn du es freigibst. Login, Logger und Fehlerklassen kommen per Import aus dem [ISC-News-Bot](../02104_IscNewsBot/index.md).
+Eigenständiger Dienst für die App „Personen“ im DLRG-ISC (`https://dlrg.net`, Datenqualität → Duplikate). Er führt am 1. jedes Monats sichere Duplikate selbst zusammen und meldet die übrigen, die du einzeln freigeben kannst. Login, Logger und Fehlerklassen kommen per Import aus dem [ISC-News-Bot](../02104_IscNewsBot/index.md).
 
 > **Cluster:** TECH · Ordner `argocd/apps/tech/isc-duplikate-bot/` · kein Ingress, nur cluster-intern unter `http://isc-duplikate-bot.isc-duplikate-bot.svc.cluster.local:8080`.
 
@@ -8,13 +8,13 @@ Eigenständiger Dienst für die App „Personen“ im DLRG-ISC (`https://dlrg.ne
 
 ## Ablauf
 
-| Schritt | Wo | Was passiert |
+| Wann | Wo | Was passiert |
 |---|---|---|
-| 1. Bericht | Workflow „ISC-Duplikate: monatlich pruefen“ (1. des Monats 06:00 oder manuell) | `GET /duplikate`, Mail mit den Treffern und je Duplikat einem Link zum Formular |
-| 2. Testlauf | Workflow „ISC-Duplikate: zusammenfuehren“ (Formular) | Mail mit den Einträgen, die übernommen würden, dem Stand und einem Link für dieses Paar |
-| 3. Freigabe | dasselbe Formular | Ausführung „Zusammenführen und Duplikat löschen“ mit dem Stand aus dem Testlauf |
+| 1. des Monats 06:00 | Workflow „ISC-Duplikate: monatlich zusammenfuehren“ | `POST /automatik`: sichere Paare werden zusammengeführt, das Duplikat gelöscht. Mail mit Ergebnis und den Fällen zum Prüfen |
+| manuell gestartet | derselbe Workflow | derselbe Lauf als Testlauf, im ISC ändert sich nichts |
+| bei Bedarf | Workflow „ISC-Duplikate: zusammenfuehren“ (Formular) | ein geprüftes Paar erst als Testlauf, dann mit Stand zusammenführen |
 
-Ein Zusammenführen lässt sich im ISC nicht rückgängig machen.
+Beim ersten Fehler oder `teilweise` bricht die Automatik ab, die übrigen Paare stehen unter „Nicht bearbeitet“. Ein Zusammenführen lässt sich im ISC nicht rückgängig machen.
 
 ---
 
@@ -52,6 +52,8 @@ Bei der Einteilung zählt eine Platzhalter-Anschrift nicht als abweichende Ansch
 `Authorization: Bearer <API_TOKEN>`.
 
 `GET /duplikate` liefert `gelesen`, `ignoriert`, `sicher` und `pruefen` (je Gruppe `personen` und `gruende`). Nur lesend.
+
+`POST /automatik` mit `{ "testlauf": false }` (Standard `true`) führt alle sicheren Paare nacheinander zusammen. Antwort: `ergebnisse`, `ausstehend`, `pruefen`, `abgebrochen`.
 
 `POST /zusammenfuehren`:
 
@@ -114,7 +116,7 @@ Das Skript fragt `ISC_USERNAME` und `ISC_PASSWORD` ab, erzeugt den `API_TOKEN`, 
 
 | Datei in `argocd/apps/tech/n8n/workflows/` | Credentials |
 |---|---|
-| `isc-duplikate-pruefen.json` | ISC-Duplikate-Bot API-Token (Header Auth, `Authorization: Bearer <API_TOKEN>`) |
+| `isc-duplikate-pruefen.json` (monatliche Automatik) | ISC-Duplikate-Bot API-Token (Header Auth, `Authorization: Bearer <API_TOKEN>`) |
 | `isc-duplikate-zusammenfuehren.json` | ISC-Duplikate-Bot API-Token, MDM Formulare (Basic Auth des Formulars) |
 
 Das Formular liegt unter `https://n8n.prod.homeserver/form/isc-duplikate`. Die Berichte gehen über [Publish](../../02700_Automatisierung/02701_N8n/index.md) nur per Mail.
