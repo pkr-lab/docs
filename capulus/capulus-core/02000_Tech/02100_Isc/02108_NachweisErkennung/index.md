@@ -65,7 +65,7 @@ Der Flow sendet die Dateien einer Person erst, wenn mindestens 11 Zertifikate, e
 
 | Was | Aufbau |
 |---|---|
-| Ordner | `General/Seminarverwaltung/Seminare/Upload/<Jahr>/<Seminarnummer>`, Nummer aus dem ISC („Automatische SeminarNr“), z. B. `2027-0018` für 2027-CK01 |
+| Ordner | `General/Seminarverwaltung/Seminare/Upload/<Jahr>/<Kursnummer> <Kursart>`, z. B. `2027/2027-CK01 Crashkurs`. Der Flow nimmt den Teil vor dem ersten Leerzeichen. 2026 hießen die Ordner noch nach der ISC-Seminarnummer (`2026-0004`) |
 | Datei | `Vorname_Nachname_<ursprünglicher Name>`, z. B. `Erika_Muster_Zertifikat (1).pdf` |
 
 Die Site ist die, in deren Bibliothek „Dokumente“ dieser Pfad liegt. Gesendet werden nur Ordner, deren Nummer in `Kurstermine` steht, also Crashkurse.
@@ -93,13 +93,13 @@ Vorbereitung: In der Bibliothek eine Spalte `Versendet` (Ja/Nein, Standard **Nei
 Bedingung A (erweiterter Modus):
 
 ```text
-@and(contains(outputs('Kurstermine'), split(item()?['{Path}'], '/')[sub(length(split(item()?['{Path}'], '/')), 2)]), greater(length(split(item()?['{FilenameWithExtension}'], '_')), 2))
+@and(contains(outputs('Kurstermine'), first(split(split(item()?['{Path}'], '/')[sub(length(split(item()?['{Path}'], '/')), 2)], ' '))), greater(length(split(item()?['{FilenameWithExtension}'], '_')), 2))
 ```
 
 Ausdruck B:
 
 ```text
-concat(split(item()?['{Path}'], '/')[sub(length(split(item()?['{Path}'], '/')), 2)], '|', concat(split(item()?['{FilenameWithExtension}'], '_')[0], ' ', split(item()?['{FilenameWithExtension}'], '_')[1]))
+concat(first(split(split(item()?['{Path}'], '/')[sub(length(split(item()?['{Path}'], '/')), 2)], ' ')), '|', concat(split(item()?['{FilenameWithExtension}'], '_')[0], ' ', split(item()?['{FilenameWithExtension}'], '_')[1]))
 ```
 
 Ausdruck C:
@@ -111,7 +111,7 @@ union(body('Schluessel'), body('Schluessel'))
 Bedingung D (erweiterter Modus):
 
 ```text
-@equals(concat(split(item()?['{Path}'], '/')[sub(length(split(item()?['{Path}'], '/')), 2)], '|', concat(split(item()?['{FilenameWithExtension}'], '_')[0], ' ', split(item()?['{FilenameWithExtension}'], '_')[1])), items('Auf_alle_anwenden'))
+@equals(concat(first(split(split(item()?['{Path}'], '/')[sub(length(split(item()?['{Path}'], '/')), 2)], ' ')), '|', concat(split(item()?['{FilenameWithExtension}'], '_')[0], ' ', split(item()?['{FilenameWithExtension}'], '_')[1])), items('Auf_alle_anwenden'))
 ```
 
 Bedingungen E, in der Reihenfolge `Zertifikate`, `Erklaerungen`, `Sonstige`:
@@ -160,17 +160,17 @@ Ein zweiter Flow läuft täglich:
 | Was | Einstellung |
 |---|---|
 | Originale in SharePoint, bereits gesendet (`Versendet` = Ja) | 7 Tage nach der letzten Änderung, also nach dem Versand |
-| Originale in SharePoint, unvollständig (`Versendet` = Nein) | ab dem ersten Kurstag laut Tabelle unten. Ordner ohne Eintrag: 42 Tage nach dem Hochladen |
+| Originale in SharePoint, unvollständig (`Versendet` = Nein) | ab dem ersten Kurstag laut Tabelle unten. Ordner ohne Eintrag werden **nicht** angefasst, weder hier noch bei den gesendeten Dateien |
 | Löschaktion | „HTTP-Anforderung an SharePoint senden“: `POST _api/web/GetFileByServerRelativeUrl('<Pfad>')` mit `X-HTTP-Method: DELETE` und `IF-MATCH: *`. Die Aktion „Datei löschen“ reicht nicht, sie legt die Datei für 93 Tage in den Papierkorb |
 | Gesendete Mails | Mails mit Betreff `Nachweis \|` aus „Gesendete Elemente“ und danach aus „Gelöschte Elemente“ löschen |
 
 Kurstermine für die Aktion „Verfassen“ (Stand ISC 25.12.2026, neue Kurse hier nachtragen):
 
 ```json
-{ "2027-0033": "2027-01-22", "2027-0018": "2027-02-26", "2027-0021": "2027-03-12", "2027-0023": "2027-04-23", "2027-0025": "2027-05-21", "2027-0026": "2027-09-24", "2027-0027": "2027-10-22", "2027-0028": "2027-11-12" }
+{ "2027-CK-Uni": "2027-01-22", "2027-CK01": "2027-02-26", "2027-CK02": "2027-03-12", "2027-CK03": "2027-04-23", "2027-CK04": "2027-05-21", "2027-CK05": "2027-09-24", "2027-CK06": "2027-10-22", "2027-CK07": "2027-11-12" }
 ```
 
-**Vor dem ersten Lauf:** Im Upload-Ordner liegen noch Dateien aus 2026. Ihre Ordner stehen nicht in der Tabelle, sie fallen unter die 42-Tage-Regel und wären sofort endgültig gelöscht. Vorher sichern, was noch gebraucht wird.
+**Nicht erfasst:** Prüfungs-, Kraul- und Erwachsenenschwimmkurse, DRS Gold und alle Ordner aus 2026. Dort wird nichts gesendet und nichts gelöscht.
 
 Den SharePoint-Teil zuerst nur auflisten lassen und den Ordnerfilter prüfen, dann das Löschen ergänzen. Mit einer Testdatei nachsehen, dass sie **nicht** im Papierkorb der Site landet. Gelöschte Originale lassen sich nicht zurückholen.
 
