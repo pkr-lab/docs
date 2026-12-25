@@ -137,12 +137,12 @@ Der Flow hängt an jede Mail eine [`KeyFile.json`](../../02700_Automatisierung/0
 
 Neue Jahre brauchen keine Änderung: Ein neuer Ordner `Upload/<Jahr>` wird beim nächsten Lauf mitgelesen. Ein erneuter Import setzt `KeyFile_Token` auf den Platzhalter zurück und schaltet den Flow aus: Token neu eintragen und den Flow wieder einschalten.
 
-Der Flow sendet die Dateien einer Person erst, wenn mindestens 11 Zertifikate, eine Selbsterklärung und eine weitere Datei (Erste Hilfe) da sind, alle in einer Mail. Er urteilt nur nach Dateinamen. Ob es die richtigen sind, prüft n8n und meldet je Person, was fehlt.
+Der Flow sendet, sobald eine Person mindestens **13 Dateien** hochgeladen hat (11 Module, Selbsterklärung, Erste Hilfe) und davon mindestens eine noch nicht versendet ist. Die Dateinamen spielen dabei keine Rolle. Er schickt immer alle Dateien der Person in einer Mail, auch schon versendete, damit n8n nach einem Nachreichen wieder den vollen Satz sieht. Was es ist, erkennt n8n am Inhalt und meldet je Person, was fehlt.
 
 | Was | Aufbau |
 |---|---|
 | Ordner | `General/Seminarverwaltung/Seminare/Upload/<Jahr>/<Kursnummer> <Kursart>`, z. B. `2027/2027-CK01 Crashkurs`. Der Flow nimmt den Teil vor dem ersten Leerzeichen. 2026 hießen die Ordner noch nach der ISC-Seminarnummer (`2026-0004`) |
-| Datei | `Vorname_Nachname_<ursprünglicher Name>`, z. B. `Erika_Muster_Zertifikat (1).pdf` |
+| Datei | `Vorname_Nachname_<ursprünglicher Name>`, z. B. `Erika_Muster_IMG_0042.jpeg`. Nach dem Namensteil ist alles erlaubt |
 
 Die Site ist die, in deren Bibliothek „Dokumente“ dieser Pfad liegt. Gesendet werden nur Ordner, deren Nummer in `Kurse` steht, also Crashkurse.
 
@@ -152,15 +152,14 @@ Vorbereitung: In der Bibliothek eine Spalte `Versendet` (Ja/Nein, Standard **Nei
 |---|---|---|
 | 1 | Wiederholung | alle 1 Stunde. Parallelität des Auslösers: 1 |
 | 2 | Variable initialisieren | `Anhaenge`, Typ Array |
-| 3 | SharePoint „Dateien abrufen (nur Eigenschaften)“ | Ordner `General/Seminarverwaltung/Seminare/Upload`, verschachtelte Elemente einschließen, Filter `Versendet eq 0`, Paginierung ein |
+| 3 | SharePoint „Dateien abrufen (nur Eigenschaften)“ | Ordner `General/Seminarverwaltung/Seminare/Upload`, verschachtelte Elemente einschließen, ohne Filter, Paginierung ein |
 | 4 | Verfassen `Kurse` | die Liste unter dieser Tabelle |
 | 5 | Array filtern `Kursdateien` | Von `value` aus Schritt 3, Bedingung A |
-| 6 | Auswählen `Schluessel` | Von: Ausgabe von Schritt 5, Textmodus, Ausdruck B |
+| 6 | Array filtern `Offene`, dann Auswählen `Schluessel` | `Offene`: von Schritt 5, `@not(equals(item()?['Versendet'], true))`. `Schluessel`: von `Offene`, Textmodus, Ausdruck B |
 | 7 | Verfassen `Personen` | Ausdruck C |
 | 8 | Auf alle anwenden (über Schritt 7) | Parallelität 1 |
 | 8.1 | Array filtern `Dateien der Person` | Von: Ausgabe von Schritt 5, Bedingung D |
-| 8.2 | Array filtern `Zertifikate`, `Erklaerungen`, `Sonstige` | jeweils von Schritt 8.1, Bedingungen E |
-| 8.3 | Bedingung (alle drei mit UND) | `length(body('Zertifikate'))` ≥ `11`, `length(body('Erklaerungen'))` ≥ `1`, `length(body('Sonstige'))` ≥ `1` (Erste Hilfe) |
+| 8.3 | Bedingung | `length(body('Dateien_der_Person'))` ≥ `13` |
 | 8.4 | Ja: Variable festlegen | `Anhaenge` = `json('[]')` |
 | 8.5 | Ja: Auf alle anwenden (über 8.1) | SharePoint „Dateiinhalt abrufen“ mit `{Identifier}`, dann „An Arrayvariable anfügen“, Wert F |
 | 8.6 | Ja: Outlook „E-Mail senden (V2)“ | an das Automations-Postfach, Betreff G, Anlagen auf „gesamtes Array“ umschalten: `Anhaenge` |
@@ -196,20 +195,6 @@ Bedingung D (erweiterter Modus):
 @equals(concat(first(split(split(item()?['{Path}'], '/')[sub(length(split(item()?['{Path}'], '/')), 2)], ' ')), '|', concat(split(item()?['{FilenameWithExtension}'], '_')[0], ' ', split(item()?['{FilenameWithExtension}'], '_')[1])), items('Auf_alle_anwenden'))
 ```
 
-Bedingungen E, in der Reihenfolge `Zertifikate`, `Erklaerungen`, `Sonstige`:
-
-```text
-@contains(toLower(item()?['{FilenameWithExtension}']), 'zertifikat')
-```
-
-```text
-@or(contains(toLower(item()?['{FilenameWithExtension}']), 'selbsterkl'), contains(toLower(item()?['{FilenameWithExtension}']), 'ärztlich'))
-```
-
-```text
-@and(not(contains(toLower(item()?['{FilenameWithExtension}']), 'zertifikat')), not(contains(toLower(item()?['{FilenameWithExtension}']), 'selbsterkl')), not(contains(toLower(item()?['{FilenameWithExtension}']), 'ärztlich')))
-```
-
 Wert F (Aktionsnamen an die eigenen anpassen):
 
 ```text
@@ -226,10 +211,10 @@ Bei „Dateiinhalt abrufen“, „An Arrayvariable anfügen“ und „E-Mail sen
 
 Grenzen:
 
-- Ein Zertifikat ohne „Zertifikat“ im Namen zählt nicht mit. Ein Erste-Hilfe-Nachweis, der „Zertifikat“ heißt, zählt als Theorie. In beiden Fällen kann die Person unvollständig bleiben.
+- Gezählt werden nur Dateien. Fasst jemand mehrere Nachweise in einer PDF zusammen, kommt die Person nicht auf 13 und bleibt liegen. Sind 13 Dateien da, aber das Falsche dabei, meldet n8n, was fehlt.
 - Alle Dateien einer Person gehen in eine Mail. Die Größengrenze für Anhänge von Outlook und dem Postfach gilt für die Summe, große Fotos können sie sprengen.
-- Lädt jemand nach dem Versand etwas nach, geht es nicht von allein raus: bei den Dateien der Person `Versendet` zurücksetzen.
-- Unvollständige Uploads bleiben liegen, bis alle Dateien da sind.
+- Nachgereichte Dateien gehen von allein raus, zusammen mit allen früheren der Person.
+- Personen mit weniger als 13 Dateien bleiben liegen, ohne Meldung.
 
 ### Postfach
 
