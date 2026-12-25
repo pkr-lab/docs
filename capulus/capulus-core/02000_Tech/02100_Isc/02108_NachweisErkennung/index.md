@@ -43,23 +43,83 @@ Arten: Erste Hilfe, DLRG E-Learning, Schwimm-/Rettungsschwimmabzeichen, Ärztlic
 | Dateiformat wird nicht gelesen | z. B. Word oder BMP |
 | Erkennung fehlgeschlagen | Modell nicht erreichbar oder Antwort unlesbar |
 
-Ob ein Nachweis für den Kurs **ausreicht**, entscheidet ein Mensch. Höchstalter und geforderte Arten je Kurs kennt der Workflow nicht.
+Bei Crashkursen (`-CK` in der Seminarnummer) steht je Person dabei, ob alle geforderten Arten erkannt wurden oder was fehlt. Das Alter der Ersten Hilfe zählt zum Tag der Meldung, nicht zum Kursbeginn. Ob ein Nachweis für den Kurs **ausreicht**, entscheidet ein Mensch.
 
 ---
 
 ## Einrichtung
 
-### Power-Automate-Flow
+### Was beim Crashkurs vorliegen muss
 
-| Schritt | Einstellung |
+Stand: ISC, Seminar 2027-CK01, gelesen am 25.12.2026. Hochzuladen bis 7 Tage vor dem Kurs, Samstag 12 Uhr.
+
+| Nachweis | Anzahl |
 |---|---|
-| Auslöser | SharePoint „Wenn eine Datei erstellt wird (nur Eigenschaften)“ auf der Bibliothek der Site `andernach.ausbildung` |
-| Bedingung | Ordnerpfad enthält eine Seminarnummer, z. B. `2027-CK01` |
-| Aktion | SharePoint „Dateiinhalt abrufen“ |
-| Aktion | Outlook „E-Mail senden (V2)“ an das Automations-Postfach, Datei als Anhang |
-| Betreff | `Nachweis \| 2027-CK01 \| <Dateiname>` |
+| Unterschriebene Selbsterklärung (oder ärztliche Tauglichkeit) | 1 |
+| Zertifikate der Online-Theorie | 11 |
+| Erste-Hilfe-Nachweis, 9 Einheiten, höchstens 2 Jahre alt, auch bei Bronze | 1 |
 
-Die Seminarnummer muss die Form `JJJJ-XXnn` haben (zwei bis vier Großbuchstaben), sonst steht in der Meldung „ohne Seminarnummer“.
+### Sammel-Flow in Power Automate
+
+Der Flow sendet die Dateien einer Person erst, wenn **mindestens 13** da sind, alle in einer Mail. Er zählt nur. Ob es die richtigen sind, prüft n8n und meldet je Person, was fehlt.
+
+Annahme: Dateinamen beginnen mit dem Namen der Person, gefolgt von ` - ` (`Erika Muster - EH.pdf`), wie bei „Dateien anfordern“. Vor dem Einschalten an einem Kursordner prüfen.
+
+Vorbereitung: In der Bibliothek eine Spalte `Versendet` (Ja/Nein, Standard **Nein**) anlegen.
+
+| Nr. | Aktion | Einstellung |
+|---|---|---|
+| 1 | Wiederholung | alle 1 Stunde. Parallelität des Auslösers: 1 |
+| 2 | Variable initialisieren | `Anhaenge`, Typ Array |
+| 3 | SharePoint „Dateien abrufen (nur Eigenschaften)“ | Site `andernach.ausbildung`, Ordner mit den Kursordnern, verschachtelte Elemente einschließen, Filter `Versendet eq 0`, Paginierung ein |
+| 4 | Array filtern `Kursdateien` | Von `value` aus Schritt 3, Bedingung `@contains(item()?['{Path}'], '-CK')` |
+| 5 | Auswählen `Schluessel` | Von: Ausgabe von Schritt 4, Textmodus, Ausdruck A |
+| 6 | Verfassen `Personen` | Ausdruck B |
+| 7 | Auf alle anwenden (über Schritt 6) | Parallelität 1 |
+| 7.1 | Array filtern `Dateien der Person` | Von: Ausgabe von Schritt 4, Bedingung Ausdruck C |
+| 7.2 | Bedingung | `length(body('Dateien_der_Person'))` ist größer oder gleich `13` |
+| 7.3 | Ja: Variable festlegen | `Anhaenge` = `json('[]')` |
+| 7.4 | Ja: Auf alle anwenden (über 7.1) | SharePoint „Dateiinhalt abrufen“ mit `{Identifier}`, dann „An Arrayvariable anfügen“, Wert D |
+| 7.5 | Ja: Outlook „E-Mail senden (V2)“ | an das Automations-Postfach, Betreff E, Anlagen auf „gesamtes Array“ umschalten: `Anhaenge` |
+| 7.6 | Ja: Auf alle anwenden (über 7.1) | SharePoint „Dateieigenschaften aktualisieren“, `ID` der Datei, `Versendet` = Ja |
+
+Ausdruck A:
+
+```text
+concat(split(item()?['{Path}'], '/')[sub(length(split(item()?['{Path}'], '/')), 2)], '|', first(split(item()?['{FilenameWithExtension}'], ' - ')))
+```
+
+Ausdruck B:
+
+```text
+union(body('Schluessel'), body('Schluessel'))
+```
+
+Ausdruck C (im erweiterten Modus, mit `@`):
+
+```text
+@equals(concat(split(item()?['{Path}'], '/')[sub(length(split(item()?['{Path}'], '/')), 2)], '|', first(split(item()?['{FilenameWithExtension}'], ' - '))), items('Auf_alle_anwenden'))
+```
+
+Wert D (Aktionsnamen an die eigenen anpassen):
+
+```text
+{ "Name": "@{items('Auf_alle_anwenden_2')?['{FilenameWithExtension}']}", "ContentBytes": @{body('Dateiinhalt_abrufen')} }
+```
+
+Betreff E:
+
+```text
+Nachweis | @{first(split(items('Auf_alle_anwenden'), '|'))} | @{last(split(items('Auf_alle_anwenden'), '|'))}
+```
+
+Bei „Dateiinhalt abrufen“, „An Arrayvariable anfügen“ und „E-Mail senden“ unter „Einstellungen“ „Sichere Eingaben“ und „Sichere Ausgaben“ einschalten.
+
+Grenzen:
+
+- Alle Dateien einer Person gehen in eine Mail. Die Größengrenze für Anhänge von Outlook und dem Postfach gilt für die Summe, große Fotos können sie sprengen.
+- Lädt jemand nach dem Versand etwas nach, geht es nicht von allein raus: bei den Dateien der Person `Versendet` zurücksetzen.
+- Unvollständige Uploads bleiben bis zum Kursbeginn liegen und werden dann gelöscht.
 
 ### Postfach
 
@@ -71,12 +131,18 @@ Ein zweiter Flow läuft täglich:
 
 | Was | Einstellung |
 |---|---|
-| Originale in SharePoint | Dateien der Kursordner, die vor mehr als 7 Tagen erstellt wurden. Löschen über „HTTP-Anforderung an SharePoint senden“: `POST _api/web/GetFileByServerRelativeUrl('<Pfad>')` mit `X-HTTP-Method: DELETE` und `IF-MATCH: *`. Die Aktion „Datei löschen“ reicht nicht, sie legt die Datei für 93 Tage in den Papierkorb |
+| Originale in SharePoint, bereits gesendet (`Versendet` = Ja) | 7 Tage nach der letzten Änderung, also nach dem Versand |
+| Originale in SharePoint, unvollständig (`Versendet` = Nein) | ab dem ersten Kurstag laut Tabelle unten. Ordner ohne Eintrag: 42 Tage nach dem Hochladen |
+| Löschaktion | „HTTP-Anforderung an SharePoint senden“: `POST _api/web/GetFileByServerRelativeUrl('<Pfad>')` mit `X-HTTP-Method: DELETE` und `IF-MATCH: *`. Die Aktion „Datei löschen“ reicht nicht, sie legt die Datei für 93 Tage in den Papierkorb |
 | Gesendete Mails | Mails mit Betreff `Nachweis \|` aus „Gesendete Elemente“ und danach aus „Gelöschte Elemente“ löschen |
 
-Den SharePoint-Teil zuerst nur auflisten lassen und den Ordnerfilter prüfen, dann das Löschen ergänzen. Mit einer Testdatei nachsehen, dass sie **nicht** im Papierkorb der Site landet. Gelöschte Originale lassen sich nicht zurückholen.
+Kurstermine für die Aktion „Verfassen“ (Stand ISC 25.12.2026, neue Kurse hier nachtragen):
 
-Im ersten Flow bei „Dateiinhalt abrufen“ und „E-Mail senden“ unter „Einstellungen“ „Sichere Eingaben“ und „Sichere Ausgaben“ einschalten.
+```json
+{ "2027-CK01": "2027-02-26", "2027-CK02": "2027-03-12", "2027-CK03": "2027-04-23", "2027-CK04": "2027-05-21", "2027-CK05": "2027-09-24", "2027-CK06": "2027-10-22", "2027-CK07": "2027-11-12" }
+```
+
+Den SharePoint-Teil zuerst nur auflisten lassen und den Ordnerfilter prüfen, dann das Löschen ergänzen. Mit einer Testdatei nachsehen, dass sie **nicht** im Papierkorb der Site landet. Gelöschte Originale lassen sich nicht zurückholen.
 
 ### Workflow
 
@@ -90,14 +156,15 @@ Im ersten Flow bei „Dateiinhalt abrufen“ und „E-Mail senden“ unter „Ei
 
 ## Löschen und Datenschutz
 
-Nachweise enthalten Namen, Geburtsdaten und teils Gesundheitsangaben. Vorgabe: nicht länger als 10 Tage speichern. Gelöscht wird nach 7 Tagen, als Puffer für ausgefallene Läufe.
+Nachweise enthalten Namen, Geburtsdaten und teils Gesundheitsangaben. Vorgabe: nicht länger als 10 Tage speichern. Gelöscht wird nach 7 Tagen, als Puffer für ausgefallene Läufe. **Ausnahme (entschieden am 25.12.2026):** Unvollständige Uploads bleiben in SharePoint bis zum Kursbeginn, damit der Sammel-Flow alle Dateien zusammenbekommt.
 
 | Ort | Gelöscht | Durch |
 |---|---|---|
 | Arbeitsdateien im n8n-Pod | direkt nach der Umwandlung | Workflow |
 | n8n-Ausführungsdaten | werden nicht gespeichert | Workflow-Einstellungen |
 | Postfach, Ordner `Nachweise` | nach der Verarbeitung, spätestens nach 7 Tagen | Workflow |
-| SharePoint | nach 7 Tagen, endgültig | Aufräum-Flow |
+| SharePoint, gesendet | 7 Tage nach dem Versand, endgültig | Aufräum-Flow |
+| SharePoint, unvollständig | zum Kursbeginn, endgültig | Aufräum-Flow |
 | Outlook des Flow-Kontos | nach spätestens 1 Tag | Aufräum-Flow |
 
 **Nicht in unserer Hand**, die 10 Tage werden hier überschritten:
@@ -110,6 +177,21 @@ Nachweise enthalten Namen, Geburtsdaten und teils Gesundheitsangaben. Vorgabe: n
 | Sicherungen beim Mailanbieter | nicht geprüft | beim Anbieter klären |
 
 Die Nachweise werden auf eigener Hardware gelesen. Der Absender wird nur anhand der Absenderadresse geprüft, die sich fälschen lässt. Eine untergeschobene Mail erzeugt nur eine Meldung. Die Teams-Meldung mit Namen und Nachweisart bleibt im Chat stehen.
+
+---
+
+## Postfach aufräumen
+
+Workflow `Postfach: Gelesenes aufräumen` in [`postfach-aufraeumen.json`](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/n8n/workflows/postfach-aufraeumen.json): verschiebt alle zwei Wochen (Sonntag 04:00) die **gelesenen** Mails aller Ordner des Automations-Postfachs in den Papierkorb.
+
+| Punkt | Verhalten |
+|---|---|
+| Ausgenommen | Papierkorb, `Nachweise` (löscht die Nachweis-Erkennung endgültig), Entwürfe |
+| Ungelesene Mails | bleiben |
+| Kein Papierkorb gefunden | Abbruch mit Fehlermeldung, nichts wird verschoben |
+| Menge | je Ordner höchstens 1000 Mails pro Lauf |
+
+Vor dem Aktivieren einmal nur bis „Nur Treffer“ ausführen und ansehen, was verschoben würde. Ob der Papierkorb selbst geleert wird, ist Sache des Postfachs.
 
 ---
 

@@ -347,6 +347,8 @@ weil ein Ausfall des Clusters (und damit kein Anruf) bewusst in Kauf genommen wi
   markiert. `poppler-utils`, `vips-tools` und `vips-heif` im Image wandeln Scans und HEIC in JPG um, das Modell liest nur JPG und PNG.
   Die Workflow-Einstellungen speichern keine Ausführungen, weil diese die Nachweise enthielten und im restic-Backup landen könnten.
   Gelöscht wird nach 7 statt 10 Tagen, damit ein ausgefallener Lauf die Frist nicht reißt. „Aktuelle Datei“ ist ein leerer Node hinter der Schleife, damit die Code-Nodes nicht auf einen Ausgang des Schleifen-Nodes verweisen.
+- **Postfach-Aufräumen (`postfach-aufraeumen.json`).** Verschiebt nur in den Papierkorb, damit sich ein Fehlgriff zurückholen lässt. `Nachweise` ist
+  ausgenommen, weil Zertifikate sonst im Papierkorb liegen blieben.
 - Das Image ist ein Custom-Build (`argocd/apps/tech/n8n/image/Dockerfile`): `n8n-nodes-imap` plus `whatsapp-web.js` und Chromium für die
   Workflows, die WhatsApp-Nachrichten aus einem Code-Node senden. Verwendet wird das offizielle npm-Paket `whatsapp-web.js`
   (github.com/wwebjs/whatsapp-web.js), **nicht** das ältere `wwebjs@1.23.1-alpha.7` (Alpha von 04/2024 mit Puppeteer 18 und ohne
