@@ -40,7 +40,8 @@ Nur Teilnehmende mit Rolle „Teilnehmender“ und Status „aktiv“.
 | Verwalter = nein, Rechnung = nein, keine Gebühr | bitte prüfen |
 | Verwalter = nein, Rechnung = ja, vor dem Meldeschluss | hätte bestätigt |
 | Verwalter = nein, Rechnung = ja, nach dem Meldeschluss | bitte prüfen (Fälligkeit) |
-| Verwalter = ja, Rechnung = nein, unbezahlt | bitte prüfen |
+| Verwalter = ja, Rechnung = nein, unbezahlt, Gebühr zugeordnet | hätte nur die Rechnung angelegt. Der Status bleibt, **den Versand prüft ein Mensch** |
+| Verwalter = ja, Rechnung = nein, unbezahlt, keine Gebühr | bitte prüfen |
 | sonst | nichts |
 
 Da der Bot nichts ändert, erscheint ein offener Fall in jedem Lauf erneut, bis ihn jemand im ISC erledigt.
@@ -61,7 +62,7 @@ Da der Bot nichts ändert, erscheint ein offener Fall in jedem Lauf erneut, bis 
 
 | | `dry` (Standard) | `active` |
 |---|---|---|
-| Im ISC | nichts | Zahlungsziel setzen, Rechnung anlegen, Status „Bestätigt durch Verwalter“, Zahlungsziel zurücksetzen |
+| Im ISC | nichts | Zahlungsziel setzen, Rechnung anlegen, Status „Bestätigt durch Verwalter“ (entfällt, wenn schon bestätigt), Zahlungsziel zurücksetzen |
 | E-Mails | keine | Das ISC verschickt die **echte Rechnung** an die Teilnehmenden, dazu die Status-Mail (`STATUS_MAIL`) |
 | Browser | bricht alles außer `GET`/`HEAD` und jede URL mit `actionMain` ab (`src/nurlesen.ts`, `blockierteZugriffe`) | keine Sperre |
 | `stichtag` | erlaubt | `400` |
@@ -101,7 +102,7 @@ Schutz im Modus `active`:
 | `POST /lauf` | Lauf über alle Seminare im Zeitfenster, Body `{}` oder `{"stichtag":"JJJJ-MM-TT"}` |
 | `GET /healthz`, `GET /readyz` | ohne Token |
 
-`/lauf` verlangt `Authorization: Bearer <API_TOKEN>` und `Content-Type: application/json`. Die Antwort enthält `ok`, `von`, `bis`, `seminare[]` (je `titel`, `beginn`, `aktionen[]`), `zaehler`, `ohneAnmeldungen` und `blockierteZugriffe`. `aktion`: `rechnung_und_bestaetigung`, `bestaetigung`, `keine`, `manuell`. `ergebnis`: `geplant`, `ausgefuehrt`, `uebersprungen`, `manuell`, `fehler`.
+`/lauf` verlangt `Authorization: Bearer <API_TOKEN>` und `Content-Type: application/json`. Die Antwort enthält `ok`, `von`, `bis`, `seminare[]` (je `titel`, `beginn`, `aktionen[]`), `zaehler`, `ohneAnmeldungen` und `blockierteZugriffe`. `aktion`: `rechnung_und_bestaetigung`, `rechnung`, `bestaetigung`, `keine`, `manuell`. `ergebnis`: `geplant`, `ausgefuehrt`, `uebersprungen`, `manuell`, `fehler`.
 
 ---
 
