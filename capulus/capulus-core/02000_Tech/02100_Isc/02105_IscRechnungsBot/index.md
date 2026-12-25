@@ -58,6 +58,7 @@ Ist einer Person keine Gebühr zugeordnet, wählt der Bot eine aus den Gebühren
 | OG Andernach, Ausbildungsseminar mit Gebühr für Einsatzkräfte | bitte prüfen: **manuell anlegen**, weil die Gliederung die Funktion nicht zeigt |
 | sonst: eine Gebühr nennt die OG der Person, z. B. „DLRG Mayen-Koblenz“ für Mayen (nicht für Koblenz) | diese Gebühr |
 | sonst, auch ohne Gliederung | „Teilnahmegebühr“ |
+| keine „Teilnahmegebühr“ vorhanden, Person nicht aus der OG Andernach oder ohne Gliederung | „Externe Teilnehmer*innen“ |
 | mehrere passende Gebühren oder keine eindeutige Teilnahmegebühr | bitte prüfen |
 
 **Einsatzseminare** erkennt der Bot am Fachbereich, mit oder ohne Zusatz „(zentral)“: Boot, Einsatz, Fernerkundung, IuK, Katastrophenschutz, Medizin, Rettungshunde, Strömungsrettung, Tauchen, Wasserrettungsdienst. Alle anderen Fachbereiche zählen als Ausbildung.
