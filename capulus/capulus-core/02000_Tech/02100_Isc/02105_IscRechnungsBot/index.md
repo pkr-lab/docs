@@ -1,10 +1,8 @@
-# ISC-Rechnungs-Bot — Rechnung, Zahlungserinnerung und Mahnung im ISC-Seminar (RPA)
+# ISC-Rechnungs-Bot — Rechnungen kommender ISC-Seminare melden oder anlegen (RPA)
 
-Eigenständiger Dienst, der im DLRG-ISC (`https://dlrg.net`, App „Seminar“) für freigegebene Seminare Rechnungen auslöst, Zahlungserinnerungen und Mahnungen verschickt. Er steuert einen headless Chromium über Playwright und nutzt Login, Session, Helfer, Logger und Fehlerklassen des [ISC-News-Bots](../02104_IscNewsBot/index.md) per Import. n8n ist nur Auftraggeber: n8n ruft den Dienst täglich per HTTP auf, im n8n-Pod läuft kein Browser.
+Eigenständiger Dienst, der im DLRG-ISC (`https://dlrg.net`, App „Seminar“) ermittelt, für welche Teilnehmenden der kommenden Seminare eine Rechnung anzulegen wäre. Im Modus `dry` (Standard) **liest er nur**, im Modus `active` legt er die Rechnungen an und bestätigt die Teilnehmenden ([Schalter](#schalter-dry--active)). Erinnerungen und Mahnungen verschickt er in keinem Modus. Er steuert einen headless Chromium über Playwright und nutzt Login, Session, Helfer, Logger und Fehlerklassen des [ISC-News-Bots](../02104_IscNewsBot/index.md) per Import. n8n ruft ihn täglich auf und meldet das Ergebnis in den Teams-Chat Seminarverwaltung.
 
 > **Cluster:** TECH · Ordner `argocd/apps/tech/isc-rechnungs-bot/` · kein Ingress, nur cluster-intern unter `http://isc-rechnungs-bot.isc-rechnungs-bot.svc.cluster.local:8080`. `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
-
-> **Achtung:** Mit dem Status „Bestätigt durch Verwalter“ verschickt das ISC echte Rechnungen per Mail. Der Bot ist deshalb standardmäßig im Dry-Run und auf freigegebene Seminare beschränkt ([Schutzmechanismen](#schutzmechanismen)).
 
 ---
 
@@ -17,62 +15,69 @@ n8n (Namespace n8n)                              Namespace isc-rechnungs-bot
       │  POST /lauf  (Bearer-Token)  ──────────▶ │ Node.js + Playwright         │
       │  NetworkPolicy: Ingress nur aus n8n      │ headless Chromium (uid 1000) │
       ▼                                          └──────────────┬───────────────┘
-   ntfy-Meldung (Aktionen / Fehler)                             │ HTTPS 443 (Egress)
+   Teams-Chat Seminarverwaltung (Publish)                       │ HTTPS 443 (Egress)
                                                                 ▼
                                                         dlrg.net (ISC, App „Seminar“)
 ```
 
-Der Dienst hat keinen eigenen Zugang von außen. Die NetworkPolicy erlaubt Eingang nur aus dem Namespace `n8n`, Ausgang nur zu DNS und TCP 443 außerhalb der privaten Netze. Gleiche Bauart wie [ISC-News-Bot](../02104_IscNewsBot/index.md): ein Pod, ein Lauf zugleich (Mutex), frischer Browser je Lauf.
+Die NetworkPolicy erlaubt Eingang nur aus dem Namespace `n8n`, Ausgang nur zu DNS und TCP 443 außerhalb der privaten Netze. Ein Pod, ein Lauf zugleich (Mutex), frischer Browser je Lauf.
 
 ---
 
 ## Fachregeln
 
-Der Bot arbeitet je Teilnehmer und liest vor jeder Aktion den aktuellen Stand im ISC. Er führt keine eigene Merkliste.
+### Welche Seminare
 
-**Auswahl:** Nur Teilnehmende mit Rolle „Teilnehmender“ und Status „aktiv“. Warteliste, Absagen, Gäste, Leiter und alle anderen Rollen und Status werden nie angefasst.
+Alle Seminare mit **Beginn in 14 bis 400 Tagen** ab heute (`VORLAUF_TAGE`, `HORIZONT_TAGE`). Abgesagte, stornierte und gelöschte Seminare fallen weg. Geöffnet werden nur Seminare mit mindestens einer Anmeldung (ohne Warteliste), kostenfreie Seminare ergeben keine Aktion.
 
-| Stand im ISC | Aktion | Status im ISC |
-|---|---|---|
-| Spalte „Verwalter“ = nein, „Rechnung“ = nein | Zahlungsziel des Seminars setzen, Rechnung anlegen, bestätigen | `5` Bestätigt durch Verwalter |
-| „Verwalter“ = nein, „Rechnung“ = ja | nur bestätigen. Bei Nachrückern mit späterer Fälligkeit nur Hinweis (`manuell`) | `5` Bestätigt durch Verwalter |
-| „Verwalter“ = ja, unbezahlt, Fälligkeit plus `ERINNERUNG_NACH_TAGEN` erreicht, keine Zahlungserinnerung in der Historie | Zahlungserinnerung | `25` Zahlungserinnerung, mit E-Mail |
-| „Verwalter“ = ja, unbezahlt, genau eine Zahlungserinnerung, `MAHNFRIST_TAGE` danach | Mahnung | `25` Zahlungserinnerung (zweites Mal), mit E-Mail |
-| „Verwalter“ = ja, „Rechnung“ = nein | nichts, Hinweis `manuell` | — |
-| bezahlt (Spalte oder Rechnungsstatus) | nichts | — |
-| zwei Zahlungserinnerungen in der Historie | nichts | — |
+### Was er meldet
 
-Die Bestätigung löst im ISC über die Autoaktion `Rechnung_Versenden` den Rechnungsversand aus. Eine eigene Statusstufe „Mahnung“ gibt es im ISC nicht. Die Mahnung ist deshalb eine zweite Zahlungserinnerung, die Historie des Teilnehmers (Reiter Status) zählt sie.
+Nur Teilnehmende mit Rolle „Teilnehmender“ und Status „aktiv“.
 
-### Zahlungsziel und Nachrücker
-
-Das Zahlungsziel (`fin_zahlungsziel`, Seminar → Details → „Werte für Rechnungen und Buchhaltung“) gilt für das ganze Seminar und wirkt beim Anlegen der Rechnung. „Sofortige Zahlung“ heißt daher: Zahlungsziel 0 Tage.
-
-| Fall | Zahlungsziel beim Anlegen der Rechnung |
+| Stand im ISC | Meldung |
 |---|---|
-| Bestätigung nach dem Meldeschluss (Nachrücker, Jetzt > Meldeschluss) | 0 Tage |
-| Bestätigung vor dem Meldeschluss, `FAELLIG_VOR_BEGINN_TAGE` gesetzt (Standard 1) | Tage von heute bis Beginn minus 1 Tag, mindestens 0 |
-| `FAELLIG_VOR_BEGINN_TAGE=aus` | Wert des Seminars bleibt |
+| Verwalter = nein, Rechnung = nein, Gebühr zugeordnet | hätte Rechnung angelegt (mit Zahlungsziel) und bestätigt |
+| Verwalter = nein, Rechnung = nein, keine Gebühr | bitte prüfen |
+| Verwalter = nein, Rechnung = ja, vor dem Meldeschluss | hätte bestätigt |
+| Verwalter = nein, Rechnung = ja, nach dem Meldeschluss | bitte prüfen (Fälligkeit) |
+| Verwalter = ja, Rechnung = nein, unbezahlt | bitte prüfen |
+| sonst | nichts |
 
-Der Bot setzt das Zahlungsziel **vor** dem Anlegen der Rechnung und stellt am Ende des Laufs den alten Wert wieder her. Ein Nachrücker, dessen Rechnung schon besteht und später als heute fällig ist, bekommt keine Bestätigung. Die Fälligkeit lässt sich nachträglich nicht mehr verkürzen, der Bot meldet `manuell` und überlässt es dem Menschen.
+Da der Bot nichts ändert, erscheint ein offener Fall in jedem Lauf erneut, bis ihn jemand im ISC erledigt.
 
-Zeitliche Abfolge je Teilnehmer: Zahlungsziel setzen → Rechnung anlegen → Status setzen → (am Laufende) Zahlungsziel zurücksetzen.
+### Zahlungsziel
+
+| Fall | Gemeldetes Zahlungsziel |
+|---|---|
+| nach dem Meldeschluss (Nachrücker) | 0 Tage |
+| vor dem Meldeschluss, `FAELLIG_VOR_BEGINN_TAGE` gesetzt (Standard 1) | Tage von heute bis Beginn minus 1 Tag, mindestens 0 |
+| `FAELLIG_VOR_BEGINN_TAGE=aus` | keine Angabe |
 
 ---
 
-## Schutzmechanismen
+## Schalter dry / active
 
-| Schutz | Wirkung |
-|---|---|
-| Allowlist `SEMINAR_IDS` | Hart in der Konfiguration, Standard `388524` (Testseminar). Jede andere Seminar-ID wird bei der Validierung und in jeder ISC-Funktion abgelehnt (`SEMINAR_NOT_ALLOWED`, HTTP 403). Schreibfunktionen prüfen zusätzlich die URL der geöffneten Seite |
-| Dry-Run als Standard | `dryRun` ist ohne Angabe `true`. Der Dry-Run liest alles und zeigt den Plan (Teilnehmer, alter Status, neuer Status, Zahlungsziel, Aktion), schreibt aber nichts |
-| Zweiter Schalter | Echtes Schreiben braucht `dryRun: false` **und** `SCHREIBEN_ERLAUBT=true`. Sonst `VALIDATION_FAILED` |
-| Neu lesen vor jeder Aktion | Ändert sich der Stand eines Teilnehmers seit der Planung, wird er übersprungen (`STATE_CHANGED`, Ergebnis `uebersprungen`) |
-| Nachprüfung | Nach jedem Schritt liest der Bot nach (Zahlungsziel, Rechnungsnummer, Status in Liste oder Historie). Sonst `SAVE_UNCONFIRMED` für diesen Teilnehmer |
-| Fehler isolieren | Ein Fehler bei einem Teilnehmer bricht den Lauf für die anderen nicht ab. Das Zahlungsziel wird auch dann zurückgesetzt |
-| Kein Stichtag beim Schreiben | `stichtag` (Testdatum) ist nur im Dry-Run erlaubt |
+`config.modus` in `argocd/apps/tech/isc-rechnungs-bot/values.yaml` (Umgebungsvariable `MODUS`). Umschalten per PR, ArgoCD startet den Pod nach dem Merge neu.
 
-Jede Aktion steht als JSON-Zeile im Log (Zeit, Seminar, Anmeldenummer, Aktion, Ergebnis). Teilnehmernamen stehen nur in der Antwort, nicht im Log. Zugangsdaten und Token loggt der Dienst nie.
+| | `dry` (Standard) | `active` |
+|---|---|---|
+| Im ISC | nichts | Zahlungsziel setzen, Rechnung anlegen, Status „Bestätigt durch Verwalter“, Zahlungsziel zurücksetzen |
+| E-Mails | keine | Das ISC verschickt die **echte Rechnung** an die Teilnehmenden, dazu die Status-Mail (`STATUS_MAIL`) |
+| Browser | bricht alles außer `GET`/`HEAD` und jede URL mit `actionMain` ab (`src/nurlesen.ts`, `blockierteZugriffe`) | keine Sperre |
+| `stichtag` | erlaubt | `400` |
+| Meldung | „hätte …“ | „hat …“ |
+
+**Vor dem Umschalten:** Die `dry`-Meldungen ansehen. Der erste aktive Lauf erledigt alle dort gemeldeten „hätte“-Fälle in allen Seminaren des Zeitfensters.
+
+Schutz im Modus `active`:
+
+- Vor jeder Aktion liest der Bot den Teilnehmer neu. Hat sich der Stand geändert, wird er übersprungen (`STATE_CHANGED`).
+- Nach jedem Schritt prüft er, ob er im ISC angekommen ist (`SAVE_UNCONFIRMED`).
+- „bitte prüfen“-Fälle führt er nie aus, auch nicht Nachrücker mit schon vorhandener Rechnung.
+- Scheitert das Zurücksetzen des Zahlungsziels, steht das mit „ACHTUNG“ in der Meldung.
+- Das Zahlungsziel gilt seminarweit. Während des Laufs keine Rechnungen von Hand anlegen.
+
+`POST /lauf` kann den Modus nicht ändern. Teilnehmernamen stehen nur in der Antwort, nicht im Log.
 
 ---
 
@@ -81,127 +86,39 @@ Jede Aktion steht als JSON-Zeile im Log (Zeit, Seminar, Anmeldenummer, Aktion, E
 | Schritt | Was passiert | Bei Fehler |
 |---|---|---|
 | 1. Login | wie [ISC-News-Bot](../02104_IscNewsBot/index.md#ablauf-eines-laufs) | `LOGIN_FAILED`, `LOGIN_UNEXPECTED` |
-| 2. Gliederung | Ziel-EDV `1002011` einstellen | `WRONG_GLIEDERUNG` |
-| 3. Liste | Teilnehmerliste des Seminars lesen (wartet auf echte Zeilen, lädt die Seite einmal neu, bevor eine leere Liste gilt), Meldeschluss, Beginn und Zahlungsziel aus der Seite | `FORM_CHANGED` (Spalten nicht erkannt, Liste unvollständig) |
-| 4. Details | je Teilnehmer, der Details braucht: Teilnehmerseite öffnen (Rechnungsnummern, Statushistorie) | Fehler nur für diesen Teilnehmer |
-| 5. Rechnungsliste | `Seminar → Finanzen` mit Jahr (Jahr des Beginns) und Seminar filtern, warten bis sich die Liste gegenüber dem Stand vor dem Filtern geändert hat und stabil ist, Fälligkeit und Status lesen | `FORM_CHANGED` (Liste ändert sich nicht oder ist unvollständig) |
-| 6. Plan | je Teilnehmer entscheiden (reine Logik, Tabelle oben) | — |
-| 7. Ausführen | nur ohne Dry-Run: Zahlungsziel, Rechnung, Status | je Teilnehmer `SAVE_UNCONFIRMED` oder `STATE_CHANGED` |
-| 8. Aufräumen | Zahlungsziel zurücksetzen, abmelden, Browser schließen | `zahlungszielZurueckgesetzt: false` in der Antwort |
-
-Das Gesamt-Timeout beträgt `LAUF_TIMEOUT_MS` (Standard 30 Minuten). Ein Lauf braucht je Teilnehmer mehrere Seitenaufrufe, das ISC lädt langsam (mehrere Sekunden je Seite), ein Lauf mit zwei Teilnehmern dauerte im Dry-Run rund 30 Sekunden.
+| 2. Gliederung | Ziel-EDV `1002011` einstellen, im Modus `dry` danach Schreibsperre aktivieren | `WRONG_GLIEDERUNG` |
+| 3. Seminarliste | `/apps/seminar?page=planung`, Liste je Startjahr des Zeitfensters laden | `FORM_CHANGED` |
+| 4. Je Seminar | Teilnehmerliste, Meldeschluss, Beginn, Zahlungsziel, kostenfrei lesen | Fehler nur für dieses Seminar |
+| 5. Je offene Rechnung | Teilnehmerseite, Reiter Finanzen: Ist eine Gebühr zugeordnet? | Fehler nur für diesen Teilnehmer |
+| 6. Ausführen | nur `active`: je Teilnehmer neu lesen, schreiben, nachprüfen, am Ende des Seminars Zahlungsziel zurücksetzen | Fehler nur für diesen Teilnehmer |
 
 ---
 
 ## API-Referenz
 
-Alle Endpunkte außer `/healthz` und `/readyz` verlangen `Authorization: Bearer <API_TOKEN>`.
-
 | Methode und Pfad | Zweck |
 |---|---|
-| `POST /lauf` | Lauf für ein Seminar (Body siehe unten) |
-| `GET /healthz` | Lebenszeichen, ohne Browser, ohne Token |
-| `GET /readyz` | Browser vorhanden? Ohne Token |
+| `POST /lauf` | Lauf über alle Seminare im Zeitfenster, Body `{}` oder `{"stichtag":"JJJJ-MM-TT"}` |
+| `GET /healthz`, `GET /readyz` | ohne Token |
 
-### Request `POST /lauf`
-
-```json
-{ "seminarId": 388524, "dryRun": true }
-```
-
-| Feld | Pflicht | Regeln |
-|---|---|---|
-| `seminarId` | ja | positive ganze Zahl, muss in `SEMINAR_IDS` stehen |
-| `dryRun` | nein, Standard `true` | `false` schreibt, nur mit `SCHREIBEN_ERLAUBT=true` |
-| `stichtag` | nein | `JJJJ-MM-TT` oder `JJJJ-MM-TTThh:mm`, ersetzt „jetzt“, nur im Dry-Run |
-
-Unbekannte Felder führen zu `400`. Body-Limit 16 KB, `Content-Type: application/json`.
-
-### Antwort
-
-```json
-{
-  "ok": true,
-  "dryRun": true,
-  "seminarId": "388524",
-  "stichtag": "29.11.2026 18:19",
-  "meldeschlussVorbei": true,
-  "zahlungszielSeminar": 14,
-  "zaehler": { "geplant": 1, "ausgefuehrt": 0, "uebersprungen": 1, "manuell": 0, "fehler": 0 },
-  "aktionen": [
-    {
-      "anmNr": "4300001",
-      "teilnehmer": "Nachname, Vorname",
-      "aktion": "rechnung_und_bestaetigung",
-      "ergebnis": "geplant",
-      "alterStatus": "aktiv, offen, Rechnung nein, unbezahlt",
-      "neuerStatus": "Bestätigt durch Verwalter",
-      "zahlungsziel": 0,
-      "nachruecker": true,
-      "grund": "nach dem Meldeschluss bestätigt, sofortige Zahlung"
-    }
-  ],
-  "durationMs": 29745
-}
-```
-
-`aktion`: `rechnung_und_bestaetigung`, `bestaetigung`, `erinnerung`, `mahnung`, `keine`, `manuell`. `ergebnis`: `geplant` (Dry-Run), `ausgefuehrt`, `uebersprungen`, `manuell`, `fehler`.
-
-| `errorCode` | HTTP | Bedeutung | Was tun |
-|---|---|---|---|
-| `VALIDATION_FAILED` | 400 | Eingabe ungültig oder Schreiben nicht freigeschaltet | Body prüfen, `SCHREIBEN_ERLAUBT` prüfen |
-| `SEMINAR_NOT_ALLOWED` | 403 | Seminar nicht in `SEMINAR_IDS` | Seminar bewusst freischalten ([Seminar freischalten](#seminar-freischalten)) |
-| `LOGIN_FAILED` | 502 | Anmeldung abgelehnt | Secret `ISC_USERNAME`/`ISC_PASSWORD` prüfen |
-| `LOGIN_UNEXPECTED` | 502 | Weder Startseite noch Login-Formular | ISC im Browser ansehen (Wartung? Dialog? 2FA?) |
-| `WRONG_GLIEDERUNG` | 502 | Gliederungswechsel nicht gelungen | Zugang auf die Gliederung prüfen |
-| `FORM_CHANGED` | 502 | Erwartetes Element fehlt oder Liste unvollständig, oft ein ISC-Update | `step` ablesen, [Selektoren anpassen](#selektoren-anpassen-bei-isc-änderungen) |
-| `SAVE_UNCONFIRMED` | je Teilnehmer in `aktionen` | Schritt nicht bestätigt (Zahlungsziel, Rechnung oder Status) | Teilnehmer im ISC prüfen, bevor erneut gestartet wird |
-| `STATE_CHANGED` | je Teilnehmer, Ergebnis `uebersprungen` | Stand hat sich seit der Planung geändert | nächster Lauf plant neu |
-| `TIMEOUT` | 504 | Gesamt-Timeout überschritten | Teilnehmerzahl, ISC-Antwortzeit prüfen |
-| `BUSY` | 429 | Ein anderer Lauf ist aktiv | später erneut senden |
-| `INTERNAL` | 500 | Unerwarteter Fehler | Logs ansehen |
-
----
-
-## Welche ISC-Stellen der Bot nutzt
-
-| Zweck | Stelle im ISC |
-|---|---|
-| Teilnehmerliste | `/apps/seminar?page=planung&id=<ID>&sub=lehrgangTabTeilnehmer`, Tabelle `#seminarTeilnehmerEventsTable`. Die Zeilen kommen erst etwa 1,5 Sekunden nach dem Laden per Ajax, bis dahin steht dort ein Platzhalter `no-records-found` |
-| Spalten | Rolle, Status, Bestätigt Tn, Rechnung, Verwalter, Bezahlt. Der Bot ordnet sie über die Spaltenüberschrift zu, nicht über feste Positionen |
-| Meldeschluss | `#LehrgangDetailsMeldeschlussDatum` und `#LehrgangDetailsMeldeschlussZeit` |
-| Beginn | Kopfzeile „Datum:“ des Seminars |
-| Zahlungsziel | `#fin_zahlungsziel`. Eine Änderung speichert das ISC sofort per Ajax (`page=restFinanzen`), der Bot wartet auf die Antwort und liest den Wert zur Kontrolle neu |
-| Rechnung anlegen | Teilnehmerseite → Reiter Finanzen → Formular `#teilnehmerRechnungAnlegen`, Button „Rechnung anlegen“. Die Gebühr ist vorbelegt, `#statusBdV` bleibt aus, den Status setzt der Bot getrennt |
-| Status setzen | Teilnehmerliste → Teilnehmer ankreuzen → „Teilnehmeraktionen“ → „Status setzen“ (`#SeminarModalTnChangeStatus`), Auswahl `#teilnehmerStatusWechselNeuerStatus`, E-Mail Ja/Nein, „Status ändern/E-Mail senden“. Statuswechsel gehen nur über diesen Dialog |
-| Status-IDs | `5` Bestätigt durch Verwalter, `25` Zahlungserinnerung (weitere: `28` Rechnung versenden, `7` bezahlt, `11` nicht bezahlt) |
-| Statushistorie | Teilnehmerseite, Tabelle im Reiter Status (Am, Status, durch, Notiz, Empfänger, Fehler) |
-| Rechnungsliste | `/apps/seminar?page=finanzen`, Filter Jahr (`#jahr`) und Seminar (`#lehrgang_id`). Spalten Rech.Nr, Rechnungsdatum, Fällig, Empfänger, Betrag, Status. Das Seminarjahr ist das Jahr des Beginns |
-
-Alle Selektoren und URLs stehen zentral in [`src/isc/selectors.ts`](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/isc-rechnungs-bot/src/isc/selectors.ts). Die Entscheidungslogik ohne Browser steht in [`src/domain.ts`](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/isc-rechnungs-bot/src/domain.ts).
+`/lauf` verlangt `Authorization: Bearer <API_TOKEN>` und `Content-Type: application/json`. Die Antwort enthält `ok`, `von`, `bis`, `seminare[]` (je `titel`, `beginn`, `aktionen[]`), `zaehler`, `ohneAnmeldungen` und `blockierteZugriffe`. `aktion`: `rechnung_und_bestaetigung`, `bestaetigung`, `keine`, `manuell`. `ergebnis`: `geplant`, `ausgefuehrt`, `uebersprungen`, `manuell`, `fehler`.
 
 ---
 
 ## Konfiguration
 
-Die Werte kommen aus der ConfigMap `isc-rechnungs-bot-config` (`values.yaml` → `config`). Zugangsdaten und Token liegen im SealedSecret.
+ConfigMap `isc-rechnungs-bot-config` (`values.yaml` → `config`).
 
 | Variable | Default | Bedeutung |
 |---|---|---|
 | `ISC_BASE_URL` | `https://dlrg.net` | nur `https://` (außer für lokale Tests) |
-| `GLIEDERUNG_EDV` | `1002011` | Ziel-Gliederung (Ortsgruppe Andernach e.V.) |
-| `SEMINAR_IDS` | `388524` | Allowlist, kommagetrennt |
-| `SCHREIBEN_ERLAUBT` | `false` | zweiter Schalter für echte Änderungen |
-| `FAELLIG_VOR_BEGINN_TAGE` | `1` | Fälligkeit vor Seminarbeginn. `aus` lässt das Zahlungsziel des Seminars unverändert |
-| `ERINNERUNG_NACH_TAGEN` | `1` | Tage nach der Fälligkeit bis zur Erinnerung |
-| `MAHNFRIST_TAGE` | `14` | Tage nach der Erinnerung bis zur Mahnung |
-| `STATUS_MAIL` | `true` | „E-Mail versenden“ beim Status „Bestätigt durch Verwalter“. Erinnerung und Mahnung senden immer |
-| `LISTE_SETTLE_MS` | `4000` | Mindestwartezeit nach dem Filtern der Rechnungsliste |
-| `STEP_TIMEOUT_MS` | `45000` | Timeout je Schritt |
-| `LAUF_TIMEOUT_MS` | `1800000` | Gesamt-Timeout je Lauf |
-| `LOCK_WAIT_MS` | `60000` | Wartezeit auf einen freien Lauf, danach `BUSY` |
-| `MAX_BODY_BYTES` | `16384` | Body-Limit |
-| `PORT` | `8080` | HTTP-Port im Pod |
+| `GLIEDERUNG_EDV` | `1002011` | Ortsgruppe Andernach e.V. |
+| `MODUS` | `dry` | `dry` oder `active` |
+| `STATUS_MAIL` | `true` | „E-Mail versenden“ beim Status „Bestätigt durch Verwalter“ |
+| `VORLAUF_TAGE` | `14` | frühester Seminarbeginn ab heute |
+| `HORIZONT_TAGE` | `400` | spätester Seminarbeginn ab heute |
+| `FAELLIG_VOR_BEGINN_TAGE` | `1` | Fälligkeit vor Seminarbeginn |
+| `LISTE_SETTLE_MS`, `STEP_TIMEOUT_MS`, `LAUF_TIMEOUT_MS`, `LOCK_WAIT_MS`, `MAX_BODY_BYTES`, `PORT` | siehe `src/config.ts` | Zeitgrenzen und Port |
 
 ---
 
@@ -257,69 +174,38 @@ curl -s http://127.0.0.1:8080/readyz
 
 ## n8n-Workflow
 
-Der Workflow `ISC-Rechnungen: Zahlung, Erinnerung und Mahnung` liegt unter [`argocd/apps/tech/n8n/workflows/isc-rechnungs-bot-lauf.json`](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/n8n/workflows/isc-rechnungs-bot-lauf.json).
+`ISC-Rechnungen: anstehende Rechnungen` in [`isc-rechnungs-bot-lauf.json`](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/n8n/workflows/isc-rechnungs-bot-lauf.json).
 
-- **Auslöser:** täglich 07:30 und manuell („Manuell starten“).
-- **Konfiguration** (Node `Konfiguration`): `seminarIds` (Standard `['388524']`), `dryRun` (Standard `true`, nur ein ausdrückliches `false` schreibt), `ntfyTopic` (`isc-rechnungen`), `iscRechnungsBotUrl`.
-- **Ablauf:** je Seminar `POST /lauf` mit dem Header-Auth-Credential, Auswertung, bei Aktionen oder Fehlern eine ntfy-Meldung über den Workflow „Publish: Benachrichtigung“. Bei Fehlern geht zusätzlich die Mail raus, die mit `teamsChat` = `seminare` in den Teams-Chat ISC Seminarverwaltung geht ([Teams-Chats](../../02700_Automatisierung/02701_N8n/index.md#teams-chats)). Meldungen ohne Fehler bleiben ohne Mail. Fehler gehen zusätzlich an den globalen Fehler-Workflow. Ohne Aktionen im Lauf kommt keine Meldung.
-- **Einrichten:** Workflow importieren, Credential `ISC-Rechnungs-Bot API-Token` dem Node **Rechnungslauf** zuweisen, veröffentlichen. In der Repo-Datei steht ein Platzhalter für die Credential-ID.
-- **ntfy-Thema:** ntfy läuft mit `auth-default-access: deny-all`. Das Thema `isc-rechnungen` braucht Schreibrecht für `ntfy-publisher` und Leserecht für die Abonnenten, sonst kommen keine Meldungen an.
-- **Scharf stellen:** erst wenn der Dry-Run über mehrere Tage sauber war. Dann `schreibenErlaubt: "true"` in der `values.yaml` des Charts und `dryRun: false` im Node `Konfiguration`. Beides ist nötig.
-
-Weitere Beispiele und die n8n-Grundlagen: [02012_N8n](../../02700_Automatisierung/02701_N8n/index.md#beispiel-workflow-isc-rechnungen).
+- **Auslöser:** täglich 07:30 und manuell.
+- **Ablauf:** ein `POST /lauf`, Auswertung, Meldung über „Publish: Benachrichtigung“ mit `teamsChat` = `seminare` in den Teams-Chat ISC Seminarverwaltung ([Teams-Chats](../../02700_Automatisierung/02701_N8n/index.md#teams-chats)). Mattermost und ntfy sind abgeschaltet. Ohne offene Fälle und ohne Fehler kommt keine Meldung.
+- **Umstellen:** erst den neuen Image-Stand des Bots ausrollen, dann den Workflow einspielen. Der alte Dienst lehnt den neuen Aufruf ab, der neue den alten.
 
 ---
 
-## Seminar freischalten
+## Deployment
 
-1. Seminar-ID in `values.yaml` unter `config.seminarIds` ergänzen (kommagetrennt, z. B. `"388524,123456"`) und in n8n im Node `Konfiguration` unter `seminarIds` eintragen.
-2. Zuerst im Dry-Run prüfen, ob der Plan stimmt (Zahlungsziel, Nachrücker, Teilnehmerauswahl).
-3. Erst dann scharf stellen. Mit dem Status „Bestätigt durch Verwalter“ gehen echte Rechnungen raus.
+ArgoCD erkennt den Ordner über das ApplicationSet `home-server-apps-tech`. `build-images.yml` baut das Image und öffnet einen `image.tag`-PR. Der Dienst gibt es nur in TECH. Das AppProject `tech` setzt Ansible ([09003_ArgocdUndBootstrap](../../../09000_Hintergruende/09003_ArgocdUndBootstrap.md#generierte-bootstrap-dateien)).
+
+```bash
+kubectl -n isc-rechnungs-bot get pods,networkpolicy
+kubectl -n isc-rechnungs-bot logs deploy/isc-rechnungs-bot --tail=50
+```
 
 ---
 
-## Dry-Run und Testlauf
-
-Lokal, mit eigenen Zugangsdaten aus der Umgebung (nie in Dateien im Repo):
+## Lokal ausführen und testen
 
 ```bash
 cd argocd/apps/tech/isc-rechnungs-bot
 npm ci
 npx playwright install chromium
 read -rp "ISC-Benutzer: " ISC_USERNAME && read -rsp "ISC-Passwort: " ISC_PASSWORD && export ISC_USERNAME ISC_PASSWORD
-npm run lauf -- --seminar 388524
-npm run lauf -- --seminar 388524 --stichtag 2026-12-09
-SCHREIBEN_ERLAUBT=true npm run lauf -- --seminar 388524 --ausfuehren
-```
-
-`--stichtag` simuliert ein anderes Datum, um Erinnerung und Mahnung im Dry-Run zu sehen. Der letzte Befehl schreibt wirklich.
-
-Im Cluster per Port-Forward:
-
-```bash
-kubectl -n isc-rechnungs-bot port-forward svc/isc-rechnungs-bot 8080:8080 &
-curl -s -X POST http://127.0.0.1:8080/lauf -H "Authorization: Bearer <API_TOKEN>" -H 'Content-Type: application/json' -d '{"seminarId":388524,"dryRun":true}'
-```
-
----
-
-## Selektoren anpassen bei ISC-Änderungen
-
-Wenn das ISC die Oberfläche ändert, meldet der Dienst `FORM_CHANGED` oder `LOGIN_UNEXPECTED`.
-
-1. `step` in der Antwort oder im Log prüfen.
-2. Betroffenen Selektor in `src/isc/selectors.ts` anpassen. Die Logik liegt in `src/isc/lesen.ts` und `src/isc/schreiben.ts`.
-3. Mock `test/fixtures/mock-isc.ts` angleichen und `npm test` laufen lassen. Der Mock lädt die Teilnehmerliste wie das ISC verzögert.
-4. Vor dem Merge einen Dry-Run gegen das echte ISC machen.
-
-```bash
-cd argocd/apps/tech/isc-rechnungs-bot
-npm ci
-npx playwright install chromium
+npm run lauf
+npm run lauf -- --stichtag 2027-03-01
 npm test
 ```
 
-`npm test` führt Typecheck, Unit-Tests und Mock-Tests aus (kein Zugriff auf das echte ISC). Der Bot kompiliert die Quellen des News-Bots mit, die CI baut ihn deshalb auch ohne `node_modules` im Ordner des News-Bots, siehe [09004_HelmChartsTech](../../../09000_Hintergruende/09004_HelmChartsTech.md#isc-rechnungs-bot).
+`npm test` führt Unit-Tests und Browser-Tests gegen einen Mock-ISC aus, ohne Zugriff auf das echte ISC.
 
 ---
 
@@ -327,37 +213,15 @@ npm test
 
 | Symptom | Ursache und Lösung |
 |---|---|
-| Application `Sync Unknown`, `InvalidSpecError` | Namespace fehlt im AppProject `tech`, siehe [Deployment](#deployment-und-promotion) |
-| Pod in `ImagePullBackOff` | Image-Tag noch `sha-0000000` oder GHCR-Paket privat |
-| Pod in `CreateContainerConfigError` | SealedSecret nicht versiegelt oder nicht entschlüsselbar |
-| n8n bekommt `401` nach Token-Wechsel | Pod hat den alten Token in der Umgebung, siehe [Gleichzeitigkeit beim Rollout](#secrets-anlegen-und-versiegeln) |
-| Lauf meldet 0 Teilnehmer, obwohl welche da sind | Das ISC hat die Liste nicht rechtzeitig geliefert (Platzhalter `no-records-found`). Der Bot lädt die Seite einmal neu und akzeptiert erst eine zweite leere Antwort als leer. Bei einem Image ohne diese Korrektur (vor 2026-11-29) neu bauen. Tritt es weiter auf, im ISC prüfen, ob der Account das Seminar sehen darf |
-| Alle Teilnehmer `manuell` mit „Rechnung des Teilnehmers nicht in der Rechnungsliste gefunden“ | Der Bot hat die Liste vor dem Filtern gelesen (das ISC zeigt nach dem Filtern kurz noch fremde Seminare) oder der Account sieht die Finanzübersicht nicht. Aktuelle Stände warten auf die geänderte Liste. Beim ISC-Account prüfen, ob unter Seminar → Finanzen die Rechnungen des Seminars erscheinen |
-| `SEMINAR_NOT_ALLOWED` | Seminar nicht in `SEMINAR_IDS`, siehe [Seminar freischalten](#seminar-freischalten) |
-| `VALIDATION_FAILED` „Schreiben ist nicht freigeschaltet“ | `SCHREIBEN_ERLAUBT` steht auf `false` |
-| Teilnehmer `manuell`: Rechnung existiert schon mit späterer Fälligkeit | Nachrücker kann nicht mehr sofort zahlen. Rechnung im ISC von Hand anpassen oder neu anlegen |
-| `zahlungszielZurueckgesetzt: false` | Das Zahlungsziel des Seminars steht noch auf dem Laufwert. Im ISC (Details → Werte für Rechnungen und Buchhaltung) auf den ursprünglichen Wert setzen |
-| `SAVE_UNCONFIRMED` bei „rechnung-anlegen“ | Teilnehmer im ISC prüfen (Reiter Finanzen), bevor erneut gestartet wird, sonst entsteht eine doppelte Rechnung |
-| Keine ntfy-Meldung | ACL für das Thema `isc-rechnungen` fehlt oder der Lauf hatte keine Aktion |
-| Rechnungsstatus bleibt „offen“ | Normal. Das ISC setzt ihn bei der Bestätigung nicht auf „versandt“. Der Bot prüft nur auf „bezahlt“ |
-
----
-
-## Teststand
-
-- **Mock-Tests:** 27 Unit-Tests (Entscheidungslogik, Datum, Parser, Konfiguration, Allowlist, Validierung) und 11 Browser-Tests gegen einen Mock-ISC (Dry-Run, echter Lauf, Doppellauf, Erinnerung und Mahnung, Fehlerisolierung, Allowlist, Login-Fehler, langsame Rechnungsliste, Teilnehmerliste, die erst nach dem Neuladen kommt). Der Mock lädt die Teilnehmerliste verzögert und zeigt vor dem Filtern fremde Rechnungen wie das ISC.
-- **Echtes ISC (Testseminar 388524, 29.11.2026):** Dry-Run und ein echter Lauf mit einem Nachrücker: Zahlungsziel 0 gesetzt, Rechnung angelegt (Fälligkeit am selben Tag), Status „Bestätigt durch Verwalter“ gesetzt, Zahlungsziel zurück auf 14, Bestätigungs-Mail im Verlauf des Teilnehmers. Beide Läufe liefen mit einem persönlichen ISC-Account, nicht mit dem RPA-Account.
-- **Echtes ISC mit dem RPA-Account (2026-11-29, nur Dry-Run):** Der Account sieht Seminar, Teilnehmerliste, Rechnungsliste, „Status setzen“ und „Gebühren/Rechnungen zuordnen“. Der Dry-Run liest beide Teilnehmer samt Fälligkeit der Rechnungen und plant mit `--stichtag` eine Zahlungserinnerung. Ob der Account auch schreiben darf (Rechnung anlegen, Status setzen), ist nicht erprobt.
-- **Container:** Das Image baut, startet mit schreibgeschütztem Dateisystem (uid 1000), `/healthz` und `/readyz` antworten, Allowlist und Schreibschalter greifen.
-- **Noch nicht im echten ISC erprobt:** Erinnerung, Mahnung, der Pfad vor dem Meldeschluss und ein Lauf aus dem Cluster über n8n.
+| `FORM_CHANGED` bei `seminare` | Seminarliste oder ihre Felder haben sich geändert: `ladeSeminarListe` und `parseSeminarListe` prüfen |
+| `FORM_CHANGED` bei einem Seminar | ISC-Oberfläche geändert, Selektoren in `src/isc/selectors.ts` anpassen |
+| `400` „Unbekannte Felder“ | n8n-Workflow ist noch der alte Stand |
+| Keine Meldung in Teams | keine offenen Fälle, oder Publish prüfen |
+| n8n bekommt `401` nach Token-Wechsel | Pod hat den alten Token, siehe [Secrets](#secrets-anlegen-und-versiegeln) |
 
 ---
 
 ## Risiken
 
-- **Echte Rechnungen und Mails.** Der Status „Bestätigt durch Verwalter“ verschickt Rechnungen. Deshalb Dry-Run als Standard, Allowlist und zweiter Schalter.
-- **Zahlungsziel gilt seminarweit.** Während eines Laufs steht es vorübergehend auf einem anderen Wert. Legt in dieser Zeit jemand von Hand eine Rechnung an, bekommt sie denselben Wert. Läufe daher nicht in Zeiten legen, in denen Menschen im Seminar Rechnungen anlegen.
 - **Nutzungsbedingungen DLRG.** Wie beim [ISC-News-Bot](../02104_IscNewsBot/index.md#risiken): Automatisierung eines Web-Interfaces ohne offizielle API.
-- **Eigener Account.** Der RPA-Account braucht Seminar-Rechte der OG Andernach, nicht mehr.
-- **Fragilität.** Das ISC kann die Oberfläche ändern. Dann meldet der Dienst `FORM_CHANGED`, schreibt aber nichts Falsches.
-- **Netzwerk.** Egress nur DNS und TCP 443 außerhalb der privaten Netze, nicht öffentlich erreichbar.
+- **Fragilität.** Das ISC kann die Oberfläche ändern, dann meldet der Dienst `FORM_CHANGED`.

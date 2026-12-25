@@ -1,6 +1,6 @@
 # isc-rechnungs-bot
 
-HTTP-API und Kommandozeile, die im DLRG ISC (`https://dlrg.net`, App „Seminar“) für freigegebene Seminare Rechnungen auslöst, Zahlungserinnerungen und Mahnungen verschickt. Steuert headless Chromium mit Playwright. n8n ruft den Dienst auf, im n8n-Pod läuft kein Browser.
+HTTP-API und Kommandozeile, die im DLRG ISC (`https://dlrg.net`, App „Seminar“) offene Rechnungen kommender Seminare meldet (`dry`) oder anlegt (`active`). Steuert headless Chromium mit Playwright. n8n ruft den Dienst auf, im n8n-Pod läuft kein Browser.
 
 Vollständige Doku (Fachregeln, Schutzmechanismen, API, Secrets, Deployment, n8n-Workflow, Troubleshooting, Risiken): [capulus-core/02000_Tech/02100_Isc/02105_IscRechnungsBot/index.md](index.md).
 
@@ -10,13 +10,14 @@ Vollständige Doku (Fachregeln, Schutzmechanismen, API, Secrets, Deployment, n8n
 |---|---|
 | `src/basis.ts` | Einzige Stelle, an der Login, Session, Helfer, Logger, Mutex, Auth und Fehlerklassen aus `../isc-news-bot/src` importiert werden |
 | `src/domain.ts` | Entscheidungslogik ohne Browser: aus Stand und Datum wird eine Aktion |
-| `src/runner.ts` | Lauf-Orchestrierung: lesen, planen, ausführen, nachprüfen, Zahlungsziel zurücksetzen |
-| `src/isc/` | ISC-Schritte: Selektoren, Lesen (Liste, Details, Rechnungsliste), Schreiben (Zahlungsziel, Rechnung, Status) |
-| `src/freigabe.ts` | Allowlist `SEMINAR_IDS`, geprüft vor jedem Zugriff |
-| `src/parse.ts`, `src/datum.ts` | Parser für Tabellen und Datumsfunktionen (Europe/Berlin) |
+| `src/runner.ts` | Lauf über alle Seminare im Zeitfenster |
+| `src/seminare.ts` | Auswahl der Seminare (14 bis 400 Tage) |
+| `src/nurlesen.ts` | Sperre aller schreibenden Browser-Anfragen im Modus `dry` |
+| `src/isc/` | Selektoren, Lesen (Seminarliste, Teilnehmer, Gebühr) und Schreiben (Zahlungsziel, Rechnung, Status) |
+| `src/parse.ts`, `src/datum.ts` | Parser und Datumsfunktionen (Europe/Berlin) |
 | `src/server.ts`, `src/main.ts` | HTTP-API (`POST /lauf`) und Start |
 | `scripts/lauf.ts` | Lauf von der Kommandozeile (`npm run lauf`), Dry-Run als Standard |
-| `test/unit/` | Unit-Tests: Entscheidungslogik, Datum, Parser, Konfiguration, Allowlist, Validierung |
+| `test/unit/` | Unit-Tests: Entscheidungslogik, Zeitfenster, Datum, Parser, Konfiguration, Validierung |
 | `test/e2e/` | Playwright-Tests gegen den lokalen Mock-ISC (`test/fixtures/mock-isc.ts`), kein Zugriff auf das echte ISC |
 | `templates/` | Helm-Chart: Deployment, Service, ConfigMap, SealedSecret, NetworkPolicies |
 | `Dockerfile` | Zweistufig auf `mcr.microsoft.com/playwright`, Build-Kontext `argocd/apps/tech`, läuft als uid 1000 |
