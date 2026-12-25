@@ -32,7 +32,7 @@ Alle Seminare mit **Beginn von 14 Tagen zurück bis 400 Tage voraus** (`RUECKBLI
 
 ### Was er meldet
 
-Nur Teilnehmende mit Rolle „Teilnehmender“ und Status „aktiv“.
+Nur Personen mit Status „aktiv“ und Rolle „Teilnehmender“, „Mitglied DLRG Andernach e. V.“ oder „Einsatzgruppen-/JET-/Riegenleitermitglied“.
 
 | Stand im ISC | Meldung |
 |---|---|
@@ -48,7 +48,10 @@ Da der Bot nichts ändert, erscheint ein offener Fall in jedem Lauf erneut, bis 
 
 ### Gebühr ohne Zuordnung
 
-Ist einer Person keine Gebühr zugeordnet, wählt der Bot eine aus den Gebühren des Seminars (`src/gebuehr.ts`). Maßgeblich ist die **bei der Person angegebene Gliederung**.
+Eine im ISC schon zugeordnete Gebühr übernimmt der Bot immer. Ist keine zugeordnet:
+
+1. **Das Seminar hat Gebührenregeln im ISC** (Zuweisung „Regel“ oder „jedem“, `src/regeln.ts`): Es gelten nur diese. Der Bot wertet „jedem“, „Rolle“ und „wenn keine Regel greift“ aus. Bei anderen Regelarten, ohne Treffer oder bei mehreren Treffern meldet er „bitte prüfen“.
+2. **Das Seminar weist nur von Hand zu:** Der Bot wählt nach der **bei der Person angegebenen Gliederung** (`src/gebuehr.ts`), auch wenn sie nicht bestätigt ist:
 
 **Gebühren für Einsatzkräfte** sind alle mit `RL`, `EG`, `JET`, `Einsatz…` oder `Riegenleit…` im Namen, z. B. „Einsatzgruppen-/JET/Riegenleitermitglied“. Sie bekommt nur, wer die **OG Andernach** in der Person stehen hat.
 
@@ -64,7 +67,7 @@ Ist einer Person keine Gebühr zugeordnet, wählt der Bot eine aus den Gebühren
 
 **Einsatzseminare** erkennt der Bot am Fachbereich, mit oder ohne Zusatz „(zentral)“: Boot, Einsatz, Erste-Hilfe, Fernerkundung, IuK, Katastrophenschutz, Medizin, Rettungshunde, Strömungsrettung, Tauchen, Wasserrettungsdienst. Alle anderen Fachbereiche zählen als Ausbildung.
 
-Gebühren **zuweisen** kann der Bot nicht. Im Modus `active` meldet er solche Fälle als „bitte prüfen: Gebühr … bitte im ISC zuordnen“.
+Im Modus `active` ordnet der Bot die gewählte Gebühr über „Nur Gebühr zuordnen“ zu, prüft das auf der Teilnehmerseite und legt erst dann die Rechnung an. Im Modus `dry` meldet er sie nur. **Grenzen:** Die Gliederung stammt von der Person selbst. Wer sie nicht angibt, bekommt die Gebühr für Externe oder Nichtmitglieder, auch als Mitglied.
 
 ### Zahlungsziel
 
@@ -82,7 +85,7 @@ Gebühren **zuweisen** kann der Bot nicht. Im Modus `active` meldet er solche F�
 
 | | `dry` (Standard) | `active` |
 |---|---|---|
-| Im ISC | nichts | Zahlungsziel setzen, Rechnung anlegen, Status „Bestätigt durch Verwalter“ (entfällt, wenn schon bestätigt), Zahlungsziel zurücksetzen |
+| Im ISC | nichts | ggf. Gebühr zuordnen, Zahlungsziel setzen, Rechnung anlegen, Status „Bestätigt durch Verwalter“ (entfällt, wenn schon bestätigt), Zahlungsziel zurücksetzen |
 | E-Mails | keine | Das ISC verschickt die **echte Rechnung** an die Teilnehmenden, dazu die Status-Mail (`STATUS_MAIL`) |
 | Browser | bricht alles außer `GET`/`HEAD`, jede URL mit `actionMain` und schreibende `action`-Aufrufe (`save…`, `delete…` u. ä.) ab (`src/nurlesen.ts`, `blockierteZugriffe`) | keine Sperre |
 | `stichtag` | erlaubt | `400` |
@@ -110,7 +113,7 @@ Schutz im Modus `active`:
 | 2. Gliederung | Ziel-EDV `1002011` einstellen, im Modus `dry` danach Schreibsperre aktivieren | `WRONG_GLIEDERUNG` |
 | 3. Seminarliste | `/apps/seminar?page=planung`, Liste je Startjahr des Zeitfensters laden | `FORM_CHANGED` |
 | 4. Je Seminar | Teilnehmerliste, Meldeschluss, Beginn, Zahlungsziel, kostenfrei lesen | Fehler nur für dieses Seminar |
-| 5. Je offene Rechnung | Teilnehmerseite, Reiter Finanzen: Ist eine Gebühr zugeordnet, welche stehen zur Wahl? | Fehler nur für diesen Teilnehmer |
+| 5. Je offene Rechnung | Teilnehmerseite, Reiter Finanzen: Ist eine Gebühr zugeordnet, welche stehen zur Wahl? Ohne Zuordnung: Gebührenregeln des Seminars lesen | Fehler nur für diesen Teilnehmer |
 | 6. Ausführen | nur `active`: je Teilnehmer neu lesen, schreiben, nachprüfen, am Ende des Seminars Zahlungsziel zurücksetzen | Fehler nur für diesen Teilnehmer |
 
 ---
