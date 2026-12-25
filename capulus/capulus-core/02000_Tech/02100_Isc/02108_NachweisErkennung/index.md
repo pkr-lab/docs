@@ -293,6 +293,7 @@ Vor dem Aktivieren einmal nur bis „Nur Treffer“ ausführen und ansehen, was 
 | Symptom | Ursache und Lösung |
 |---|---|
 | Mail liegt in `Unklar` | Token oder `ort` in der `KeyFile.json` falsch, ntfy (Thema `mail-router`) nennt den Grund |
+| Bot prüft, aber nichts in Teams | In **Meldung vorbereiten** muss `mail` auf `true` stehen: Publish sendet nur dann an Teams. Die HTML-Mail an `peter.kretzer@dlrg.org` geht nur raus, wenn der Teams-Webhook scheitert |
 | Keine Meldung | Mail nicht im Ordner `Nachweise`, schon gelesen oder Absender ungleich `cfg.absender` |
 | Alle Dateien „Erkennung fehlgeschlagen“ | Ollama-PC aus oder Modell fehlt |
 | Mail bleibt nach Fehler gelesen liegen | Mail auf ungelesen setzen, sie wird erneut abgeholt. Nach 7 Tagen wird sie gelöscht |
