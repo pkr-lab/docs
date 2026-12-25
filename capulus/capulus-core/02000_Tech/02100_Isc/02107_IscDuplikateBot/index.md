@@ -85,7 +85,7 @@ Die ISC-Liste lädt rund eine Minute, ein echter Lauf dauert einige Minuten.
 
 - Nach der Anmeldung lässt der Dienst nur Lesezugriffe und das Öffnen der Vergleichsmaske durch. Bei einem echten Lauf zusätzlich „Alles nach links/rechts“ und das Löschen, jeweils nur für das freigegebene Paar in der freigegebenen Richtung, sowie das Löschen genau der Platzhalter-Einträge. Alles andere bricht er im Browser ab.
 - Gelöscht wird nur, wenn jeder verbliebene Eintrag des Duplikats gleichlautend beim Original steht und das ISC das Löschen selbst anbietet.
-- Anders geschriebene, aber gleiche Telefonnummern oder Adressen zählen als offen. Dann bleibt es bei `teilweise`.
+- Anschriften, die sich nur in der Schreibweise unterscheiden (Bindestrich, Leerzeichen, „Straße“/„Str.“), gelten als gleich. Anders geschriebene Telefonnummern zählen als offen, dann bleibt es bei `teilweise`.
 - „Alles nach links/rechts“ übernimmt auch falsche Kontakte, etwa erfundene Telefonnummern. Die [Platzhalter](#platzhalter) löscht der Bot vorher. Lies im Testlauf die Einträge und räume solche vorher im ISC weg.
 - Der Testlauf-Bericht enthält Personendaten. Sie stehen in der Mail und in den Ausführungsdaten von n8n.
 
