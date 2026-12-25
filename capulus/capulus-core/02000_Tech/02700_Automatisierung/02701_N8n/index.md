@@ -980,9 +980,7 @@ im Chart des Dienstes (`allow-ingress-n8n`).
 
 ## Beispiel-Workflow: ISC-Rechnungen
 
-`argocd/apps/tech/n8n/workflows/isc-rechnungs-bot-lauf.json`: Täglich 07:30 (und manuell) ruft der Workflow den internen Dienst `isc-rechnungs-bot` je Seminar auf (`POST /lauf`). Der Dienst legt im DLRG ISC Rechnungen an, bestätigt Teilnehmende und verschickt Zahlungserinnerungen und Mahnungen (siehe [0200c_IscRechnungsBot](../../02100_Isc/02105_IscRechnungsBot/index.md)). Aktionen und Fehler kommen per ntfy (Thema `isc-rechnungen`) über den Workflow „Publish: Benachrichtigung“.
-
-Der Node `Konfiguration` hält die Seminar-IDs und `dryRun`. Der Standard ist `true`, nur ein ausdrückliches `false` schreibt, und der Dienst verlangt zusätzlich `SCHREIBEN_ERLAUBT=true`. Credential: Header Auth `ISC-Rechnungs-Bot API-Token`, siehe [300y0, Secrets](../../02100_Isc/02105_IscRechnungsBot/index.md#secrets-anlegen-und-versiegeln). Der Workflow spricht den Dienst cluster-intern an, die Ingress-Seite steht im Chart des Dienstes (`allow-ingress-n8n`).
+`argocd/apps/tech/n8n/workflows/isc-rechnungs-bot-lauf.json`: Täglich 07:30 (und manuell) ruft der Workflow einmal `POST /lauf` beim `isc-rechnungs-bot` auf. Der Dienst liest nur und ermittelt, welche Rechnungen in Seminaren mit Beginn in 14 bis 400 Tagen anzulegen wären (siehe [ISC-Rechnungs-Bot](../../02100_Isc/02105_IscRechnungsBot/index.md)). Offene Fälle und Fehler gehen über „Publish: Benachrichtigung“ nur in den Teams-Chat Seminarverwaltung. Credential: Header Auth `ISC-Rechnungs-Bot API-Token`.
 
 ## Beispiel-Workflow: ISC-Abzeichen melden
 
