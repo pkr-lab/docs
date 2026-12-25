@@ -126,6 +126,9 @@ Am 5. Januar um 08:00 Uhr meldet der Workflow **ISC-Ausbildungsstunden melden** 
 | Teil | Regel |
 |---|---|
 | Training | Ein Tag zählt, wenn mindestens 3 Personen (Teilnehmende und Ausbildende) den Status `A` haben. Das ISC speichert nur das Datum, die Stunden kommen aus dem Wochentag: Dienstag 1, Donnerstag 2. Gemeldet werden Anzahl und Stunden je Wochentag |
+| Trainerstunden Training | Je gezähltem Tag die anwesenden Ausbildenden (Status `A`, jede Person einmal je Tag) mal die Stunden des Tages. Wer am Donnerstag nur in einer der beiden Stunden da war, zählt trotzdem mit 2 Stunden |
+| Keine Personen | Einträge mit `iPad` oder `Becken` im Namen zählen weder als anwesend noch als Ausbildende |
+| Trainerstunden Seminare | Seminarstunden mal `kursTrainer` aus dem Node **Konfiguration**: Erwachsenenschwimmkurs 4, Crashkurs 3, Kraulkurs 3, Prüfungskurs und DRSA 1. Ohne Regel steht „Trainerzahl fehlt“, das Seminar fehlt dann in den Trainerstunden |
 | Seminare | Fachbereiche `Ausbildung` und `Rettungsschwimmen`, ohne abgesagte. Erste-Hilfe und Medizin zählen nicht |
 | Seminartermine | Die Datumsspalten im Reiter „Anwesenheiten“ des Seminars, nur Termine im abgefragten Jahr bis heute. Kurse aus dem Vorjahr, die ins Jahr hineinreichen, zählen mit ihren Terminen |
 | Stunden je Termin | Zuerst `terminStunden` im Node **Konfiguration** (Teil des Titels, z. B. Erwachsenenschwimmkurs 2,5), sonst Uhrzeit „Von“ bis „Bis“ des Seminars |
@@ -142,7 +145,7 @@ Einrichtung: Image mit `POST /ausbildungsstunden` ausrollen, Workflow in n8n mit
 | Endpunkt | Bedeutung |
 |---|---|
 | `POST /anwesenheiten` | Body `{ "managerIds": ["1002011000001", …], "tage": 180, "heute": "JJJJ-MM-TT" }`. Pflicht ist nur `managerIds` (1 bis 500 Einträge, je 13 Ziffern). `tage` (1 bis 730, Standard 180), `heute` (Standard: heute in Berlin) sind optional |
-| `POST /ausbildungsstunden` | Body `{ "jahr": 2026, "trainingsstunden": { "2": 1, "4": 2 }, "fachbereiche": ["Ausbildung"], "terminStunden": [{ "titel": "…", "stunden": 2.5 }], "minAnwesende": 3 }`. Pflicht sind `jahr`, `trainingsstunden` (Wochentag 0 = Sonntag) und `fachbereiche`. Antwort: `training`, `seminare`, `summe` |
+| `POST /ausbildungsstunden` | Body `{ "jahr": 2026, "trainingsstunden": { "2": 1, "4": 2 }, "fachbereiche": ["Ausbildung"], "terminStunden": [{ "titel": "…", "stunden": 2.5 }], "kursTrainer": [{ "titel": "…", "trainer": 4 }], "minAnwesende": 3 }`. Pflicht sind `jahr`, `trainingsstunden` (Wochentag 0 = Sonntag) und `fachbereiche`. Antwort: `training`, `seminare`, `summe` |
 | `POST /emails` | Body `{ "personUids": [123] }` (1 bis 50 Personen). Liest die E-Mail-Adressen aus dem Kontakt jeder Person. Antwort: `kontakte` mit `personUid`, `emails`, bei unlesbarem Kontakt `emailFehler: true` |
 | `GET /healthz`, `GET /readyz` | ohne Token |
 
