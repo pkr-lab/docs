@@ -1,5 +1,7 @@
 # Multi-Cluster-Migration — ENTW / PROD / TECH
 
+> **Status:** weitgehend umgesetzt (Stand 21.09.2026). Der Ist-Zustand steht in den Docs, auf die der Umsetzungsstand unten verweist.
+
 Architektur- und Rollout-Plan für den Umbau des bestehenden **einen**
 3-Node-k3s-Clusters in **drei getrennte Cluster** (ENTW, PROD, TECH) inkl.
 Aufteilung der bestehenden ArgoCD-Struktur. Das Doc beantwortet die vom Nutzer

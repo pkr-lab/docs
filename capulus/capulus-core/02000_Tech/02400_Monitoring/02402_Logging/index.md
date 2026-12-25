@@ -1,5 +1,7 @@
 # Zentrales Logging (VictoriaLogs)
 
+> **Cluster:** TECH · Ordner `argocd/apps/tech/logging/`. `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
+
 Bündelt zwei unabhängig gewachsene Teile zu einem Gesamtbild:
 
 1. **Container-Logs** (bereits länger im Einsatz): `argocd/apps/tech/logging`

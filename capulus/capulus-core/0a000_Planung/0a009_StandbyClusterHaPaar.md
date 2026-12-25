@@ -1,5 +1,7 @@
 # Standby-Cluster (HA-Paar) — automatische Ausfallübernahme und Token-Management
 
+> **Status:** teilweise umgesetzt. Token-Management (Phase 1) seit 2026-09-27 umgesetzt, Standby-Cluster (Phasen 2–6) nicht.
+
 Architektur- und Rollout-Plan für einen zweiten, **externen** k3s-Cluster (Standby),
 der bei einem Ausfall des Hauptstandorts **automatisch** Vaultwarden, n8n, ntfy und
 Gotify samt Cloudflare-Tunnel und Tailscale übernimmt — plus ein Token-Management, das

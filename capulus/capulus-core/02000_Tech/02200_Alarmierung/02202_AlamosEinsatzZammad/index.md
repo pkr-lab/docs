@@ -20,6 +20,8 @@ mitliefert, unabhängig davon, wie sie heißen. Die vollständige Recherche
 inkl. offener Fragen steht in
 [capulus-core/0a000_Planung/0a007_AlamosEinsatzEmailBenachrichtigung.md](../../../0a000_Planung/0a007_AlamosEinsatzEmailBenachrichtigung.md).
 
+---
+
 ## Architektur
 
 **Der einzige Auslöser dieses Workflows ist der ALAMOS-Webhook selbst —
@@ -146,6 +148,8 @@ sich deshalb `Stichwort|Einheit` (oder den kompletten Payload, falls
 (unkritisch, da echte Mehrfach-Auslösungen desselben Alarms innerhalb von
 Sekunden eintreffen, nicht nach einem Neustart).
 
+---
+
 ## Einrichtung
 
 1. **Voraussetzung:** Zammad-API-Token mit Berechtigung `ticket.agent`
@@ -193,6 +197,8 @@ Sekunden eintreffen, nicht nach einem Neustart).
    Alamos eine "Webhook Test"-Funktion in der Konfiguration anbietet —
    darüber einen Testaufruf schicken.
 
+---
+
 ## Anpassungen
 
 - **Andere Zammad-Gruppe/Empfänger:** `ZAMMAD_GROUP` /
@@ -207,6 +213,8 @@ Sekunden eintreffen, nicht nach einem Neustart).
   Webhook-Payload, "Online-Service"-Accountstatus), siehe Abschnitt
   "Rückmeldungen alarmierter Personen" im Planungsdokument.
 
+---
+
 ## Fehlerbehebung
 
 | Symptom | Check |
@@ -217,6 +225,8 @@ Sekunden eintreffen, nicht nach einem Neustart).
 | Ticket erstellt, aber keine Mail | Zammad-Agenten-Mitgliedschaft/Benachrichtigung prüfen (siehe oben), ausgehender E-Mail-Kanal in Zammad konfiguriert? |
 | n8n-Workflow schlägt am Zammad-Node fehl | Credential vom Typ "Zammad Token Auth API" zugewiesen (nicht die Header-Auth-Credential aus `banana-pi-down-to-zammad.json`)? Base URL korrekt (`https://zammad.tech.homeserver`; mit `http://` kommt `308 Permanent Redirect`)? Token gültig/`ticket.agent`-Berechtigung? |
 | Webhook kommt gar nicht in n8n an | Erst [alamos-relay](../02203_AlamosRelay/index.md#fehlerbehebung) prüfen (`kubectl -n alamos-relay logs deploy/alamos-relay`, korrektes Token in der Alamos-Konfiguration?) — kommt der Call dort schon nicht an, liegt es an Alamos/DNS, nicht an n8n. Kommt er beim Relay an, aber nicht bei n8n: NetworkPolicy-Rollout aus [02003_AlamosRelay, Rollout](../02203_AlamosRelay/index.md#rollout-nach-dem-ersten-push) vollständig durchgelaufen? |
+
+---
 
 ## Relevante Links
 

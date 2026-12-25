@@ -293,8 +293,8 @@ sudo journalctl -u dnsmasq -n 50 --no-pager
 | Auflösung auf dem Homeserver selbst scheitert (Loopback) | UFW blockierte Loopback-DNS | Abschnitt „Nachtrag 2026-09-06“ |
 | Alle Geräte im LAN ohne Internet | Homeserver wurde als einziger DHCP-DNS eingetragen | Fritz!Box-Einstellung zurücknehmen (Abschnitt „Warum die naheliegende Lösung schlecht ist“) |
 | Tailscale-Gerät löst `*.homeserver` nicht | Split-DNS für die Domain `homeserver` fehlt im Tailscale-Admin | [Tailscale](05002_Tailscale.md), [Semaphore: Zugriff über Tailscale](../../capulus-ansible/02000_Tech/02100_Cluster/02103_Semaphore/index.md#zugriff-über-tailscale-einmaliger-admin-schritt) |
-| Pods im Cluster lösen `*.homeserver` nicht auf | `coredns-custom` | [CoreDNS-Erweiterung](05007_CorednsCustom.md#fehlersuche) |
-| Werbung oder Seiten werden unerwartet geblockt | Pi-hole | [Pi-hole](05004_Pihole.md#5-troubleshooting) |
+| Pods im Cluster lösen `*.homeserver` nicht auf | `coredns-custom` | [CoreDNS-Erweiterung](../02000_Tech/02b00_Netzdienste/02b02_CorednsCustom/index.md#fehlersuche) |
+| Werbung oder Seiten werden unerwartet geblockt | Pi-hole | [Pi-hole](../02000_Tech/02b00_Netzdienste/02b01_Pihole/index.md#5-troubleshooting) |
 | Neuer Host in PROD wird nicht aufgelöst | Eintrag in `dnsmasq_prod_vm_hosts` fehlt | capulus-ansible ergänzen, Rolle dnsmasq ausrollen ([Nutzung](../0b000_Projekt/0b004_Nutzung.md#application-hinzufügen)) |
 
 Allgemeine Fehlersuche: [zentrale Fehlersuche](../00000_Hardware/00004_TroubleshootingZentral.md).

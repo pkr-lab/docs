@@ -1,5 +1,7 @@
 # Wake-on-LAN am Standort vereinsheim-alarmmonitor (+ Router-VPN-Fallback)
 
+> **Status:** teilweise umgesetzt. Ansible-Teil und iOS-App-Anbindung laufen, der Router-VPN-Fallback ist ein offener manueller Schritt.
+
 Architektur-Plan für Wake-on-LAN an einem externen Standort, siehe
 [capulus-ansible/00000_Hardware/00200_Kiosks/00202_VereinsheimAlarmmonitor/index.md](../../capulus-ansible/00000_Hardware/00200_Kiosks/00202_VereinsheimAlarmmonitor/index.md).
 **Umgesetzt**: Ansible-Teil (Abschnitt 1) und iOS-App-Anbindung

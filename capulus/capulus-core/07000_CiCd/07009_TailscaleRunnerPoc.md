@@ -6,6 +6,8 @@
 Tailnet beitreten und die nicht öffentlich erreichbaren ArgoCD-Instanzen ansprechen? Das Gate der Kette
 (24 h gesund auf ENTW, 2 h auf TECH) braucht genau diese Verbindung. Der Workflow läuft nur manuell.
 
+---
+
 ## Ergebnis des ersten Laufs (2026-09-20) und was daraus folgt
 
 Der erste Lauf mit der ursprünglichen Fassung schlug im Schritt „Reach ArgoCD“ mit `HTTP 000` fehl. Der
@@ -28,6 +30,8 @@ multiple times` ab, und die Action wertet das nach ihren Wiederholungen **nicht 
 grün, der Runner aber nie angemeldet. Behoben (Flag entfernt) und abgesichert: ein eigener Schritt bricht jetzt mit
 klarer Meldung ab, wenn der Runner nicht `Running` ist. Aussagen zur ACL sind aus diesem Lauf nicht ableitbar.
 
+---
+
 ## Was der Workflow prüft
 
 | Weg | Ziel | Nötig? | Nötiger Grant |
@@ -41,6 +45,8 @@ Die Tailscale-Action nimmt Subnet-Routen selbst an (`--accept-routes`). Ein zus�
 Workflow ist ein Fehler, siehe unten. `/api/version` ist bei ArgoCD ohne Anmeldung erreichbar. Vor der Probe prüft der
 Workflow, dass der Runner wirklich verbunden ist (`BackendState` = `Running`).
 
+---
+
 ## Voraussetzungen
 
 | Was | Wo |
@@ -48,6 +54,8 @@ Workflow, dass der Runner wirklich verbunden ist (`BackendState` = `Running`).
 | Repo-Secrets `TS_OAUTH_CLIENT_ID` und `TS_AUDIENCE` | GitHub → Settings → Secrets. Client ID und Audience einer Federated Identity (Trust credentials) aus dem Tailscale-Admin-Panel, Einrichtung siehe [Promotion-Kette → Netzweg](0700a_PromotionChain.md#netzweg-und-zugriff). Ein Auth-Key taugt hier nicht: einmalig verwendbare Keys sind nach dem ersten Lauf verbraucht, alle anderen laufen nach höchstens 90 Tagen ab (der Beitritt scheiterte danach dauerhaft mit `NeedsLogin`). |
 | ACL-Grant für den Runner | siehe [Promotion-Kette → Netzweg](0700a_PromotionChain.md#netzweg-und-zugriff): empfohlen ein Tag `tag:ci` mit Grant auf die beiden LAN-Adressen; Grundlagen in [05002_Tailscale → ACL-Konfiguration](../05000_Netzwerk/05002_Tailscale.md#acl-konfiguration) |
 | Freigegebene Subnet-Route `192.168.178.0/24` des Homeservers | Tailscale-Admin-Panel (ist freigegeben) |
+
+---
 
 ## Ausführen und Ergebnis
 
@@ -66,6 +74,8 @@ OK: hub-lan und entw erreichbar - die Promotion-Kette kann die Gates auswerten.
 `OK` = die Kette kann die Gates auswerten; Schritt 0.8 in 40080 ist erledigt. Die Skriptlogik ist lokal
 geprüft; **die Fassung wurde noch nicht auf GitHub ausgeführt** (der GitHub-Lauf nutzt die Datei auf `main`), der
 Netzweg des Runners ist also weiter unbestätigt.
+
+---
 
 ## Troubleshooting
 

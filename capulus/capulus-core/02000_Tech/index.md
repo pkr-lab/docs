@@ -18,3 +18,4 @@ Der TECH-Cluster (`argocd/apps/tech`) hält alles, was den Betrieb und die Verei
 | [02800_Geraete](02800_Geraete/index.md) | Geräte — iPads und Dashboard-App |
 | [02900_Admin](02900_Admin/index.md) | Admin — Werkzeuge für Betreiber |
 | [02a00_Entfernt](02a00_Entfernt/index.md) | Entfernt — nicht mehr betriebene Dienste |
+| [02b00_Netzdienste](02b00_Netzdienste/index.md) | Netzdienste — Pi-hole und CoreDNS-Erweiterung |

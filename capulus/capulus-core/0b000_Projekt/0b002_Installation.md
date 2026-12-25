@@ -2,12 +2,16 @@
 
 Diese Seite beschreibt, wie der Stack aus capulus-ansible und capulus-core von null aufgebaut wird. Die Voraussetzungen und der Host-Teil stehen ausführlich in der Doku von [capulus-ansible](../../capulus-ansible/index.md).
 
+---
+
 ## Voraussetzungen
 
 - Ein Ubuntu-Server (26.04 LTS) mit SSH-Zugang, ≥ 4 GB RAM und ≥ 20 GB Disk für den TECH-Cluster. Erstinstallation: [Ubuntu-Server-Installation](../../capulus-ansible/04000_Betriebssystem/04001_UbuntuServerInstall.md).
 - Auf dem Rechner, der Ansible ausführt: Ansible ≥ 2.14, `make`, `git`.
 - Vollständige Liste: [04003_Prerequisites Voraussetzungen](../../capulus-ansible/04000_Betriebssystem/04003_Prerequisites.md).
 - Zugriff auf `github.com/pkr-lab/capulus-core` (ArgoCD liest das Repo nur lesend).
+
+---
 
 ## Quickstart
 
@@ -37,6 +41,8 @@ Password:   <auto-generiert>
 
 ArgoCD liest danach `argocd/bootstrap/` und alle Apps unter `argocd/apps/tech/` aus capulus-core und rollt sie aus.
 
+---
+
 ## Cluster aufbauen
 
 Alle Befehle laufen im Verzeichnis von capulus-ansible, nach `make install` für TECH:
@@ -51,6 +57,8 @@ make entw                     # k3s + ArgoCD in der entw-vm
 
 Die PROD-Registrierung im Hub steht in [bootstrap-prod](../04000_Plattform/0400a_BootstrapProd.md).
 
+---
+
 ## Prüfen
 
 ```bash
@@ -58,6 +66,8 @@ kubectl -n argocd get applications
 ```
 
 Alle Applications sollten `Synced` und `Healthy` werden. Fehlersuche: [04005_Troubleshooting Troubleshooting](../../capulus-ansible/04000_Betriebssystem/04005_Troubleshooting.md).
+
+---
 
 ## Fehlersuche beim Aufbau
 

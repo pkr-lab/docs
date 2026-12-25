@@ -2,6 +2,8 @@
 
 Der Wiki-Sync spiegelt dieses Docs-Repo (`pkr-lab-docs`) nach Wiki.js im PROD-Cluster. Er läuft als CronJob alle 15 Minuten. Der Code liegt im Repo [capulus-wiki-sync](https://github.com/pkr-lab/capulus-wiki-sync), das Helm-Chart in [capulus-core](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/prod/wiki-docs-sync).
 
+---
+
 ## Überblick
 
 ```mermaid
@@ -22,6 +24,8 @@ flowchart LR
 | Authentifizierung | GitHub-Token aus dem SealedSecret `github-api-token` (optional, hebt das Rate-Limit), Wiki.js-API-Key aus `wiki-docs-sync-wikijs-token` |
 | Zustand | keiner im Cluster; GitHub ist bei jedem Lauf die einzige Quelle der Wahrheit |
 
+---
+
 ## Was der Sync mit den Seiten macht
 
 - **Seitenbaum:** Jede `*.md`-Datei wird zu einer Wiki-Seite, deren Pfad der Ordnerstruktur folgt: `capulus-core/02000_Tech/02800_Geraete/02802_CarplayApi/index.md` wird zu `/en/docs/capulus-core/02000_Tech/02004_CarplayApi`. Seitennamen sind damit über den Pfad eindeutig, ohne Präfixe wie `capulus-core--installation`.
@@ -32,12 +36,16 @@ flowchart LR
 - **Beschreibung:** Jede Seite trägt „Quelle: pkr-lab/pkr-lab-docs/<Pfad>“, damit man im Wiki sieht, wo man sie ändert. Änderungen im Wiki werden beim nächsten Lauf überschrieben.
 - **Ausgeschlossen:** `.github/**`, `scripts/**`, `CLAUDE.md`, `LICENSE`, `CHANGELOG.md` und `capulus/capulus-core/0c000_Archiv/**` (Variable `EXCLUDE`).
 
+---
+
 ## Idempotenz und Löschen
 
 - Der Sync liest jede vorhandene Seite und schreibt sie nur, wenn Inhalt, Titel oder Beschreibung abweichen. Ein Lauf ohne Änderung im Repo ändert nichts und erzeugt keine neuen Wiki.js-Versionen.
 - Seiten unter dem Präfix, zu denen es keine Quelle mehr gibt, werden gelöscht. Das gilt für **alle** Seiten unter `docs/`, auch wenn jemand sie im Wiki von Hand angelegt hat.
 - Schutz: Liefert die Quelle weniger als `MIN_PAGES` (20) Seiten oder schlägt das Laden fehl, bricht der Lauf ab und ändert nichts. Gleichnamige Zielpfade zweier Quelldateien führen ebenfalls zum Abbruch.
 - Schlägt eine Seite fehl, laufen die übrigen weiter; der Job endet dann mit Exit-Code 1 und erscheint als fehlgeschlagen.
+
+---
 
 ## Rendern und Wiederholungen
 
@@ -46,6 +54,8 @@ flowchart LR
 - **HTTP 429:** gilt als Render-Limit, nicht als Fehler. Der Lauf reiht nichts mehr ein und meldet `[WARN] Render-Limit erreicht`; die Seite folgt im nächsten Lauf.
 - **Wiederholungen:** Bei HTTP 5xx, Timeouts und Verbindungsfehlern wiederholt der Client jede Anfrage bis zu zweimal, mit 2 s und 4 s Pause. Nach dem letzten Versuch wartet er nicht mehr. HTTP 4xx (außer 429) wird nicht wiederholt.
 - **Site-ID:** Ohne `WIKIJS_SITE_ID` ermittelt der Sync die Site über `/_api/bootstrap`.
+
+---
 
 ## Konfiguration
 
@@ -71,9 +81,13 @@ Ungültige Zahlen in `MIN_PAGES` oder `RENDER_BATCH` und fehlende Pflichtvariabl
 
 Der GitHub-Token braucht für das öffentliche Docs-Repo nur Lesezugriff auf öffentliche Repos. Wird das Docs-Repo privat, braucht er Leserecht auf `pkr-lab-docs`.
 
+---
+
 ## Releases und Image
 
 `capulus-wiki-sync` wird mit semantic-release versioniert (zentraler Workflow, [github-workflows](../../../github-workflows/index.md)). Jedes Release baut das Image `ghcr.io/pkr-lab/capulus-wiki-sync:vX.Y.Z` auf `python:3.15-slim`; es enthält nur das Paket `wikisync/` und nutzt nur die Standardbibliothek. Renovate öffnet in capulus-core einen PR, der `image.tag` anhebt (Regel in `renovate.json`). Das Image enthält keine Zugangsdaten und kann öffentlich sein, dann braucht der Namespace kein Pull-Secret (`imagePullSecrets` in den Values).
+
+---
 
 ## Entwicklung und CI
 
@@ -89,6 +103,8 @@ Der GitHub-Token braucht für das öffentliche Docs-Repo nur Lesezugriff auf öf
 - Der Abgleich spricht den Client über das Protocol `WikiApi` an. `tests/helpers.py` enthält mit `FakeClient` eine Wiki.js-Attrappe im Speicher, mit der die Tests den ganzen Lauf prüfen.
 - Lokaler Hook: `git config core.hooksPath .githooks` (Kopie des zentralen `commit-msg`-Hooks).
 
+---
+
 ## Umstellung vom alten Sync (durchgeführt am 2026-10-18)
 
 Der alte Sync las `capulus-core/docs` (eine Ebene tief) und schrieb nach `Github/capulus-core/docs/…` samt Seite `Github/capulus-core/ReadMe`. Die Umstellung lief so, und derselbe Ablauf eignet sich für einen Wechsel des Präfixes:
@@ -102,6 +118,8 @@ Der alte Sync las `capulus-core/docs` (eine Ebene tief) und schrieb nach `Github
 Das Log eines Laufs liest man ohne Zugriff auf den PROD-Cluster über den ArgoCD-Hub: `argocd app logs prod-wiki-docs-sync --core --kind Job --name wiki-docs-sync-<Minuten seit Epoche des Slots>`. Offen bleibt in Wiki.js die Navigation: Administration → Navigation → „Site Tree“.
 
 Die URLs der Seiten haben sich geändert. Verweise auf alte Wiki-Seiten müssen angepasst werden.
+
+---
 
 ## Fehlersuche
 
