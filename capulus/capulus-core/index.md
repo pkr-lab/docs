@@ -380,6 +380,9 @@ Dienste rund um die Namensauflösung: Pi-hole filtert Werbung und Tracking auf D
 | [Beispiel-Apps](04000_Plattform/04008_BeispielApps.md) | `demo-app` (Self-Heal-Demo) und `example-whoami` auf ENTW und PROD |
 | [App-Umzug mit Daten nach PROD](04000_Plattform/04009_BootstrapProdMigrations.md) | Runbook und Vorlage fuer den Umzug einer App samt Daten von TECH nach PROD. Stand 21.09.2026: die Apps paperless-ngx, wikijs, nextcloud, immich und xibosignage sind umgezogen, ihre TECH-Ordner sind entfernt. |
 | [PROD-Cluster im TECH-Hub](04000_Plattform/0400a_BootstrapProd.md) | Der PROD-Cluster (`prod-vm`, 192.168.178.99) hat keine eigene ArgoCD-Instanz: der ArgoCD-Hub auf TECH (`homeserver`) verwaltet ihn als registrierten Cluster `prod`. |
+| [cert-manager — Internes TLS-Zertifikat für `*.homeserver`](04000_Plattform/0400b_CertManager.md) | Stellt das interne `*.homeserver`-Zertifikat aus und erneuert es: ClusterIssuer, Certificate, Konfiguration |
+| [cloudflared — Cloudflare Tunnel in den Clustern](04000_Plattform/0400c_Cloudflared.md) | Cloudflare Tunnel je Cluster: Architektur, Konfiguration, Fehlersuche |
+| [nas-storage — StorageClass `nas` per NFS](04000_Plattform/0400d_NasStorage.md) | StorageClass `nas` (NFS-Provisioner gegen die UGREEN NAS): Bestandteile, Konfiguration, Fehlersuche |
 
 ### 05 — Netzwerk (`05000_Netzwerk/`)
 

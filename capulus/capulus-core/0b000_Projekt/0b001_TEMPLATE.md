@@ -36,7 +36,7 @@ Alle Ordner und Dateien unterhalb des Repo-Ordners heißen `<hex>_<Name>` mit ei
 | `01` | `01000_Prod/` | Apps des PROD-Clusters (`argocd/apps/prod`), je App ein Ordner |
 | `02` | `02000_Tech/` | Apps und Dienste des TECH-Clusters (`argocd/apps/tech`), je App ein Ordner |
 | `03` | `03000_Entw/` | ENTW-Cluster und Promotion (`argocd/apps/entw`) |
-| `04` | `04000_Plattform/` | k3s, ArgoCD, Sealed Secrets, MetalLB, Traefik, Bootstrap |
+| `04` | `04000_Plattform/` | k3s, ArgoCD, Sealed Secrets, MetalLB, Traefik, cert-manager, cloudflared, nas-storage, Bootstrap |
 | `05` | `05000_Netzwerk/` | DNS, Tailscale, Domain-Tiers, Cloudflare-Tunnel |
 | `06` | `06000_Sicherheit/` | Härtung, NetworkPolicies, TLS, Secrets-Rotation |
 | `07` | `07000_CiCd/` | Workflows, Renovate, Releases, Builds |
