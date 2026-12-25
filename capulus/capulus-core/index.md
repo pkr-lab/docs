@@ -331,6 +331,7 @@ Die Spalte *Cluster* zeigt, wo die App läuft (Ordner unter `argocd/apps/`).
 | [Instagram-Post per Mail](02000_Tech/02600_Kommunikation/02602_InstagramPostPerMail/index.md) | TECH | n8n-Workflow: Mail mit JSON und Bildern wird zum Instagram-Beitrag (Graph API), Bilder kurz über einen einzelnen öffentlichen Pfad für Meta |
 | [ISC-Rechnungs-Bot](02000_Tech/02100_Isc/02105_IscRechnungsBot/index.md) | TECH | Meldet offene Rechnungen kommender ISC-Seminare nach Teams, legt sie im Modus `active` an (Playwright, n8n) |
 | [ISC-Auskunft-Bot](02000_Tech/02100_Isc/02106_IscAuskunftBot/index.md) | TECH | Schlägt zu Statusfragen aus Zammad den Anmeldestand im ISC nach, nur lesend (Playwright, n8n) |
+| [ISC-Duplikate-Bot](02000_Tech/02100_Isc/02107_IscDuplikateBot/index.md) | TECH | Meldet doppelte Personen im ISC und führt sie nach Freigabe zusammen (Playwright, n8n) |
 | [ISC-Abzeichen-Bot](02000_Tech/02100_Isc/02101_IscAbzeichenBot/index.md) | TECH | Donnerstags 17:00–19:10 die am Tag abgenommenen Abzeichen per Mail melden (Playwright-RPA + n8n) |
 | [ISC-Anwesenheit-Bot](02000_Tech/02100_Isc/02102_IscAnwesenheitBot/index.md) | TECH | Donnerstags 16:00 Anwesenheiten je DLRG-Manager-ID zählen und an die Mitgliedschaft erinnern (Playwright-RPA + n8n) |
 | [Zentrales Logging](02000_Tech/02400_Monitoring/02402_Logging/index.md) | TECH | VictoriaLogs: journald aller Hosts und Pod-Logs an einem Ort |
