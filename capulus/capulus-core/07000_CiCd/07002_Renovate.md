@@ -18,6 +18,7 @@ Sicherheitsupdates.
 | `.github/workflows/*.yml` | `github-actions` | `uses: actions/checkout@<Commit-SHA> # vX.Y.Z` (gepinnt, Preset `helpers:pinGitHubActionDigests`) |
 | `.github/workflows/promote-chain.yml`, `tailscale-poc.yml` | `customManagers` (Regex) | Tailscale-Client hinter `tags: tag:ci` (`version: 1.104.1`), nur Stable-Releases |
 | `capulus-ansible/roles/k3s/defaults/main.yml` | `customManagers` (Regex) | Helm-Release der Rolle k3s (`k3s_helm_release: "v3.22.1"`), nur Helm 3. Die Prüfsumme kommt bei der Installation live von `get.helm.sh`, ein Bump braucht keinen Hash ([09001_AnsibleRollen](../../capulus-ansible/09000_Hintergruende/09001_AnsibleRollen.md#installer-und-prüfsummen-incident-017)). |
+| `images/playwright-chromium/Dockerfile` | `dockerfile`, `customManagers` (Regex) | Basis-Images mit Digest und `ARG PLAYWRIGHT_VERSION`; Ubuntu bleibt auf 24.04 ([07006_BuildImages](07006_BuildImages.md#basis-image-playwright-chromium)) |
 
 Config liegt in [`renovate.json`](https://github.com/pkr-lab/capulus-core/blob/main/renovate.json) im Repo-Root.
 

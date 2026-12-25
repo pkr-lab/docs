@@ -1,8 +1,8 @@
 # Build Workload Images — automatisierte Custom-Image-Builds
 
 [`.github/workflows/build-images.yml`](https://github.com/pkr-lab/capulus-core/blob/main/.github/workflows/build-images.yml)
-baut und pusht die drei selbst gebauten Workload-Images —
-[`pacman`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/pacman), [`carplay-api`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/carplay-api), [`ticket-gate`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/ticket-gate), [`isc-news-bot`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/isc-news-bot), [`isc-rechnungs-bot`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/isc-rechnungs-bot), [`isc-abzeichen-bot`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/isc-abzeichen-bot) (Build-Kontext `argocd/apps/tech`, löst auch bei Änderungen an `isc-news-bot/src` und `test` aus), [`isc-anwesenheit-bot`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/isc-anwesenheit-bot) (gleicher Aufbau wie der Abzeichen-Bot),
+baut und pusht die selbst gebauten Workload-Images —
+[`carplay-api`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/carplay-api), [`ticket-gate`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/ticket-gate), [`isc-news-bot`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/isc-news-bot), [`isc-rechnungs-bot`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/isc-rechnungs-bot), [`isc-abzeichen-bot`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/isc-abzeichen-bot) (Build-Kontext `argocd/apps/tech`, löst auch bei Änderungen an `isc-news-bot/src` und `test` aus), [`isc-anwesenheit-bot`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/isc-anwesenheit-bot) (gleicher Aufbau wie der Abzeichen-Bot),
 [`alert-caller`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/alert-caller) (nur `Dockerfile`, das Skript kommt per ConfigMap) und [`n8n`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/n8n) (dessen `image/Dockerfile`) —
 automatisch nach GHCR, sobald der jeweilige Build-Kontext auf `main`
 geändert wird. Vorher musste dafür manuell ein Kaniko-Build in Argo Workflows
@@ -42,6 +42,28 @@ Ein Matrix-Job pro App:
    ([07008_BranchSchutzMain](07008_BranchSchutzMain.md)), der Merge ist der Rollout. Er braucht ein PAT (`PROMOTE_TOKEN`,
    ersatzweise `RENOVATE_TOKEN`), weil PRs mit dem Standard-Token keine CI auslösen; ohne PAT bleibt es beim
    Hinweis im Summary. Steht der Tag schon richtig, passiert nichts; ein offener PR wird aktualisiert.
+
+## Basis-Image playwright-chromium
+
+[`images/playwright-chromium/Dockerfile`](https://github.com/pkr-lab/capulus-core/blob/main/images/playwright-chromium/Dockerfile) ist das gemeinsame Basis-Image für die ISC-Bots: Ubuntu 24.04, Node und nur Chromium (inkl. Headless-Shell und ffmpeg), ohne Firefox und WebKit. Gebaut wird es von [`build-base-images.yml`](https://github.com/pkr-lab/capulus-core/blob/main/.github/workflows/build-base-images.yml).
+
+| Punkt | Wert |
+|---|---|
+| Image | `ghcr.io/pkr-lab/playwright-chromium:<Playwright-Version>-sha-<commit>` |
+| Trigger | Änderungen an `images/playwright-chromium/` oder am Workflow; PR baut ohne Push; manuell per `workflow_dispatch` |
+| Versionen | `ARG PLAYWRIGHT_VERSION` muss zur npm-Version von `playwright` in den Bots passen (Renovate-Regex in `renovate.json`) |
+| Bump-PR | keiner, den Tag zeigt das Job-Summary |
+
+Alle sieben ISC-Bots bauen in beiden `FROM`-Zeilen auf diesem Image, mit Tag und Digest. Am Ende prüft jedes Bot-Dockerfile, ob der Chromium-Build zur npm-Version von `playwright` vorhanden ist, und bricht sonst den Build ab.
+
+Neue Playwright-Version:
+
+1. `ARG PLAYWRIGHT_VERSION` im Basis-Image anheben, nach `main` mergen und Tag samt Digest aus dem Lauf von `build-base-images.yml` nehmen.
+2. In den sieben Bot-Dockerfiles beide `FROM`-Zeilen und in deren `package.json`/`package-lock.json` die Version von `playwright` gemeinsam anheben.
+
+Testbau vom 2026-12-25: 567 MB komprimiert statt 1002 MB je Bot-Image (gemessen am Basis-Image), alle sieben Bots gebaut, ihre Unit- und E2E-Tests ohne Fehler, Chromium-Start mit schreibgeschütztem Dateisystem als uid 1000 erfolgreich.
+
+---
 
 ## Chronik: pacman-Build rot vom 2026-09-03 bis 2026-09-19
 
