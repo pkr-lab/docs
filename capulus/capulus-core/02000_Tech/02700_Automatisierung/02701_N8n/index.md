@@ -280,6 +280,8 @@ Alle Mails, die n8n an `peter.kretzer@dlrg.org` schickt, tragen diese Karte (Sta
 
 Stand 08.12.2026 (vorher kamen nur direkte `<p>` als Text an, jede Tabellenzeile als Fakt und jeder Link als Button). Andere Mails mit Tabellen-Layout (`padding:22px`) behandelt der Flow unverändert. Der Flow liest die Mail als XML. Ein nicht geschlossenes Tag (`<img>`, `<input>`) oder ein benanntes HTML-Entity außer `&amp;`, `&lt;`, `&gt;`, `&quot;` und `&nbsp;` lässt die Karte scheitern, dann postet er nur den Rohtext. Zeilenumbrüche deshalb genau als `<br>` schreiben, nicht `<br/>`. Für neue Meldungen mit viel Inhalt ist `teamsKarte` der einfachere Weg.
 
+Der Mailweg braucht einen Mailserver, der `rpa.pkr-service@andernach.dlrg.de` als Absender der SMTP-Anmeldung `rpa@andernach.dlrg.de` zulässt. Am 25.12.2026 lehnte er das mit `553 5.7.1 Sender address rejected` ab. Ohne Fehlermeldung bleibt das bei allen Aufrufen ohne `mailRoh`, weil `HTML-Mail senden` bei Fehlern weiterläuft. Die Absenderadresse im Workflow nicht einfach ändern: der Power-Automate-Flow filtert auf sie.
+
 ### Teams-Chats
 
 Teams hat keine zentrale Meldestelle mehr, die Meldungen sind nach Thema auf sieben Ziele verteilt. Publish setzt den Wert aus `teamsChat` als Feld `chat` in den Body des Power-Automate-Webhooks (`{"chat": "abzeichen", "type": "message", "attachments": [...]}`). Jeder Aufrufer trägt `teamsChat` in dem Node ein, der die Felder für Publish liefert (Set `… vorbereiten`, `Mail fuer Publisher` oder Code-Node `… bauen`).
@@ -299,6 +301,12 @@ Der Power-Automate-Flow muss die Karte nach `chat` verteilen: eine Bedingung (Sc
 Die Webhook-URL (neuer Flow, `cu/26`) steht im Node `An Teams senden` mit dem `sig` direkt in der URL. Das `token` legt die Credential `Teams Webhook Chats` (Custom Auth, `{"body":{"token":"<TOKEN>"}}`) in den Body. Der Power-Automate-Flow startet nur, wenn es mit der Bedingung im Trigger übereinstimmt, sonst antwortet er trotzdem mit `202` und tut nichts. Im Repo steht dort `SIG_PLATZHALTER`, der Live-Workflow trägt das echte `sig`. Bei einem Import der Repo-Datei muss es neu gesetzt werden, bei Änderungen an Publish deshalb gezielt im Live-Node arbeiten.
 
 Der Rückfall per Mail (Webhook fehlgeschlagen) kennt kein `chat`, diese Mails postet die [Teams-Weiterleitung](#teams-weiterleitung-der-mails) wie bisher in den News-Chat.
+
+### Zammad-Gruppenrechte der n8n-Credential
+
+Die Credential `Zammad EDV-Kretzer` meldet sich als `n8n@pkr-service.de` an. Zammad vergibt Rechte je Gruppe, ein Recht auf `Administration` gilt nicht für Untergruppen wie `Administration::n8n`. Fehlt das Recht, endet der Zammad-Node mit `403 Not authorized`.
+
+`Banana-Pi-Down -> Zammad-Ticket`, `MDM: Ablauf-Ueberwachung`, `Mattermost: Slash-Befehle` und `Mattermost: Aktionen` legen Tickets in `Administration::n8n` an. Der Benutzer braucht dort deshalb Vollzugriff (Zammad → Verwalten → Benutzer → `n8n@pkr-service.de` → Gruppenrechte). Am 23.12.2026 fehlte er, das Ticket zum Ausfall des Banana Pi wurde nicht angelegt.
 
 ### Wo n8n Mails verschickt
 
