@@ -125,7 +125,7 @@ Bei PDFs mit Text wird der Modulname im Text gesucht (oberhalb von „Folgende I
 
 ### Sammel-Flow in Power Automate
 
-Es gibt den Flow als Importpaket `Nachweise-Sammel-Flow.zip` (liegt nicht im Repo). Die Tabellen weiter unten beschreiben den Aufbau für den Nachbau von Hand. Das Paket weicht davon ab: Es durchsucht alle Ordner unter `Upload/2027` mit `-CK` im Namen, ohne Liste `Kurse`, läuft stündlich und räumt das Outlook des Flow-Kontos selbst auf.
+Es gibt den Flow als Importpaket `Nachweise-Sammel-Flow.zip` (liegt nicht im Repo). Die Tabellen weiter unten beschreiben den Aufbau für den Nachbau von Hand. Das Paket weicht davon ab: Es durchsucht unter `Upload/` alle Jahresordner ab dem laufenden Jahr und darin alle Ordner mit `-CK` im Namen, ohne feste Liste `Kurse`, läuft stündlich und räumt das Outlook des Flow-Kontos selbst auf.
 
 1. In der SharePoint-Bibliothek „Dokumente“ der Site `andernach.ausbildung` eine Spalte `Versendet` anlegen (Ja/Nein, Vorgabe Nein).
 2. <https://make.powerautomate.com> mit `peter.kretzer@dlrg.org` öffnen, **Meine Flows → Importieren → Paket importieren (Legacy)**, die ZIP hochladen.
@@ -135,7 +135,7 @@ Es gibt den Flow als Importpaket `Nachweise-Sammel-Flow.zip` (liegt nicht im Rep
 
 Der Flow hängt an jede Mail eine [`KeyFile.json`](../../02700_Automatisierung/02701_N8n/index.md#mail-anhang-keyfilejson-absender-authentifizierung) mit `ort` = `nachweise`.
 
-Für 2028 den Ordnerpfad in der Aktion `Ordner_2027` ändern.
+Neue Jahre brauchen keine Änderung: Ein neuer Ordner `Upload/<Jahr>` wird beim nächsten Lauf mitgelesen. Ein erneuter Import setzt `KeyFile_Token` auf den Platzhalter zurück und schaltet den Flow aus: Token neu eintragen und den Flow wieder einschalten.
 
 Der Flow sendet die Dateien einer Person erst, wenn mindestens 11 Zertifikate, eine Selbsterklärung und eine weitere Datei (Erste Hilfe) da sind, alle in einer Mail. Er urteilt nur nach Dateinamen. Ob es die richtigen sind, prüft n8n und meldet je Person, was fehlt.
 
