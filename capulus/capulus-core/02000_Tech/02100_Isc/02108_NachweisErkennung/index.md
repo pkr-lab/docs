@@ -103,6 +103,24 @@ Stand: ISC, Seminar 2027-CK01, gelesen am 25.12.2026. Hochzuladen bis 7 Tage vor
 | Zertifikate der Online-Theorie | 11 |
 | Erste-Hilfe-Nachweis, 9 Einheiten, höchstens 2 Jahre alt, auch bei Bronze | 1 |
 
+#### Die 11 Module der Online-Theorie
+
+Die Erkennung zählt nur diese Module (Liste `module` im Node **Anhänge aufteilen**), jedes einmal, und nennt in Teams die fehlenden beim Namen. Die Namen stammen aus den Zertifikaten von <https://lernen.dlrg.net>, gelesen am 25.12.2026.
+
+- Die DLRG und Ihre Aufgaben
+- Atmung und Blutkreislauf
+- Gefahren im und am Wasser
+- Gefahren im Eis
+- Unfälle beim Baden
+- Unfälle beim Wassersport
+- Unfälle mit dem Auto
+- Vermeiden von Umklammerungen
+- Rettungsgeräte
+- Rechte, Pflichten und Versicherungen
+- Basismaßnahmen Erste Hilfe (zählt als Theorie, nicht als Erste-Hilfe-Nachweis)
+
+Bei PDFs mit Text wird der Modulname im Text gesucht (oberhalb von „Folgende Inhalte“), bei Fotos im Titel, den das Modell liest. Benennt die DLRG ein Modul um, gilt es als fehlend, dann die Liste anpassen.
+
 ### Sammel-Flow in Power Automate
 
 Es gibt den Flow als Importpaket `Nachweise-Sammel-Flow.zip` (liegt nicht im Repo). Die Tabellen weiter unten beschreiben den Aufbau für den Nachbau von Hand. Das Paket weicht davon ab: Es durchsucht alle Ordner unter `Upload/2027` mit `-CK` im Namen, ohne Liste `Kurse`, läuft stündlich und räumt das Outlook des Flow-Kontos selbst auf.
