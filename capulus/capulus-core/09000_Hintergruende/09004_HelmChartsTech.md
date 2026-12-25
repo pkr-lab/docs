@@ -386,6 +386,12 @@ weil ein Ausfall des Clusters (und damit kein Anruf) bewusst in Kauf genommen wi
   - **Gleiche JSON-Datei wie beim ISC-Workflow.** Der Power-Automate-Flow liefert den Anhang Base64-kodiert und mit deutschen Feldnamen (`titel`). „Mail lesen“ dekodiert deshalb bei Bedarf, „Beitrag pruefen“ kennt `titel` und `untertitel`. Ohne das endete der erste Lauf mit „JSON-Anhang ist nicht lesbar“ (gleicher Fehler wie beim ISC-Workflow am 11.10.2026).
   - **Betreff `INSTAGRAM1002011` statt `HOMEPAGE1002011`.** Der [Mail-Router](0900e_MailRouter.md) ordnet Betreffe mit `HOMEPAGE1002011` dem Ordner `ISC-NEWS` zu. Ein Betreff mit diesem Kennzeichen landete dort und
     der Instagram-Trigger sähe ihn nie.
+- **ISC-Duplikate-Bot** (Bot `argocd/apps/tech/isc-duplikate-bot`, Workflows `isc-duplikate-*.json`, [02107_IscDuplikateBot](../02000_Tech/02100_Isc/02107_IscDuplikateBot/index.md)):
+  - **Freigabe je Paar.** Zusammenführen ist nicht umkehrbar und trifft bei einer Fehlzuordnung zwei Menschen. Deshalb keine Vollautomatik.
+  - **Stand aus dem Testlauf.** Der echte Lauf verlangt den Fingerabdruck beider Datensätze. So wird nur ausgeführt, was freigegeben wurde.
+  - **Erlaubnisliste statt Sperrliste.** Die Vergleichsmaske speichert einzelne Aktionen sofort (`duplikateService`). Der Bot lässt nur die zwei Formulare des freigegebenen Paars und das Löschen der zuvor gefundenen Platzhalter durch.
+  - **Verschieben nur mit „Alles nach links/rechts“.** Die Sammelaktion folgt den Regeln des ISC. Einzeln löscht der Bot nur Platzhalter (Mailadresse, Anschrift), danach lädt er die Maske neu und prüft, dass sie weg sind.
+  - **Liste per `fetch` und `DOMParser`.** Die Tabelle blendet je Seite nur 25 Zeilen ein, die Server-Antwort enthält alle. Die Abfrage dauerte am 25.12.2026 rund 60 Sekunden.
 - **ISC-Abzeichen-Bot** (Bot `argocd/apps/tech/isc-abzeichen-bot`, Workflow `isc-abzeichen-melden.json`, [02008_IscAbzeichenBot](../02000_Tech/02100_Isc/02101_IscAbzeichenBot/index.md)):
   - **Eigener Dienst, gemeinsamer Code.** Login, Gliederungswechsel, `ladeUrkundenListe` und Filter kommen per Import aus `isc-news-bot/src`. Der Aufbau mit Docker-Kontext `argocd/apps/tech` entspricht dem Rechnungs-Bot (siehe unten).
   - **Liste über `dlrg_DoPost` statt über HTML.** Die Tabelle wird per JavaScript nachgeladen. Der Bot ruft im Browser dieselbe Funktion wie die Oberfläche auf.
