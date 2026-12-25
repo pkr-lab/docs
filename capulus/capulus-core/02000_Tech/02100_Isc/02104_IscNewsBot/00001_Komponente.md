@@ -14,7 +14,7 @@ Vollständige Doku (Ablauf, API, Secrets, Deployment, n8n-Workflow, Troubleshoot
 | `test/e2e/` | Playwright-Tests gegen den lokalen Mock-ISC (`test/fixtures/mock-isc.ts`), kein Zugriff auf das echte ISC |
 | `scripts/smoke.ts` | Dry-Run gegen das echte ISC mit lokalen Zugangsdaten (`npm run smoke`) |
 | `templates/` | Helm-Chart: Deployment, Service, ConfigMap, SealedSecret, NetworkPolicies |
-| `Dockerfile` | Zweistufig auf `mcr.microsoft.com/playwright:v1.63.0-noble`, läuft als uid 1000 |
+| `Dockerfile` | Zweistufig auf [`playwright-chromium`](../../../07000_CiCd/07006_BuildImages.md#basis-image-playwright-chromium), läuft als uid 1000 |
 
 ## Entwicklung
 

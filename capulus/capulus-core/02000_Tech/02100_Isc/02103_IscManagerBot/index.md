@@ -272,7 +272,7 @@ Rotation: Schritte 2 bis 4 wiederholen. Für `API_TOKEN` zuerst die neue Credent
 
 - Namespace `isc-manager-bot` muss in `argocd_workloads_apps` (`roles/argocd/defaults/main.yml` in capulus-ansible) stehen, danach dort `make render-bootstrap CORE_DIR=<Pfad zu capulus-core>`. Die Dateien unter `argocd/bootstrap/` sind generiert.
 - Der Image-Pull-Secret `ghcr-pull` muss im Namespace existieren, wie bei den anderen Apps.
-- `build-images.yml` baut `ghcr.io/pkr-lab/isc-manager-bot` bei Änderungen an Dockerfile, `package*.json`, `tsconfig.json`, `src`, `test` und `scripts` und schreibt `sha-<commit>` nach `image.tag`. Das Basisimage `mcr.microsoft.com/playwright` muss zur npm-Version von `playwright` passen (Renovate hebt beide gemeinsam an).
+- `build-images.yml` baut `ghcr.io/pkr-lab/isc-manager-bot` bei Änderungen an Dockerfile, `package*.json`, `tsconfig.json`, `src`, `test` und `scripts` und schreibt `sha-<commit>` nach `image.tag`. Das [Basisimage `playwright-chromium`](../../../07000_CiCd/07006_BuildImages.md#basis-image-playwright-chromium) muss zur npm-Version von `playwright` passen, sonst bricht der Image-Build ab.
 - Die CI führt den Job `isc-manager-bot` (Typecheck, Unit- und Mock-Tests) aus, ohne Zugriff auf die echten Systeme.
 
 ---

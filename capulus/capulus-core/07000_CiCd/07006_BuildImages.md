@@ -54,11 +54,12 @@ Ein Matrix-Job pro App:
 | Versionen | `ARG PLAYWRIGHT_VERSION` muss zur npm-Version von `playwright` in den Bots passen (Renovate-Regex in `renovate.json`) |
 | Bump-PR | keiner, den Tag zeigt das Job-Summary |
 
-**Stand:** Die Bots bauen noch auf `mcr.microsoft.com/playwright`. Umgestellt wird in einem zweiten Schritt, sobald das Basis-Image in GHCR liegt:
+Alle sieben ISC-Bots bauen in beiden `FROM`-Zeilen auf diesem Image, mit Tag und Digest. Am Ende prüft jedes Bot-Dockerfile, ob der Chromium-Build zur npm-Version von `playwright` vorhanden ist, und bricht sonst den Build ab.
 
-1. Basis-Image nach `main` mergen und den Tag aus dem Job-Summary nehmen.
-2. In allen sieben Bot-Dockerfiles beide `FROM`-Zeilen auf diesen Tag setzen.
-3. Prüfen, dass das Paket für die Builds und den Cluster lesbar ist (siehe [GHCR-Package-Sichtbarkeit](#ghcr-package-sichtbarkeit)).
+Neue Playwright-Version:
+
+1. `ARG PLAYWRIGHT_VERSION` im Basis-Image anheben, nach `main` mergen und Tag samt Digest aus dem Lauf von `build-base-images.yml` nehmen.
+2. In den sieben Bot-Dockerfiles beide `FROM`-Zeilen und in deren `package.json`/`package-lock.json` die Version von `playwright` gemeinsam anheben.
 
 Testbau vom 2026-12-25: 567 MB komprimiert statt 1002 MB je Bot-Image (gemessen am Basis-Image), alle sieben Bots gebaut, ihre Unit- und E2E-Tests ohne Fehler, Chromium-Start mit schreibgeschütztem Dateisystem als uid 1000 erfolgreich.
 

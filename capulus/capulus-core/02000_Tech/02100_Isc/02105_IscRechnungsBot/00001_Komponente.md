@@ -20,7 +20,7 @@ Vollständige Doku (Fachregeln, Schutzmechanismen, API, Secrets, Deployment, n8n
 | `test/unit/` | Unit-Tests: Entscheidungslogik, Zeitfenster, Datum, Parser, Konfiguration, Validierung |
 | `test/e2e/` | Playwright-Tests gegen den lokalen Mock-ISC (`test/fixtures/mock-isc.ts`), kein Zugriff auf das echte ISC |
 | `templates/` | Helm-Chart: Deployment, Service, ConfigMap, SealedSecret, NetworkPolicies |
-| `Dockerfile` | Zweistufig auf `mcr.microsoft.com/playwright`, Build-Kontext `argocd/apps/tech`, läuft als uid 1000 |
+| `Dockerfile` | Zweistufig auf [`playwright-chromium`](../../../07000_CiCd/07006_BuildImages.md#basis-image-playwright-chromium), Build-Kontext `argocd/apps/tech`, läuft als uid 1000 |
 
 ## Entwicklung
 
