@@ -32,7 +32,7 @@ Alle Seminare mit **Beginn von 14 Tagen zurück bis 400 Tage voraus** (`RUECKBLI
 
 ### Was er meldet
 
-Nur Personen mit Status „aktiv“ und Rolle „Teilnehmender“, „Mitglied DLRG Andernach e. V.“ oder „Einsatzgruppen-/JET-/Riegenleitermitglied“.
+Nur Personen mit Status „aktiv“ und Rolle „Teilnehmender“, „Mitglied DLRG Andernach e. V.“ oder „Einsatzgruppen-/JET-/Riegenleitermitglied“. Die Namen müssen genau übereinstimmen (`src/domain.ts`); wird eine Rolle im ISC umbenannt, muss die Liste angepasst werden.
 
 | Stand im ISC | Meldung |
 |---|---|
@@ -50,7 +50,7 @@ Da der Bot nichts ändert, erscheint ein offener Fall in jedem Lauf erneut, bis 
 
 Eine im ISC schon zugeordnete Gebühr übernimmt der Bot immer. Ist keine zugeordnet:
 
-1. **Das Seminar hat Gebührenregeln im ISC** (Zuweisung „Regel“ oder „jedem“, `src/regeln.ts`): Es gelten nur diese. Der Bot wertet „jedem“, „Rolle“ und „wenn keine Regel greift“ aus. Bei anderen Regelarten, ohne Treffer oder bei mehreren Treffern meldet er „bitte prüfen“.
+1. **Das Seminar hat Gebührenregeln im ISC** (Zuweisung „Regel“ oder „jedem“, `src/regeln.ts`): Es gelten nur diese. Der Bot wertet „jedem“, „Rolle“ und „wenn keine Regel greift“ aus. Bei anderen Regelarten, ohne Treffer oder bei mehreren Treffern meldet er „bitte prüfen“. „Wenn keine Regel greift“ gilt unabhängig von der Prüfreihenfolge erst, wenn keine Rollenregel passt.
 2. **Das Seminar weist nur von Hand zu:** Der Bot wählt nach der **bei der Person angegebenen Gliederung** (`src/gebuehr.ts`), auch wenn sie nicht bestätigt ist:
 
 **Gebühren für Einsatzkräfte** sind alle mit `RL`, `EG`, `JET`, `Einsatz…` oder `Riegenleit…` im Namen, z. B. „Einsatzgruppen-/JET/Riegenleitermitglied“. Sie bekommt nur, wer die **OG Andernach** in der Person stehen hat.
