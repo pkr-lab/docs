@@ -22,7 +22,7 @@ SharePoint (Kursordner) ──▶ Power-Automate-Flow ──▶ Mail ──▶ P
 | 3. Prüfen | nur Absender aus `cfg.absender`, Betreff `Nachweis \| <Seminarnummer> \| <Dateiname>` |
 | 4. Lesen | PDF mit Text: Textebene. Gescanntes PDF (erste zwei Seiten), JPG, PNG, HEIC, HEIF, WEBP, TIFF, GIF: Bilderkennung |
 | 5. ISC abgleichen | je Person über den Nachweis-Bot |
-| 6. Melden | eine Teams-Meldung, nach Seminarnummer gruppiert, mit dem Ergebnis des Abgleichs |
+| 6. Melden | eine Teams-Meldung: zuerst **Bitte selbst prüfen** (Kästchen je Person: Fehlendes, Hinweise, Unterschrift, ISC-Punkte von Hand), dann **Automatisch erkannt**, dann der ISC-Teil |
 | 7. Löschen | verarbeitete Mails aus `Nachweise` sofort, alle übrigen nach 7 Tagen (täglich 03:00) |
 
 ---
@@ -102,6 +102,8 @@ Stand: ISC, Seminar 2027-CK01, gelesen am 25.12.2026. Hochzuladen bis 7 Tage vor
 | Unterschriebene Selbsterklärung (oder ärztliche Tauglichkeit) | 1 |
 | Zertifikate der Online-Theorie | 11 |
 | Erste-Hilfe-Nachweis, 9 Einheiten, höchstens 2 Jahre alt, auch bei Bronze | 1 |
+
+Die Zeile zur Selbsterklärung bzw. Tauglichkeit setzt das ISC schon bei der Online-Anmeldung auf erfüllt („Bei der Online-Anmeldung angegeben“). Das sagt nichts über das hochgeladene Blatt, deshalb steht die Unterschrift in der Meldung immer unter **Bitte selbst prüfen**.
 
 #### Die 11 Module der Online-Theorie
 
