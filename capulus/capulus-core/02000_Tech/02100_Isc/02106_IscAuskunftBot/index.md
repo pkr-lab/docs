@@ -65,7 +65,7 @@ Das ISC löst viele Änderungen über einfache `GET`-Links aus (`action=saverech
 
 | Nr. | Schritt |
 |---|---|
-| 1 | PR in `capulus-ansible` (Namespace `isc-auskunft-bot`) und PR in `capulus-core` mergen, Root-Applications syncen |
+| 1 | PR in `capulus-ansible` (Namespace `isc-auskunft-bot`) und PR in `capulus-core` mergen, dann die [Projektdatei anwenden](#projektdatei-anwenden) |
 | 2 | Image abwarten: `build-images` setzt `image.tag` |
 | 3 | [Secrets versiegeln](#secrets-anlegen-und-versiegeln) und mergen |
 | 4 | In n8n das Header-Auth-Credential `ISC-Auskunft-Bot API-Token` anlegen |
@@ -74,6 +74,18 @@ Das ISC löst viele Änderungen über einfache `GET`-Links aus (`action=saverech
 | 7 | Einige Tage nur die Notizen prüfen, dann im Knoten „Konfiguration“ `entwurfErgaenzen` auf `true` setzen |
 
 Schritt 6 erst nach Schritt 1: `cli.js auskunft` muss im n8n-Pod vorhanden sein.
+
+### Projektdatei anwenden
+
+`argocd/bootstrap/projects.yaml` rollt nicht per GitOps aus. Bis die Datei im Hub angewendet ist, erlaubt das Projekt `tech` den Namespace nicht: Die Application steht auf `Unknown` und es startet kein Pod ([Hintergrund](../../../09000_Hintergruende/09003_ArgocdUndBootstrap.md)). Im Repo `capulus-core`, erst vergleichen, dann anwenden:
+
+```bash
+git fetch -q && git show origin/main:argocd/bootstrap/projects.yaml | kubectl --context default diff -f -
+```
+
+```bash
+git show origin/main:argocd/bootstrap/projects.yaml | kubectl --context default apply -f -
+```
 
 ### Secrets anlegen und versiegeln
 
