@@ -50,12 +50,15 @@ Da der Bot nichts ändert, erscheint ein offener Fall in jedem Lauf erneut, bis 
 
 Ist einer Person keine Gebühr zugeordnet, wählt der Bot eine aus den Gebühren des Seminars (`src/gebuehr.ts`). Maßgeblich ist die **bei der Person angegebene Gliederung**.
 
-| Reihenfolge | Regel |
+**Gebühren für Einsatzkräfte** sind alle mit `RL`, `EG`, `JET`, `Einsatz…` oder `Riegenleiter…` im Namen, z. B. „Einsatzgruppen-/JET/Riegenleitermitglied“. Sie bekommt nur, wer die **OG Andernach** in der Person stehen hat.
+
+| Person und Seminar | Ergebnis |
 |---|---|
-| 1 | Die Gebühr nennt die OG der Person, z. B. „DLRG Mayen-Koblenz“ für die OG Mayen (nicht für Koblenz). |
-| 2 | Gebühren mit `RL`, `EG`, `JET` oder `Einsatz…` im Namen (z. B. „RL/EG/JET OG Andernach“) gelten **nur in Einsatzseminaren**. |
-| 3 | Passt keine Gebühr oder ist keine Gliederung angegeben, gilt „Teilnahmegebühr“. |
-| sonst | Passen mehrere Gebühren oder fehlt eine eindeutige Teilnahmegebühr: bitte prüfen. |
+| OG Andernach, Einsatzseminar mit Gebühr für Einsatzkräfte | diese Gebühr |
+| OG Andernach, Ausbildungsseminar mit Gebühr für Einsatzkräfte | bitte prüfen: **manuell anlegen**, weil die Gliederung die Funktion nicht zeigt |
+| sonst: eine Gebühr nennt die OG der Person, z. B. „DLRG Mayen-Koblenz“ für Mayen (nicht für Koblenz) | diese Gebühr |
+| sonst, auch ohne Gliederung | „Teilnahmegebühr“ |
+| mehrere passende Gebühren oder keine eindeutige Teilnahmegebühr | bitte prüfen |
 
 **Einsatzseminare** erkennt der Bot am Fachbereich, mit oder ohne Zusatz „(zentral)“: Boot, Einsatz, Fernerkundung, IuK, Katastrophenschutz, Medizin, Rettungshunde, Strömungsrettung, Tauchen, Wasserrettungsdienst. Alle anderen Fachbereiche zählen als Ausbildung.
 
