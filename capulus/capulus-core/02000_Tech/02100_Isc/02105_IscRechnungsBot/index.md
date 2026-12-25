@@ -28,7 +28,7 @@ Die NetworkPolicy erlaubt Eingang nur aus dem Namespace `n8n`, Ausgang nur zu DN
 
 ### Welche Seminare
 
-Alle Seminare mit **Beginn in 14 bis 400 Tagen** ab heute (`VORLAUF_TAGE`, `HORIZONT_TAGE`). Abgesagte, stornierte und gelöschte Seminare fallen weg. Geöffnet werden nur Seminare mit mindestens einer Anmeldung (ohne Warteliste), kostenfreie Seminare ergeben keine Aktion.
+Alle Seminare mit **Beginn von 14 Tagen zurück bis 400 Tage voraus** (`RUECKBLICK_TAGE`, `HORIZONT_TAGE`). Abgesagte, stornierte und gelöschte Seminare fallen weg. Geöffnet werden nur Seminare mit mindestens einer Anmeldung (ohne Warteliste), kostenfreie Seminare ergeben keine Aktion.
 
 ### Was er meldet
 
@@ -50,7 +50,7 @@ Da der Bot nichts ändert, erscheint ein offener Fall in jedem Lauf erneut, bis 
 
 Ist einer Person keine Gebühr zugeordnet, wählt der Bot eine aus den Gebühren des Seminars (`src/gebuehr.ts`). Maßgeblich ist die **bei der Person angegebene Gliederung**.
 
-**Gebühren für Einsatzkräfte** sind alle mit `RL`, `EG`, `JET`, `Einsatz…` oder `Riegenleiter…` im Namen, z. B. „Einsatzgruppen-/JET/Riegenleitermitglied“. Sie bekommt nur, wer die **OG Andernach** in der Person stehen hat.
+**Gebühren für Einsatzkräfte** sind alle mit `RL`, `EG`, `JET`, `Einsatz…` oder `Riegenleit…` im Namen, z. B. „Einsatzgruppen-/JET/Riegenleitermitglied“. Sie bekommt nur, wer die **OG Andernach** in der Person stehen hat.
 
 | Person und Seminar | Ergebnis |
 |---|---|
@@ -59,9 +59,10 @@ Ist einer Person keine Gebühr zugeordnet, wählt der Bot eine aus den Gebühren
 | sonst: eine Gebühr nennt die OG der Person, z. B. „DLRG Mayen-Koblenz“ für Mayen (nicht für Koblenz) | diese Gebühr |
 | sonst, auch ohne Gliederung | „Teilnahmegebühr“ |
 | keine „Teilnahmegebühr“ vorhanden, Person nicht aus der OG Andernach oder ohne Gliederung | „Externe Teilnehmer*innen“ |
+| auch das fehlt und keine Gliederung angegeben | „Nichtmitglieder“ |
 | mehrere passende Gebühren oder keine eindeutige Teilnahmegebühr | bitte prüfen |
 
-**Einsatzseminare** erkennt der Bot am Fachbereich, mit oder ohne Zusatz „(zentral)“: Boot, Einsatz, Fernerkundung, IuK, Katastrophenschutz, Medizin, Rettungshunde, Strömungsrettung, Tauchen, Wasserrettungsdienst. Alle anderen Fachbereiche zählen als Ausbildung.
+**Einsatzseminare** erkennt der Bot am Fachbereich, mit oder ohne Zusatz „(zentral)“: Boot, Einsatz, Erste-Hilfe, Fernerkundung, IuK, Katastrophenschutz, Medizin, Rettungshunde, Strömungsrettung, Tauchen, Wasserrettungsdienst. Alle anderen Fachbereiche zählen als Ausbildung.
 
 Gebühren **zuweisen** kann der Bot nicht. Im Modus `active` meldet er solche Fälle als „bitte prüfen: Gebühr … bitte im ISC zuordnen“.
 
@@ -135,7 +136,7 @@ ConfigMap `isc-rechnungs-bot-config` (`values.yaml` → `config`).
 | `GLIEDERUNG_EDV` | `1002011` | Ortsgruppe Andernach e.V. |
 | `MODUS` | `dry` | `dry` oder `active` |
 | `STATUS_MAIL` | `true` | „E-Mail versenden“ beim Status „Bestätigt durch Verwalter“ |
-| `VORLAUF_TAGE` | `14` | frühester Seminarbeginn ab heute |
+| `RUECKBLICK_TAGE` | `14` | frühester Seminarbeginn, Tage vor heute |
 | `HORIZONT_TAGE` | `400` | spätester Seminarbeginn ab heute |
 | `FAELLIG_VOR_BEGINN_TAGE` | `1` | Fälligkeit vor Seminarbeginn |
 | `LISTE_SETTLE_MS`, `STEP_TIMEOUT_MS`, `LAUF_TIMEOUT_MS`, `LOCK_WAIT_MS`, `MAX_BODY_BYTES`, `PORT` | siehe `src/config.ts` | Zeitgrenzen und Port |
