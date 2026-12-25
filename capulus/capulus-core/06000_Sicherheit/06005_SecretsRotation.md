@@ -41,7 +41,7 @@ existieren und bei einer Rotation mitzudenken sind:
 | **Cluster-Token `argocd-manager` (PROD im Hub)** | Secret `cluster-prod` im Hub, ServiceAccount-Token in der `prod-vm` | Berechtigt den Hub zu Cluster-Admin in PROD, bei Verdacht neu ausstellen ([capulus-core/04000_Plattform/0400a_BootstrapProd.md](../04000_Plattform/0400a_BootstrapProd.md)) |
 | **Cloudflare-Tunnel-Credentials** | Tunnel `homeserver` (TECH) und `homeserver-prod` (PROD), je als SealedSecret | Rotation je Tunnel, siehe [05009_CloudflareDeploy](../05000_Netzwerk/05009_CloudflareDeploy.md#credentials-rotieren) |
 | **Interne CA** | Root-CA-Schlüssel (nur lokal) und PROD-Intermediate-CA | Siehe [06004_InternalTls](06004_InternalTls.md#prod-cluster-phase-28-multi-cluster-plan) |
-| **lldap-Secrets** | `lldap-secrets` als SealedSecret in TECH | Aufbau und Betrieb: [06006_Lldap](06006_Lldap.md) |
+| **lldap-Secrets** | `lldap-secrets` als SealedSecret in TECH | Aufbau und Betrieb: [02906_Lldap](../02000_Tech/02900_Admin/02906_Lldap/index.md) |
 
 ---
 

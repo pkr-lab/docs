@@ -48,7 +48,7 @@ kubectl -n argocd get applications.argoproj.io | grep -v 'Synced.*Healthy'
 | HPA zeigt `<unknown>` oder skaliert nicht | Metrics-Server, Requests | [HPA](../04000_Plattform/04004_HpaAutoscaling.md#fehlersuche) |
 | `SealedSecret` wird nicht entschlüsselt, Pod `CreateContainerConfigError` | falscher Cluster oder Name, Schlüssel fehlt | [Sealed Secrets](../04000_Plattform/04006_SealedSecrets.md#fehlersuche) |
 | Host nicht auflösbar (`*.homeserver`) | DNS-Weg, dnsmasq, Tailscale-Split-DNS | [DNS](../05000_Netzwerk/05001_DnsArchitecture.md#fehlersuche), [Tailscale](../05000_Netzwerk/05002_Tailscale.md#troubleshooting) |
-| Pods lösen `*.homeserver` nicht auf | CoreDNS-Erweiterung | [CoreDNS](../05000_Netzwerk/05007_CorednsCustom.md#fehlersuche) |
+| Pods lösen `*.homeserver` nicht auf | CoreDNS-Erweiterung | [CoreDNS](../02000_Tech/02b00_Netzdienste/02b02_CorednsCustom/index.md#fehlersuche) |
 | Zertifikatswarnung im Browser | Root-CA nicht installiert, Host nicht in SAN, Zertifikat abgelaufen | [Internes TLS](../06000_Sicherheit/06004_InternalTls.md#fehlersuche), [Traefik](../04000_Plattform/04007_TraefikConfig.md#fehlersuche) |
 | `404 page not found` oder Redirect-Schleife | Ingress, Traefik-Konfiguration | [Traefik](../04000_Plattform/04007_TraefikConfig.md#fehlersuche) |
 | `192.168.178.200` antwortet nicht | MetalLB | [MetalLB](../04000_Plattform/04005_Metallb.md#fehlersuche) |
@@ -56,7 +56,7 @@ kubectl -n argocd get applications.argoproj.io | grep -v 'Synced.*Healthy'
 | Pod erreicht anderen Namespace nicht (Timeout) | NetworkPolicy | [Network Policies](../06000_Sicherheit/06003_NetworkPolicies.md#fehlersuche) |
 | VPN, Subnet-Routen, Tailscale-Login | Auth-Key, ACL, Dienst | [Tailscale](../05000_Netzwerk/05002_Tailscale.md#troubleshooting), [WireGuard-Backup](../05000_Netzwerk/05003_WireguardBackup.md#troubleshooting) |
 | Ports, wer lauscht wo | Port-Übersicht | [Ports](../05000_Netzwerk/05005_PortUebersicht.md#fehlersuche) |
-| Werbung blockiert oder DNS-Probleme durch Pi-hole | Blocklisten, Update | [Pi-hole](../05000_Netzwerk/05004_Pihole.md#5-troubleshooting), [Incident 50020](../08000_Incidents/08003_PiholeUpdateDnsDeadlock.md) |
+| Werbung blockiert oder DNS-Probleme durch Pi-hole | Blocklisten, Update | [Pi-hole](../02000_Tech/02b00_Netzdienste/02b01_Pihole/index.md#5-troubleshooting), [Incident 50020](../08000_Incidents/08003_PiholeUpdateDnsDeadlock.md) |
 
 ### Alarme, Monitoring und Logs
 
@@ -123,7 +123,7 @@ kubectl -n argocd get applications.argoproj.io | grep -v 'Synced.*Healthy'
 | Garage | [02005_Garage](../02000_Tech/02900_Admin/02904_Garage/index.md#fehlersuche) |
 | ntfy | [02014_Ntfy](../02000_Tech/02300_Benachrichtigung/02301_Ntfy/index.md#troubleshooting) |
 | ntfy-bridge | [02015_NtfyBridge](../02000_Tech/02300_Benachrichtigung/02302_NtfyBridge/index.md#fehlersuche) |
-| lldap | [06006_Lldap](../06000_Sicherheit/06006_Lldap.md#troubleshooting) |
+| lldap | [02906_Lldap](../02000_Tech/02900_Admin/02906_Lldap/index.md#troubleshooting) |
 | Beispiel-Apps (demo-app, whoami) | [04008_BeispielApps](../04000_Plattform/04008_BeispielApps.md#fehlersuche) |
 
 ### Hosts und Provisionierung (capulus-ansible)

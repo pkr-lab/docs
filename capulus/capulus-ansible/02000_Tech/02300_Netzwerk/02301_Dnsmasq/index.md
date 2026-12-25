@@ -59,7 +59,7 @@ resolvectl status
 | `dnsmasq` startet nicht | Konfigurationsfehler oder Port 53 belegt (zum Beispiel `systemd-resolved` oder libvirt-dnsmasq) | `sudo dnsmasq --test`, `sudo ss -ulnp \| grep :53`, [libvirt_host](../../../00000_Hardware/00300_Server/00303_LibvirtHost/index.md) (Snippet entschärft) |
 | `*.homeserver` löst nicht auf | Wildcard-Eintrag (`address=/homeserver/<ip>`) fehlt oder PROD-Host nicht in `dnsmasq_prod_vm_hosts` | Variablen prüfen, `make dnsmasq`, [DNS](../../../../capulus-core/05000_Netzwerk/05001_DnsArchitecture.md#fehlersuche) |
 | Host selbst löst nichts auf | `systemd-resolved` zeigt nicht auf dnsmasq oder UFW blockiert Loopback-DNS | `resolvectl status`, Abschnitt „UFW blockierte Loopback-DNS“ in der DNS-Doku |
-| Cluster löst Namen nicht auf | Weiterleitung aus CoreDNS | [CoreDNS-Erweiterung](../../../../capulus-core/05000_Netzwerk/05007_CorednsCustom.md#fehlersuche) |
+| Cluster löst Namen nicht auf | Weiterleitung aus CoreDNS | [CoreDNS-Erweiterung](../../../../capulus-core/02000_Tech/02b00_Netzdienste/02b02_CorednsCustom/index.md#fehlersuche) |
 
 Allgemeine Fehlersuche: [Host-Troubleshooting](../../../04000_Betriebssystem/04005_Troubleshooting.md), [zentrale Fehlersuche](../../../../capulus-core/00000_Hardware/00004_TroubleshootingZentral.md).
 

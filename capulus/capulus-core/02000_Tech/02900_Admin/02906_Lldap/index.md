@@ -1,5 +1,7 @@
 # lldap — Nutzer-/Gruppenverwaltung
 
+> **Cluster:** TECH · Ordner `argocd/apps/tech/lldap/` · URL `https://lldap.tech.homeserver`. `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
+
 [lldap](https://github.com/lldap/lldap) ist ein leichtgewichtiger
 LDAP-Server (SQLite, ein Container, eigene Web-UI). Er war die Nutzerquelle
 für Authentik (ursprünglich für Authelia aufgesetzt).
@@ -59,7 +61,7 @@ Login über die Web-UI ändern.**
 ## 2. Manuelles Setup über die Web-UI
 
 Bewusst **kein** deklarativer Bootstrap-Job (siehe Rückfrage/Entscheidung
-in [0a001_AutheliaSso.md](../0a000_Planung/0a001_AutheliaSso.md)) — lldaps
+in [0a001_AutheliaSso.md](../../../0a000_Planung/0a001_AutheliaSso.md)) — lldaps
 `bootstrap.sh` bräuchte einen root-laufenden Einmal-Job mit `curl`/`jq`/`jo`,
 das ist für 5 Nutzer mehr Infrastruktur als nötig. Stattdessen: einmaliges
 manuelles Setup, gleiches Muster wie der "Erster Start" bei Uptime

@@ -330,7 +330,7 @@ Dienste für Endgeräte: die Geräteverwaltung (MDM) der Vereins-iPads und die A
 
 #### 02900 — Admin
 
-Werkzeuge für die Administration: Kubernetes-Dashboard (Headlamp), Secrets im Browser versiegeln (kubeseal-webgui), Passwort-Manager (Vaultwarden) und der S3-Speicher (Garage) für Argo Workflows. Übersicht: [02900_Admin/index.md](02000_Tech/02900_Admin/index.md).
+Werkzeuge für die Administration: Kubernetes-Dashboard (Headlamp), Secrets im Browser versiegeln (kubeseal-webgui), Passwort-Manager (Vaultwarden), der S3-Speicher (Garage) für Argo Workflows, die Web-Oberfläche für. Übersicht: [02900_Admin/index.md](02000_Tech/02900_Admin/index.md).
 
 | Dokument | Cluster | Inhalt |
 |---|---|---|
@@ -338,6 +338,8 @@ Werkzeuge für die Administration: Kubernetes-Dashboard (Headlamp), Secrets im B
 | [kubeseal-webgui](02000_Tech/02900_Admin/02902_KubesealWebgui/index.md) | TECH | Secrets im Browser versiegeln (Zertifikat des TECH-Controllers) |
 | [Vaultwarden](02000_Tech/02900_Admin/02903_Vaultwarden/index.md) | TECH | Bitwarden-kompatibler Passwort-Manager für Browser/Mobile-Clients |
 | [Garage](02000_Tech/02900_Admin/02904_Garage/index.md) | TECH | S3-Speicher für Argo Workflows (Bucket `argo-artifacts`) |
+| [Semaphore UI — Ansible-Playbooks per Klick im Browser](02000_Tech/02900_Admin/02905_Semaphore/index.md) | TECH | Semaphore ist eine Web-Oberfläche, die das Ansible-Repo klont, ein Playbook gegen ein Inventory ausführt und das Live-Log im Browser zeigt. |
+| [lldap](02000_Tech/02900_Admin/02906_Lldap/index.md) | TECH | Nutzer- und Gruppenverwaltung (LDAP) |
 
 #### 02a00 — Entfernt
 
@@ -346,6 +348,15 @@ Dienste, die aus dem Repo gelöscht wurden. Ihre Doku bleibt als Historie erhalt
 | Dokument | Cluster | Inhalt |
 |---|---|---|
 | [pacman — Besuchertracking](02000_Tech/02a00_Entfernt/02a01_Pacman/index.md) | TECH | IP/GeoIP-Besucher-Tracking-Demo für die IT-Security-Schulung. Weitere Seiten: [pacman](02000_Tech/02a00_Entfernt/02a01_Pacman/00001_Komponente.md). |
+
+#### 02b00 — Netzdienste
+
+Dienste rund um die Namensauflösung: Pi-hole filtert Werbung und Tracking auf DNS-Ebene, die CoreDNS-Erweiterung macht die interne Zone `*.homeserver` für Pods auflösbar. Übersicht: [02b00_Netzdienste/index.md](02000_Tech/02b00_Netzdienste/index.md).
+
+| Dokument | Cluster | Inhalt |
+|---|---|---|
+| [Pi-hole](02000_Tech/02b00_Netzdienste/02b01_Pihole/index.md) | TECH | Netzwerkweites Werbeblocking als DNS-Filter vor der Fritz!Box — kein Router-Eingriff nötig |
+| [CoreDNS-Erweiterung](02000_Tech/02b00_Netzdienste/02b02_CorednsCustom/index.md) | TECH | `*.homeserver` im Cluster auflösen: Weiterleitung an dnsmasq |
 
 ### 03 — Entw — ENTW-Cluster und Promotion (`03000_Entw/`)
 
@@ -377,10 +388,8 @@ Dienste, die aus dem Repo gelöscht wurden. Ihre Doku bleibt als Historie erhalt
 | [DNS-Architektur](05000_Netzwerk/05001_DnsArchitecture.md) | Warum der Home-Server NICHT dein LAN-DNS ist |
 | [Tailscale-VPN](05000_Netzwerk/05002_Tailscale.md) | Auth-Keys, MagicDNS, Subnet-Routes |
 | [WireGuard-Backup](05000_Netzwerk/05003_WireguardBackup.md) | Notfall-Tunnel für den Fall, dass die Tailscale-Control-Plane ausfällt |
-| [Pi-hole](05000_Netzwerk/05004_Pihole.md) | Netzwerkweites Werbeblocking als DNS-Filter vor der Fritz!Box — kein Router-Eingriff nötig |
 | [Port-Übersicht](05000_Netzwerk/05005_PortUebersicht.md) | Interner Service-Port, LAN- und externe Erreichbarkeit für jede App |
 | [Domain-Tiers](05000_Netzwerk/05006_DomainTiers.md) | dev/tech/prod-URL-Konvention (`app.tier.homeserver`), Tier vs. Cluster im DNS, externe Hosts, Cross-App-Referenzen |
-| [CoreDNS-Erweiterung](05000_Netzwerk/05007_CorednsCustom.md) | `*.homeserver` im Cluster auflösen: Weiterleitung an dnsmasq |
 | [Cloudflare Tunnel — Setup](05000_Netzwerk/05008_CloudflareTunnel.md) | Externe Erreichbarkeit ohne VPN: Konzept, zwei Tunnel (TECH/PROD), Tunnel-Einrichtung, Absicherung |
 | [Cloudflare Tunnel — Deploy](05000_Netzwerk/05009_CloudflareDeploy.md) | Rollout, neuen Dienst freigeben, Rotation, Troubleshooting |
 
@@ -393,7 +402,6 @@ Dienste, die aus dem Repo gelöscht wurden. Ihre Doku bleibt als Historie erhalt
 | [Cluster-NetworkPolicies](06000_Sicherheit/06003_NetworkPolicies.md) | NetworkPolicies je Namespace, Default-Deny + explizite Ausnahmen (Härtung Phase 3) |
 | [Internes TLS](06000_Sicherheit/06004_InternalTls.md) | cert-manager + eigene CA für HTTPS auf `*.homeserver`, PROD mit eigener Intermediate-CA (Härtung Phase 5) |
 | [Secrets-Rotation-Checkliste](06000_Sicherheit/06005_SecretsRotation.md) | Checkliste zur regelmäßigen Rotation aller Cluster-Secrets (Härtung Phase 7) |
-| [lldap](06000_Sicherheit/06006_Lldap.md) | Nutzer- und Gruppenverwaltung (LDAP) |
 | [CodeQL, Dependabot, Security-Issues](06000_Sicherheit/06007_CodeqlDependabot.md) | Code-Scanning, Fix-PRs für verwundbare Abhängigkeiten, automatische Security-Issues, Vergleich mit Open-Source-Alternativen (Härtung Phase 10) |
 
 ### 07 — CI/CD (`07000_CiCd/`)
