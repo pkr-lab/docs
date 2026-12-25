@@ -1,5 +1,7 @@
 # Öffentliches Teilen (Immich/Nextcloud) ohne Gast-Accounts
 
+> **Status:** geplant, nicht umgesetzt. Recherchierter Stand mit mehreren Optionen, Authelia und Authentik sind inzwischen entfernt (siehe Hinweis darunter).
+
 > **Historischer Kontext (Stand nach Ablösung von Authelia durch Authentik;
 > Authentik ist im Oktober 2026 ebenfalls entfernt worden):**
 > Authelia wurde vollständig entfernt, dieses Doc bleibt als

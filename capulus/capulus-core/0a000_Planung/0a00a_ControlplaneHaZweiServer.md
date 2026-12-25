@@ -117,7 +117,7 @@ Die Rolle `k3s` bekommt die Modi `init` und `join` ([k3s](../../capulus-ansible/
 
 **Mit zwei Mitgliedern ist die API bei jedem Neustart eines Servers kurz weg**, nicht nur bei Ausfällen. Die Pods laufen weiter, `kubectl` antwortet erst wieder, wenn beide Server laufen.
 
-#### Voraussetzungen (vor dem Wartungsfenster)
+**Voraussetzungen (vor dem Wartungsfenster)**
 
 1. **PV-Inventur.** Der Node `worker-0` verschwindet, jede gebundene `local-path`-PV mit Affinität auf `worker-0` wäre danach verwaist. Auf controlplane-0:
    ```bash
@@ -134,7 +134,7 @@ Die Rolle `k3s` bekommt die Modi `init` und `join` ([k3s](../../capulus-ansible/
    ```
    Die Werte stehen in `group_vars/k3s_servers.yml` (`k3s_snapshot_copy_enabled`, `k3s_snapshot_nfs_server`, `k3s_snapshot_nfs_export`). Der Rsync-Aufruf kopiert ohne Eigentümer und Rechte, ein Export mit `root_squash` genügt.
 
-#### Ablauf
+**Ablauf**
 
 1. **Fenster ankündigen.** ntfy-Nachricht an `Home-Lab-System`. In Alertmanager (Grafana → Alerting → Silences) eine Silence für `alertname=worker-0Down` setzen, sonst ruft der Alarm-Anrufer an, sobald worker-0 abgeschaltet wird.
 2. **Backup auf controlplane-0** (k3s stoppen, damit `state.db` konsistent ist; die Pods laufen weiter):
@@ -204,7 +204,7 @@ Die Rolle `k3s` bekommt die Modi `init` und `join` ([k3s](../../capulus-ansible/
    Erwartet: `192.168.178.95`, `controlplane-0`, `controlplane-1` stehen in der Liste. (Ablauf bei der Umstellung: Secret löschen, `dynamic-cert.json` wegschieben, Neustart, ein bis zwei Minuten ohne API.) Erscheint nichts Neues, ist das Zertifikat nicht neu erzeugt worden: das TLS-Backup zurückspielen und den Fund melden, nicht wiederholen.
 10. **Aufräumen.** Alertmanager-Silence entfernen, ntfy-Nachricht „Wartung beendet“, PR für `ops/token-register.yaml` mergen.
 
-#### Rollback
+**Rollback**
 
 | Zeitpunkt | Vorgehen |
 |---|---|
@@ -213,7 +213,7 @@ Die Rolle `k3s` bekommt die Modi `init` und `join` ([k3s](../../capulus-ansible/
 | Nach dem Beitritt | Kein Weg zurück zu SQLite. Wiederherstellung aus einem etcd-Snapshot: k3s auf **beiden** Servern stoppen, auf controlplane-0 `sudo k3s server --cluster-reset --cluster-reset-restore-path=<Snapshot>`, k3s starten; auf controlplane-1 `sudo rm -rf /var/lib/rancher/k3s/server/db/` und starten |
 | Verlust eines Servers | Der verbleibende Server hat kein Quorum. Auf ihm `sudo systemctl stop k3s`, `sudo k3s server --cluster-reset`, starten. Der neue oder reparierte zweite Server tritt wie in Schritt 6 neu bei (vorher `kubectl delete node <name>`) |
 
-#### Updates und Upgrades danach
+**Updates und Upgrades danach**
 
 - `make k3s-servers-update-check` und `make k3s-servers-update` aktualisieren die Server nacheinander (apt, Neustart nur nach etcd-Prüfung). Nur von der Workstation, nicht in Semaphore.
 - `make k3s-upgrade-check` und `make k3s-upgrade` heben k3s auf `k3s_version`: erst controlplane-0, dann controlplane-1, dann die Agents. Die Version vorher in beiden `group_vars`-Dateien ändern.

@@ -10,6 +10,8 @@ selbst bleibt dabei komplett unerreichbar aus dem Internet** — genau die
 Entscheidung, die für `n8n.prod.homeserver` schon einmal bewusst getroffen
 wurde ([05005_PortUebersicht](../../../05000_Netzwerk/05005_PortUebersicht.md): n8n ist aus dem Cloudflare-Tunnel entfernt).
 
+---
+
 ## Warum dieser Umweg nötig ist
 
 Der direkte Weg — ALAMOS ruft `n8n.prod.homeserver` selbst auf — hat aus
@@ -30,6 +32,8 @@ Adresse, hinter der **nicht** n8n selbst hängt. `alamos-relay` ist genau
 diese Adresse — sie löst öffentlich auf einer Cloudflare-IP auf, PNA greift
 also nicht mehr, unabhängig davon, welche der beiden Alamos-Webhook-Varianten
 tatsächlich genutzt wird.
+
+---
 
 ## Architektur
 
@@ -58,6 +62,8 @@ bestehender n8n-Workflow alamos-einsatz-to-zammad.json
 Die Antwort von n8n (Status + Body) wird 1:1 an ALAMOS zurückgegeben, damit
 sich für Alamos nichts an der Rückmeldung ändert.
 
+---
+
 ## Warum ein eigener Namespace statt eines Pfads direkt an n8n
 
 Cloudflare Tunnel könnte theoretisch auch einen Pfad direkt zu n8n
@@ -69,6 +75,8 @@ treffen, nicht nur diesen einen Workflow. `alamos-relay` kennt dagegen
 keine Credentials, keine Zammad-Tokens, keine Workflows — es gibt dort
 nichts zu stehlen, und die NetworkPolicy verhindert jede Seitwärtsbewegung
 selbst im Worst Case.
+
+---
 
 ## Cluster-Komponente: Helm Chart `alamos-relay`
 
@@ -115,6 +123,8 @@ Wert committen/pushen **und** die neue vollständige URL in der
 Alamos-Webhook-Konfiguration nachtragen — bis dahin bekommt Alamos vom
 Relay nur noch 404 (siehe [Fehlerbehebung](#fehlerbehebung)).
 
+---
+
 ## Rollout (nach dem ersten Push)
 
 1. `git add`/`commit`/`push` — ArgoCD legt den Namespace `alamos-relay`
@@ -143,6 +153,8 @@ Relay nur noch 404 (siehe [Fehlerbehebung](#fehlerbehebung)).
    curl -s -o /dev/null -w "%{http_code}\n" https://alamos-relay-prod.pke-lab.de/relay/falsches-token   # erwartet: 404
    ```
 
+---
+
 ## Einrichtung
 
 1. [Token erzeugen](#token-erzeugenrotieren), Chart ausrollen, siehe oben.
@@ -158,6 +170,8 @@ Relay nur noch 404 (siehe [Fehlerbehebung](#fehlerbehebung)).
 4. Testauslösung wie in
    [02002_AlamosEinsatzZammad, Einrichtung Schritt 7](../02202_AlamosEinsatzZammad/index.md#einrichtung).
 
+---
+
 ## Fehlerbehebung
 
 | Symptom | Check |
@@ -168,6 +182,8 @@ Relay nur noch 404 (siehe [Fehlerbehebung](#fehlerbehebung)).
 | `alamos-relay-prod.pke-lab.de` löst nicht auf / liefert 404 von Cloudflare | Cloudflare-Tunnel-Wildcard-DNS prüfen (siehe [05008_CloudflareTunnel.md](../../../05000_Netzwerk/05008_CloudflareTunnel.md)) — `dig +short alamos-relay-prod.pke-lab.de` |
 | Forward kommt bei n8n nie an, Relay selbst loggt aber `200`-Antworten von n8n nicht | `kubectl -n n8n logs deploy/n8n` — Workflow überhaupt aktiv? Gleiche Checks wie in [02002_AlamosEinsatzZammad, Fehlerbehebung](../02202_AlamosEinsatzZammad/index.md#fehlerbehebung) |
 | Relay-Pod crasht mit "RELAY_TOKEN und N8N_TARGET_URL muessen gesetzt sein" | SealedSecret nicht entschlüsselt/nicht gefunden — `kubectl -n alamos-relay get secret alamos-relay-secrets` |
+
+---
 
 ## Relevante Links
 

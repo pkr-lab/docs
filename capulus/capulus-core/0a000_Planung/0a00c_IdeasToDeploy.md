@@ -1,5 +1,7 @@
 # Ideas to Deploy at a Later Point
 
+> **Status:** Ideensammlung, nichts davon ist umgesetzt oder verbindlich geplant.
+
 Ideensammlung für spätere Apps und Vorhaben. Nichts davon ist umgesetzt oder verbindlich geplant; was
 konkret wird, bekommt ein Doc unter [0a000_Planung/](./) (Konvention:
 [capulus-core/0b000_Projekt/0b001_TEMPLATE.md](../0b000_Projekt/0b001_TEMPLATE.md)) und einen Ordner unter `argocd/apps/entw/` zum Ausprobieren
@@ -27,7 +29,7 @@ und des ALAMOS-Handbuchs. Ausgangslage: Der Pi zeigt aktuell nur die AMweb-Seite
 selbst „weiß" nicht, ob gerade ein Alarm läuft, das steckt komplett in der AMweb-Seite (Cloud-Dienst der
 Alamos GmbH).
 
-#### 1. Kann der Pi den Alarmstatus über eine URL auslesen?
+**1. Kann der Pi den Alarmstatus über eine URL auslesen?**
 
 Ja — ALAMOS/AMweb bietet dafür mehrere serverseitige Schnittstellen. Sie sind im Alamos-Handbuch
 dokumentiert, das hinter einem Login liegt (der bestehende Alamos-Account genügt).
@@ -50,7 +52,7 @@ auf dem Pi. Der Webhook trägt den Alarmstatus dann in den Cluster, und der ohne
 Supervisor-Loop auf dem Pi (`banana-pi-kiosk-supervisor.sh.j2`) könnte parallel zum bestehenden
 `/heartbeat`-Call einen neuen `/alarm-status?station=X` abfragen.
 
-#### 2. Kann der Pi dann eine Audiodatei über den Aux-Ausgang abspielen?
+**2. Kann der Pi dann eine Audiodatei über den Aux-Ausgang abspielen?**
 
 Ja, technisch unproblematisch:
 
@@ -67,7 +69,7 @@ Ja, technisch unproblematisch:
   das). Dann braucht es evtl. gar keinen eigenen Webhook/Skript, sondern nur die Sicherheit, dass
   ALSA/Chromium-Audio auf den Aux-Ausgang statt HDMI geroutet ist.
 
-#### Empfehlung
+**Empfehlung**
 
 1. Zuerst in den AMweb-Seiteneinstellungen nachsehen, ob es eine eingebaute Alarmton-Option gibt. Falls ja, ist
    Schritt 2 (ALSA → Aux routen) schon die ganze Lösung.

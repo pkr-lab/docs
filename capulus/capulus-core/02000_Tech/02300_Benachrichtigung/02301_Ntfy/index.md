@@ -1,5 +1,7 @@
 # ntfy — Self-hosted Push-Notifications mit iOS-Support
 
+> **Cluster:** TECH · Ordner `argocd/apps/tech/ntfy/` · URL `https://ntfy.tech.homeserver` und `https://ntfy-tech.pke-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
+
 ntfy ist ein einfacher, selbst gehosteter Pub/Sub-Notification-Dienst. Er unterstützt **echte iOS-Push-Nachrichten** über Apple Push Notification Service (APNs), indem es Nachrichten über das ntfy.sh-Relay weiterleitet.
 
 ---

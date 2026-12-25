@@ -196,37 +196,181 @@ Die Apps je Cluster stehen in [capulus-core/04000_Plattform/04003_ArgocdProjects
 
 ## Dokumentation
 
-Alle Docs von capulus-core liegen in diesem Ordner, sortiert in Kategorie-Unterordner; Docs, die vor allem Host-Provisionierung betreffen, liegen unter [capulus-ansible](../capulus-ansible/index.md). Jede
-Datei trägt eine 5-stellige Hex-ID (erstes Zeichen = Kategorie) — Details
-und Konventionen für neue Docs: **[capulus-core/0b000_Projekt/0b001_TEMPLATE.md](0b000_Projekt/0b001_TEMPLATE.md)**.
-Neu hier? Der beste Einstieg ist der **[Architektur-Überblick](../capulus-ansible/04000_Betriebssystem/04002_Overview.md)**.
+Alle Docs von capulus-core liegen in diesem Ordner, gegliedert nach Bereichen (`AA000_Name`, `AA` = Bereich), große Bereiche zusätzlich in Gruppen (`AAG00_Name`). Docs, die vor allem Host-Provisionierung betreffen, liegen unter [capulus-ansible](../capulus-ansible/index.md) und stehen am Ende dieser Liste. Namensschema und Konventionen für neue Docs: **[0b001_TEMPLATE](0b000_Projekt/0b001_TEMPLATE.md)**. Neu hier? Der beste Einstieg ist der **[Architektur-Überblick](../capulus-ansible/04000_Betriebssystem/04002_Overview.md)**.
 
-### Betriebssystem & Grundlagen (`04000_Betriebssystem/`)
+### 00 — Hardware und Betrieb (`00000_Hardware/`)
 
 | Dokument | Inhalt |
 |---|---|
-| [Ubuntu-Server-Installation](../capulus-ansible/04000_Betriebssystem/04001_UbuntuServerInstall.md) | ISO, USB-Stick, Installer, erster Boot |
-| [Architektur-Überblick](../capulus-ansible/04000_Betriebssystem/04002_Overview.md) | Drei Cluster, Schichten, Traffic-Flows, App-Matrix, Ansible-Rollen |
-| [Voraussetzungen](../capulus-ansible/04000_Betriebssystem/04003_Prerequisites.md) | Was vor dem Ansible-Run nötig ist |
-| [Installationsleitfaden](../capulus-ansible/04000_Betriebssystem/04004_Installation.md) | Vollständiger Step-by-Step-Walkthrough |
-| [Troubleshooting](../capulus-ansible/04000_Betriebssystem/04005_Troubleshooting.md) | Diagnose-Playbook für häufige Probleme |
+| [NAS-Storage](00000_Hardware/00001_NasStorage.md) | NFS-StorageClass gegen die UGREEN NAS (RAID1), Migration einzelner Apps von local-path |
+| [NAS-Backup](00000_Hardware/00002_NasBackup.md) | Externe USB-Platte am NAS: regelmäßige restic-Backups von volume1 + volume2 |
+| [GitOps- und Backup-Alerts](00000_Hardware/00003_GitopsUndBackupAlerts.md) | Alerts auf ArgoCD-Gesundheit (Degraded, OutOfSync, hängender Sync) und auf CronJobs/Backups ohne Erfolg der letzten 30–36 h |
+| [Zentrale Fehlersuche](00000_Hardware/00004_TroubleshootingZentral.md) | Einstieg für alle Störungen: Symptom → richtige Anleitung, die ersten fünf Minuten, Übersicht aller Fehlersuche-Abschnitte |
+| [Postgres-Major-Upgrade](00000_Hardware/00005_PostgresMajorUpgrade.md) | Allgemeine Anleitung: Dump/Restore, Reihenfolge, Restore-Test, Rückweg |
+| [Vereinsheim-Windows-PC](00000_Hardware/00006_VereinsheimWindowsPcSteuerung.md) | Windows-PC am Standort: Online-Check und Herunterfahren |
 
-### Kubernetes & GitOps (`04000_Plattform/`)
+### 01 — Prod — Apps des PROD-Clusters (`01000_Prod/`)
+
+Der PROD-Cluster (`argocd/apps/prod`) betreibt die Anwendungen, die das Vereinsteam im Alltag nutzt. Betriebsdienste liegen in Tech, Tests und Vorabprüfung in Entw.
+Übersicht: [01000_Prod/index.md](01000_Prod/index.md).
+
+#### 01100 — Dateien
+
+Anwendungen, in denen Vereinsdaten liegen: Dateiablage und Kalender (Nextcloud), Fotos (Immich) und das Dokumentenarchiv (Paperless-ngx). Sie hängen alle an NAS-Speicher und Backup, siehe Hardware. Übersicht: [01100_Dateien/index.md](01000_Prod/01100_Dateien/index.md).
+
+| Dokument | Cluster | Inhalt |
+|---|---|---|
+| [Nextcloud](01000_Prod/01100_Dateien/01101_Nextcloud/index.md) | PROD | Datei-Sync, Kalender, Kontakte |
+| [Immich](01000_Prod/01100_Dateien/01102_Immich/index.md) | PROD | Foto-/Video-Backup vom Handy inkl. Gesichtserkennung, eigener NAS-Storage-Export |
+| [Paperless-ngx](01000_Prod/01100_Dateien/01103_PaperlessNgx/index.md) | PROD | Dokumentenmanagement mit OCR — Briefe, Rechnungen, Verträge scannen und durchsuchen |
+
+#### 01200 — Information
+
+Anwendungen, die Wissen und Informationen bereitstellen: das Wiki (Wiki.js, wird aus diesem Repo gespiegelt) und das Digital-Signage-System (Xibo) für die Infotafel im Vereinsheim. Übersicht: [01200_Information/index.md](01000_Prod/01200_Information/index.md).
+
+| Dokument | Cluster | Inhalt |
+|---|---|---|
+| [Wiki.js](01000_Prod/01200_Information/01201_Wikijs/index.md) | PROD | Team-Wiki, die Doku wird per [wiki-docs-sync](0b000_Projekt/0b006_WikiSync.md) automatisch gespiegelt |
+| [xibosignage](01000_Prod/01200_Information/01202_Xibosignage/index.md) | PROD | Xibo CMS + Bilder-Slideshow auf Raspberry Pi 3B+, n8n-Workflow für automatisches Einspielen |
+
+#### 01300 — Assistenz
+
+Der Chatbot Plaudi als eigenständige Anwendung. Entwicklerdoku liegt im Repo `chatbot`, hier steht nur der Betrieb im Cluster. Übersicht: [01300_Assistenz/index.md](01000_Prod/01300_Assistenz/index.md).
+
+| Dokument | Cluster | Inhalt |
+|---|---|---|
+| [Plaudi](01000_Prod/01300_Assistenz/01301_Plaudi/index.md) | PROD | Selbst gehosteter Chat mit Claude oder Ollama, Anmeldung per Passwort und Mail-Code, Mailversand über ticket-gate |
+
+### 02 — Tech — Apps des TECH-Clusters (`02000_Tech/`)
+
+Der TECH-Cluster (`argocd/apps/tech`) hält alles, was den Betrieb und die Vereinsorganisation automatisiert: Alarmierung, Benachrichtigung, Monitoring, Ticketsystem, Automatisierung (n8n), Geräteverwaltung und die.
+Übersicht: [02000_Tech/index.md](02000_Tech/index.md).
+
+#### 02100 — ISC
+
+Was ist der ISC? Das ISC ist das Online-Portal der DLRG (`https://dlrg.net`). Es ist in Apps gegliedert, z. B. „Personen“, „Seminar“, „News“ und die Urkunden-App für Abzeichen. Übersicht: [02100_Isc/index.md](02000_Tech/02100_Isc/index.md).
+
+| Dokument | Cluster | Inhalt |
+|---|---|---|
+| [ISC-Abzeichen-Bot](02000_Tech/02100_Isc/02101_IscAbzeichenBot/index.md) | TECH | Donnerstags 17:00–19:10 die am Tag abgenommenen Abzeichen per Mail melden (Playwright-RPA + n8n). Weitere Seiten: [isc-abzeichen-bot](02000_Tech/02100_Isc/02101_IscAbzeichenBot/00001_Komponente.md). |
+| [ISC-Anwesenheit-Bot](02000_Tech/02100_Isc/02102_IscAnwesenheitBot/index.md) | TECH | Donnerstags 16:00 Anwesenheiten je DLRG-Manager-ID zählen und an die Mitgliedschaft erinnern (Playwright-RPA + n8n). Weitere Seiten: [isc-anwesenheit-bot](02000_Tech/02100_Isc/02102_IscAnwesenheitBot/00001_Komponente.md). |
+| [ISC-Manager-Bot](02000_Tech/02100_Isc/02103_IscManagerBot/index.md) | TECH | Person aus SEWOBE ins ISC übertragen (Playwright-RPA mit eigenem TOTP), aufgerufen aus n8n, cluster-intern. Weitere Seiten: [isc-manager-bot](02000_Tech/02100_Isc/02103_IscManagerBot/00001_Komponente.md). |
+| [ISC-News-Bot](02000_Tech/02100_Isc/02104_IscNewsBot/index.md) | TECH | News im DLRG ISC per API anlegen (Playwright-RPA), aufgerufen aus n8n, cluster-intern. Weitere Seiten: [isc-news-bot](02000_Tech/02100_Isc/02104_IscNewsBot/00001_Komponente.md). |
+| [ISC-Rechnungs-Bot](02000_Tech/02100_Isc/02105_IscRechnungsBot/index.md) | TECH | Meldet offene Rechnungen kommender ISC-Seminare nach Teams, legt sie im Modus `active` an (Playwright, n8n). Weitere Seiten: [isc-rechnungs-bot](02000_Tech/02100_Isc/02105_IscRechnungsBot/00001_Komponente.md). |
+| [ISC-Auskunft-Bot](02000_Tech/02100_Isc/02106_IscAuskunftBot/index.md) | TECH | Schlägt zu Statusfragen aus Zammad den Anmeldestand im ISC nach, nur lesend (Playwright, n8n) |
+
+#### 02200 — Alarmierung
+
+Alles rund um Einsatzalarme der Ortsgruppe: Alarmmonitor-Kiosks (ALAMOS AMweb), der öffentliche Relay-Proxy für die ALAMOS-Webhooks, die Umsetzung eines Einsatzalarms in ein Zammad-Ticket und das NINA-Dashboard für. Übersicht: [02200_Alarmierung/index.md](02000_Tech/02200_Alarmierung/index.md).
+
+| Dokument | Cluster | Inhalt |
+|---|---|---|
+| [Alarmmonitor-Kiosks](02000_Tech/02200_Alarmierung/02201_AlamosApager/index.md) | TECH | Raspberry-Pi-Kiosks für ALAMOS AMweb, zentral verwaltet |
+| [ALAMOS-Einsatzalarm → Zammad](02000_Tech/02200_Alarmierung/02202_AlamosEinsatzZammad/index.md) | TECH | n8n-Workflow: Einsatzalarm wird zum Zammad-Ticket |
+| [ALAMOS-Webhook-Relay](02000_Tech/02200_Alarmierung/02203_AlamosRelay/index.md) | TECH | Öffentlicher Mini-Proxy vor n8n, damit ALAMOS den Einsatzalarm-Webhook erreicht, ohne n8n selbst öffentlich zu machen |
+| [NINA-Warnlage](02000_Tech/02200_Alarmierung/02204_NinaWarnlage/index.md) | TECH | Grafana: aktive NINA-Warnmeldungen (MoWaS, Katwarn, DWD, Hochwasser) je Landkreis für DLRG und Katastrophenschutz |
+
+#### 02300 — Benachrichtigung
+
+Wie der Cluster Menschen erreicht, wenn etwas kaputt ist: ntfy für Push-Nachrichten, die Bridge vom Alertmanager nach ntfy und der Telefon-Alarm (Anruf mit Sprachansage) bei schweren Ausfällen. Übersicht: [02300_Benachrichtigung/index.md](02000_Tech/02300_Benachrichtigung/index.md).
+
+| Dokument | Cluster | Inhalt |
+|---|---|---|
+| [ntfy iOS-Push](02000_Tech/02300_Benachrichtigung/02301_Ntfy/index.md) | TECH | Self-hosted ntfy mit iOS APNs-Relay |
+| [ntfy-bridge](02000_Tech/02300_Benachrichtigung/02302_NtfyBridge/index.md) | TECH | Alertmanager-Webhook → ntfy: Ablauf, Prioritäten, Fehlersuche |
+| [Telefon-Alarm](02000_Tech/02300_Benachrichtigung/02303_TelefonAlarm/index.md) | TECH | Anruf mit deutscher Sprachansage bei schweren Ausfällen (SIP über Linphone, baresip, Piper). Läuft als Pod in TECH, eine externe VM (Ansible-Rolle) ist vorbereitet |
+
+#### 02400 — Monitoring
+
+Überwachung des Clusters und der Geräte: VictoriaMetrics, Grafana und Alertmanager, zentrales Logging (VictoriaLogs), die Status-Seite Uptime Kuma sowie das Rhein-Dashboard (Pegel, Wetter, Schifffahrt) als. Übersicht: [02400_Monitoring/index.md](02000_Tech/02400_Monitoring/index.md).
+
+| Dokument | Cluster | Inhalt |
+|---|---|---|
+| [Monitoring](02000_Tech/02400_Monitoring/02401_Monitoring/index.md) | TECH | VictoriaMetrics, Grafana, Alertmanager, Regeln, Fehlersuche |
+| [Zentrales Logging](02000_Tech/02400_Monitoring/02402_Logging/index.md) | TECH | VictoriaLogs: journald aller Hosts und Pod-Logs an einem Ort |
+| [Uptime Kuma](02000_Tech/02400_Monitoring/02403_UptimeKuma/index.md) | TECH | Status-Seite und Alerting für alle Dienste |
+| [Rhein-Dashboard](02000_Tech/02400_Monitoring/02404_RheinDashboard/index.md) | TECH | Grafana: Pegelonline mit Nachbarstationen, Wettervorschau, ELWIS, Hochwasservorhersage RLP |
+
+#### 02500 — Support
+
+Hilfe für Vereinsmitglieder und Nutzer: das Ticketsystem Zammad und das Gate davor, das eine E-Mail-Bestätigung verlangt, bevor das Ticketformular erreichbar ist. Übersicht: [02500_Support/index.md](02000_Tech/02500_Support/index.md).
+
+| Dokument | Cluster | Inhalt |
+|---|---|---|
+| [Zammad](02000_Tech/02500_Support/02501_Zammad/index.md) | TECH | Helpdesk-/Ticket-System, u. a. Ziel für github-release-watcher-Benachrichtigungen |
+| [ticket-gate](02000_Tech/02500_Support/02502_TicketGate/index.md) | TECH | E-Mail-Bestätigung (6-stelliger Code) vor dem Ticketformular der Website, legt das Ticket erst danach in Zammad an |
+
+#### 02600 — Kommunikation
+
+Kommunikationskanäle des Vereins: Team-Chat (Mattermost), Instagram-Beiträge per Mail (n8n-Workflow) und Live-Streaming (MediaMTX). Übersicht: [02600_Kommunikation/index.md](02000_Tech/02600_Kommunikation/index.md).
+
+| Dokument | Cluster | Inhalt |
+|---|---|---|
+| [Mattermost — Team-Chat für das Vereinsteam](02000_Tech/02600_Kommunikation/02601_Mattermost/index.md) | TECH | Mattermost Team Edition für ein kleines Team (bis 20 Nutzer) im TECH-Cluster. Eigenes Chart mit eigenem PostgreSQL-Deployment. Dient als Chat und als Ziel für Benachrichtigungen aus n8n und Alertmanager. |
+| [Instagram-Post per Mail](02000_Tech/02600_Kommunikation/02602_InstagramPostPerMail/index.md) | TECH | n8n-Workflow: Mail mit JSON und Bildern wird zum Instagram-Beitrag (Graph API), Bilder kurz über einen einzelnen öffentlichen Pfad für Meta |
+| [MediaMTX Live-Streaming](02000_Tech/02600_Kommunikation/02603_Mediamtx/index.md) | TECH | RTMP/RTSP-Ingest → HLS, Publish- und Zuschauer-Autorisierung über mediamtx' eingebaute interne Benutzerverwaltung (HTTP Basic Auth) |
+
+#### 02700 — Automatisierung
+
+n8n ist die zentrale Automatisierung, die fast alle anderen Dienste miteinander verbindet. Ollama liefert dafür ein lokales Sprachmodell auf dem Desktop-PC, der per Wake-on-LAN geweckt wird. Übersicht: [02700_Automatisierung/index.md](02000_Tech/02700_Automatisierung/index.md).
+
+| Dokument | Cluster | Inhalt |
+|---|---|---|
+| [n8n](02000_Tech/02700_Automatisierung/02701_N8n/index.md) | TECH | Low-Code-Automatisierung — Dienste verknüpfen ohne Programmieren |
+| [Ollama](02000_Tech/02700_Automatisierung/02702_Ollama/index.md) | Desktop-PC | LLM auf dem Desktop-PC, per Wake-on-LAN geweckt (Aufruf aus n8n) |
+
+#### 02800 — Geräte
+
+Dienste für Endgeräte: die Geräteverwaltung (MDM) der Vereins-iPads und die API, die die iOS-App „Homeserver Dashboard“ speist (siehe capulus-ios). Übersicht: [02800_Geraete/index.md](02000_Tech/02800_Geraete/index.md).
+
+| Dokument | Cluster | Inhalt |
+|---|---|---|
+| [MDM für iPads](02000_Tech/02800_Geraete/02801_Mdm/index.md) | TECH | Eigener Apple-MDM-Server (NanoMDM, NanoDEP, SCEP) mit n8n-Automatisierung: Überblick, [Installation](02000_Tech/02800_Geraete/02801_Mdm/00001_Installation.md), [Apple-Setup](02000_Tech/02800_Geraete/02801_Mdm/00002_AppleSetup.md), [Automatisierung](02000_Tech/02800_Geraete/02801_Mdm/00003_Automatisierung.md), [Betrieb](02000_Tech/02800_Geraete/02801_Mdm/00004_Betrieb.md), [Sicherheit](02000_Tech/02800_Geraete/02801_Mdm/00005_Sicherheit.md). Weitere Seiten: [MDM — Installation und Deployment](02000_Tech/02800_Geraete/02801_Mdm/00001_Installation.md), [MDM — Apple-Setup (manuelle Checkliste)](02000_Tech/02800_Geraete/02801_Mdm/00002_AppleSetup.md), [MDM — Automatisierung mit n8n](02000_Tech/02800_Geraete/02801_Mdm/00003_Automatisierung.md), [MDM — Betrieb](02000_Tech/02800_Geraete/02801_Mdm/00004_Betrieb.md), [MDM — Sicherheit](02000_Tech/02800_Geraete/02801_Mdm/00005_Sicherheit.md). |
+| [Homeserver-Dashboard-API](02000_Tech/02800_Geraete/02802_CarplayApi/index.md) | TECH | Go/Gin-API + power-agent für die reine iOS-App Homeserver Dashboard (Metriken, Alerts, Status, Helligkeit, Wake/Shutdown). Weitere Seiten: [carplay-api](02000_Tech/02800_Geraete/02802_CarplayApi/00001_Komponente.md). |
+
+#### 02900 — Admin
+
+Werkzeuge für die Administration: Kubernetes-Dashboard (Headlamp), Secrets im Browser versiegeln (kubeseal-webgui), Passwort-Manager (Vaultwarden) und der S3-Speicher (Garage) für Argo Workflows. Übersicht: [02900_Admin/index.md](02000_Tech/02900_Admin/index.md).
+
+| Dokument | Cluster | Inhalt |
+|---|---|---|
+| [Headlamp](02000_Tech/02900_Admin/02901_Headlamp/index.md) | TECH | Kubernetes-Dashboard im Browser, Anmeldung mit kurzlebigem Lese-Token |
+| [kubeseal-webgui](02000_Tech/02900_Admin/02902_KubesealWebgui/index.md) | TECH | Secrets im Browser versiegeln (Zertifikat des TECH-Controllers) |
+| [Vaultwarden](02000_Tech/02900_Admin/02903_Vaultwarden/index.md) | TECH | Bitwarden-kompatibler Passwort-Manager für Browser/Mobile-Clients |
+| [Garage](02000_Tech/02900_Admin/02904_Garage/index.md) | TECH | S3-Speicher für Argo Workflows (Bucket `argo-artifacts`) |
+
+#### 02a00 — Entfernt
+
+Dienste, die aus dem Repo gelöscht wurden. Ihre Doku bleibt als Historie erhalten und ist nicht mehr Ist-Zustand. Übersicht: [02a00_Entfernt/index.md](02000_Tech/02a00_Entfernt/index.md).
+
+| Dokument | Cluster | Inhalt |
+|---|---|---|
+| [pacman — Besuchertracking](02000_Tech/02a00_Entfernt/02a01_Pacman/index.md) | TECH | IP/GeoIP-Besucher-Tracking-Demo für die IT-Security-Schulung. Weitere Seiten: [pacman](02000_Tech/02a00_Entfernt/02a01_Pacman/00001_Komponente.md). |
+
+### 03 — Entw — ENTW-Cluster und Promotion (`03000_Entw/`)
+
+| Dokument | Inhalt |
+|---|---|
+| [ENTW-ArgoCD](03000_Entw/03001_EntwArgocd.md) | Eigene ArgoCD-Instanz für ENTW, liest nur `argocd/apps/entw/`; neue App deployen, Rollout, Zugriff |
+| [argocd/apps/entw — Apps für den ENTW-Cluster](03000_Entw/03002_EntwApps.md) | Nur die ArgoCD-Instanz auf ENTW (`entw-vm`, 192.168.178.100) liest diesen Ordner, und zwar auf dem Branch `entw`. |
+| [ENTW → main Promotion](03000_Entw/03003_EntwPromotion.md) | Neue `entw`-Commits nach grüner CI als PR an `main`, `main` → `entw` per Sync-Workflow, Rulesets |
+
+### 04 — Plattform (`04000_Plattform/`)
 
 | Dokument | Inhalt |
 |---|---|
 | [k3s-Referenz](04000_Plattform/04001_K3s.md) | Config, kubectl-Cheatsheet, Upgrades |
 | [ArgoCD-GitOps](04000_Plattform/04002_Argocd.md) | Hub und ENTW-Instanz, App-Workflow je Cluster, CLI, Sync-Policies |
 | [ArgoCD-Projects](04000_Plattform/04003_ArgocdProjects.md) | Ein Projekt je Cluster (`tech`/`prod`/`entw`), ApplicationSets, neue App hinzufügen |
-| [Semaphore-UI](../capulus-ansible/02000_Tech/02100_Cluster/02103_Semaphore/index.md) | Web-UI zum Ausführen von Playbooks |
 | [Autoskalierung (HPA)](04000_Plattform/04004_HpaAutoscaling.md) | Welche Apps per HorizontalPodAutoscaler mitskalieren, welche bewusst nicht, und mit welchen Schwellenwerten |
-| [ENTW-ArgoCD](03000_Entw/03001_EntwArgocd.md) | Eigene ArgoCD-Instanz für ENTW, liest nur `argocd/apps/entw/`; neue App deployen, Rollout, Zugriff |
 | [MetalLB](04000_Plattform/04005_Metallb.md) | LoadBalancer-Adresse `192.168.178.200` für Traefik: von Hand installiert, Ist-Zustand, Neuaufbau, Auffälligkeiten |
 | [Sealed Secrets](04000_Plattform/04006_SealedSecrets.md) | Controller, Secrets versiegeln, Schlüssel sichern, Fehlersuche |
 | [Traefik-Konfiguration](04000_Plattform/04007_TraefikConfig.md) | HTTP→HTTPS-Weiterleitung, Metriken, Standard-Zertifikat (`TLSStore`) |
 | [Beispiel-Apps](04000_Plattform/04008_BeispielApps.md) | `demo-app` (Self-Heal-Demo) und `example-whoami` auf ENTW und PROD |
+| [App-Umzug mit Daten nach PROD](04000_Plattform/04009_BootstrapProdMigrations.md) | Runbook und Vorlage fuer den Umzug einer App samt Daten von TECH nach PROD. Stand 21.09.2026: die Apps paperless-ngx, wikijs, nextcloud, immich und xibosignage sind umgezogen, ihre TECH-Ordner sind entfernt. |
+| [PROD-Cluster im TECH-Hub](04000_Plattform/0400a_BootstrapProd.md) | Der PROD-Cluster (`prod-vm`, 192.168.178.99) hat keine eigene ArgoCD-Instanz: der ArgoCD-Hub auf TECH (`homeserver`) verwaltet ihn als registrierten Cluster `prod`. |
 
-### Netzwerk & DNS (`05000_Netzwerk/`)
+### 05 — Netzwerk (`05000_Netzwerk/`)
 
 | Dokument | Inhalt |
 |---|---|
@@ -237,29 +381,22 @@ Neu hier? Der beste Einstieg ist der **[Architektur-Überblick](../capulus-ansib
 | [Port-Übersicht](05000_Netzwerk/05005_PortUebersicht.md) | Interner Service-Port, LAN- und externe Erreichbarkeit für jede App |
 | [Domain-Tiers](05000_Netzwerk/05006_DomainTiers.md) | dev/tech/prod-URL-Konvention (`app.tier.homeserver`), Tier vs. Cluster im DNS, externe Hosts, Cross-App-Referenzen |
 | [CoreDNS-Erweiterung](05000_Netzwerk/05007_CorednsCustom.md) | `*.homeserver` im Cluster auflösen: Weiterleitung an dnsmasq |
+| [Cloudflare Tunnel — Setup](05000_Netzwerk/05008_CloudflareTunnel.md) | Externe Erreichbarkeit ohne VPN: Konzept, zwei Tunnel (TECH/PROD), Tunnel-Einrichtung, Absicherung |
+| [Cloudflare Tunnel — Deploy](05000_Netzwerk/05009_CloudflareDeploy.md) | Rollout, neuen Dienst freigeben, Rotation, Troubleshooting |
 
-### Sicherheit (`06000_Sicherheit/`)
+### 06 — Sicherheit (`06000_Sicherheit/`)
 
 | Dokument | Inhalt |
 |---|---|
 | [Incident-Report 12.08.2026](06000_Sicherheit/06001_Incident20260812.md) | Postmortem: ApplicationSet-Migration löschte versehentlich 32 Apps, Ursache + Gegenmaßnahmen |
 | [Security-Härtung — Roadmap](06000_Sicherheit/06002_SecurityHardeningRoadmap.md) | Phasenplan der Security-Härtung nach dem Incident vom 12.08.2026 |
-| [CrowdSec](../capulus-ansible/02000_Tech/02200_Sicherheit/02201_Crowdsec/index.md) | Brute-Force-Schutz für SSH und Traefik, Firewall-Bouncer, Whitelist für LAN/Tailnet |
 | [Cluster-NetworkPolicies](06000_Sicherheit/06003_NetworkPolicies.md) | NetworkPolicies je Namespace, Default-Deny + explizite Ausnahmen (Härtung Phase 3) |
 | [Internes TLS](06000_Sicherheit/06004_InternalTls.md) | cert-manager + eigene CA für HTTPS auf `*.homeserver`, PROD mit eigener Intermediate-CA (Härtung Phase 5) |
-| [Secrets-Encryption + Audit-Log](../capulus-ansible/02000_Tech/02200_Sicherheit/02204_SecretsEncryptionAuditLog/index.md) | k3s Secrets-at-Rest-Verschlüsselung + API-Audit-Log (Härtung Phase 4) |
 | [Secrets-Rotation-Checkliste](06000_Sicherheit/06005_SecretsRotation.md) | Checkliste zur regelmäßigen Rotation aller Cluster-Secrets (Härtung Phase 7) |
 | [lldap](06000_Sicherheit/06006_Lldap.md) | Nutzer- und Gruppenverwaltung (LDAP) |
 | [CodeQL, Dependabot, Security-Issues](06000_Sicherheit/06007_CodeqlDependabot.md) | Code-Scanning, Fix-PRs für verwundbare Abhängigkeiten, automatische Security-Issues, Vergleich mit Open-Source-Alternativen (Härtung Phase 10) |
 
-### Externe Erreichbarkeit (`05000_Netzwerk/`)
-
-| Dokument | Inhalt |
-|---|---|
-| [Cloudflare Tunnel — Setup](05000_Netzwerk/05008_CloudflareTunnel.md) | Externe Erreichbarkeit ohne VPN: Konzept, zwei Tunnel (TECH/PROD), Tunnel-Einrichtung, Absicherung |
-| [Cloudflare Tunnel — Deploy](05000_Netzwerk/05009_CloudflareDeploy.md) | Rollout, neuen Dienst freigeben, Rotation, Troubleshooting |
-
-### CI/CD & Automatisierung (`07000_CiCd/`)
+### 07 — CI/CD (`07000_CiCd/`)
 
 | Dokument | Inhalt |
 |---|---|
@@ -270,95 +407,12 @@ Neu hier? Der beste Einstieg ist der **[Architektur-Überblick](../capulus-ansib
 | [GitLab-Mirror](07000_CiCd/07005_GitlabMirror.md) | Vollspiegelung (alle Branches + Tags) zu GitLab als Redundanz für den Fall eines GitHub-Ausfalls |
 | [Workload-Images bauen](07000_CiCd/07006_BuildImages.md) | Eigene Workload-Images per GitHub Actions nach GHCR bauen (auf PRs als Probebuild) |
 | [CI-Pflicht-Gate](07000_CiCd/07007_CiLint.md) | `make lint`, kubeconform (Charts, Manifeste, Bootstrap), Go-Check und gitleaks auf jedem PR |
-| [ENTW → main Promotion](03000_Entw/03003_EntwPromotion.md) | Neue `entw`-Commits nach grüner CI als PR an `main`, `main` → `entw` per Sync-Workflow, Rulesets |
 | [Branch-Schutz `main`](07000_CiCd/07008_BranchSchutzMain.md) | Ruleset: `main` nur per Pull Request, vier CI-Jobs als Pflicht-Checks, Admin-Notausgang |
 | [Tailscale-Runner-PoC](07000_CiCd/07009_TailscaleRunnerPoc.md) | Diagnose: GitHub-Runner erreicht Hub- und ENTW-ArgoCD über Tailscale |
 | [Promotion-Kette](07000_CiCd/0700a_PromotionChain.md) | Versionen ENTW → TECH → PROD als PRs nach bestandenem Gesundheits-Gate (24 h ENTW, 2 h TECH), Smoke-Checks |
 | [Skripte und Workflows: Referenz](07000_CiCd/0700b_SkripteUndWorkflowsReferenz.md) | alle 20 Skripte und 15 Workflows mit Aufruf, Umgebung, Meldungen und Fehlerbildern |
 
-### Benachrichtigungen (`02000_Tech/`)
-
-| Dokument | Inhalt |
-|---|---|
-| [ntfy iOS-Push](02000_Tech/02300_Benachrichtigung/02301_Ntfy/index.md) | Self-hosted ntfy mit iOS APNs-Relay |
-| [Telefon-Alarm](02000_Tech/02300_Benachrichtigung/02303_TelefonAlarm/index.md) | Anruf mit deutscher Sprachansage bei schweren Ausfällen (SIP über Linphone, baresip, Piper). Läuft als Pod in TECH, eine externe VM (Ansible-Rolle) ist vorbereitet |
-| [ntfy-bridge](02000_Tech/02300_Benachrichtigung/02302_NtfyBridge/index.md) | Alertmanager-Webhook → ntfy: Ablauf, Prioritäten, Fehlersuche |
-
-### Betrieb & Hardware (`00000_Hardware/`)
-
-| Dokument | Inhalt |
-|---|---|
-| [NAS-Storage](00000_Hardware/00001_NasStorage.md) | NFS-StorageClass gegen die UGREEN NAS (RAID1), Migration einzelner Apps von local-path |
-| [NAS-Backup](00000_Hardware/00002_NasBackup.md) | Externe USB-Platte am NAS: regelmäßige restic-Backups von volume1 + volume2 |
-| [Cluster Power Manager](../capulus-ansible/00000_Hardware/00100_Energie/00101_ClusterPowerManager/index.md) | worker-0/worker-1 per Wake-on-LAN je nach Homeserver-Last automatisch dazu- und wieder abschalten |
-| [Nightly Worker Update](../capulus-ansible/00000_Hardware/00100_Energie/00103_NightlyWorkerUpdate/index.md) | worker-0/worker-1 nachts um 01:00 Uhr per Wake-on-LAN wecken, apt-Update fahren (max. 20 Min.), wieder herunterfahren |
-| [Drucker (CUPS)](../capulus-ansible/00000_Hardware/00300_Server/00305_Printer/index.md) | Samsung Xpress M2026 per USB am Homeserver, Freigabe im Heimnetz + Tailnet via IPP/AirPrint |
-| [GitOps- und Backup-Alerts](00000_Hardware/00003_GitopsUndBackupAlerts.md) | Alerts auf ArgoCD-Gesundheit (Degraded, OutOfSync, hängender Sync) und auf CronJobs/Backups ohne Erfolg der letzten 30–36 h |
-| [Postgres-Major-Upgrade](00000_Hardware/00005_PostgresMajorUpgrade.md) | Allgemeine Anleitung: Dump/Restore, Reihenfolge, Restore-Test, Rückweg |
-| [Hardware-Monitoring](../capulus-ansible/00000_Hardware/00300_Server/00302_HardwareMonitoring/index.md) | Grafana-Ordner "Hardware": Waben-Übersicht aller Server/VMs/NAS, Server-Detail (CPU, RAM, Netzwerk, Disk, Temp), Füllstand + S.M.A.R.T. |
-| [Zentrale Fehlersuche](00000_Hardware/00004_TroubleshootingZentral.md) | Einstieg für alle Störungen: Symptom → richtige Anleitung, die ersten fünf Minuten, Übersicht aller Fehlersuche-Abschnitte |
-
-### Apps & Workloads (`01000_Prod / 02000_Tech/`)
-
-Die Spalte *Cluster* zeigt, wo die App läuft (Ordner unter `argocd/apps/`).
-
-| Dokument | Cluster | Inhalt |
-|---|---|---|
-| [Zammad](02000_Tech/02500_Support/02501_Zammad/index.md) | TECH | Helpdesk-/Ticket-System, u. a. Ziel für github-release-watcher-Benachrichtigungen |
-| [Alarmmonitor-Kiosks](02000_Tech/02200_Alarmierung/02201_AlamosApager/index.md) | TECH | Raspberry-Pi-Kiosks für ALAMOS AMweb, zentral verwaltet |
-| [Vereinsheim-Alarmmonitor](../capulus-ansible/00000_Hardware/00200_Kiosks/00202_VereinsheimAlarmmonitor/index.md) | TECH | Banana-Pi-Kiosk fürs Vereinsheim, Alarmstatus-Anzeige + Heartbeat-Monitoring |
-| [Vereinsheim-Windows-PC](00000_Hardware/00006_VereinsheimWindowsPcSteuerung.md) | — | Windows-PC am Standort: Online-Check und Herunterfahren |
-| [Wiki.js](01000_Prod/01200_Information/01201_Wikijs/index.md) | PROD | Team-Wiki, die Doku wird per [wiki-docs-sync](0b000_Projekt/0b006_WikiSync.md) automatisch gespiegelt |
-| [MediaMTX Live-Streaming](02000_Tech/02600_Kommunikation/02603_Mediamtx/index.md) | TECH | RTMP/RTSP-Ingest → HLS, Publish- und Zuschauer-Autorisierung über mediamtx' eingebaute interne Benutzerverwaltung (HTTP Basic Auth) |
-| [Paperless-ngx](01000_Prod/01100_Dateien/01103_PaperlessNgx/index.md) | PROD | Dokumentenmanagement mit OCR — Briefe, Rechnungen, Verträge scannen und durchsuchen |
-| [n8n](02000_Tech/02700_Automatisierung/02701_N8n/index.md) | TECH | Low-Code-Automatisierung — Dienste verknüpfen ohne Programmieren |
-| [Uptime Kuma](02000_Tech/02400_Monitoring/02403_UptimeKuma/index.md) | TECH | Status-Seite und Alerting für alle Dienste |
-| [Rhein-Dashboard](02000_Tech/02400_Monitoring/02404_RheinDashboard/index.md) | TECH | Grafana: Pegelonline mit Nachbarstationen, Wettervorschau, ELWIS, Hochwasservorhersage RLP |
-| [NINA-Warnlage](02000_Tech/02200_Alarmierung/02204_NinaWarnlage/index.md) | TECH | Grafana: aktive NINA-Warnmeldungen (MoWaS, Katwarn, DWD, Hochwasser) je Landkreis für DLRG und Katastrophenschutz |
-| [Vaultwarden](02000_Tech/02900_Admin/02903_Vaultwarden/index.md) | TECH | Bitwarden-kompatibler Passwort-Manager für Browser/Mobile-Clients |
-| [Nextcloud](01000_Prod/01100_Dateien/01101_Nextcloud/index.md) | PROD | Datei-Sync, Kalender, Kontakte |
-| [Immich](01000_Prod/01100_Dateien/01102_Immich/index.md) | PROD | Foto-/Video-Backup vom Handy inkl. Gesichtserkennung, eigener NAS-Storage-Export |
-| [Homeserver-Dashboard-API](02000_Tech/02800_Geraete/02802_CarplayApi/index.md) | TECH | Go/Gin-API + power-agent für die reine iOS-App Homeserver Dashboard (Metriken, Alerts, Status, Helligkeit, Wake/Shutdown) |
-| [xibosignage](01000_Prod/01200_Information/01202_Xibosignage/index.md) | PROD | Xibo CMS + Bilder-Slideshow auf Raspberry Pi 3B+, n8n-Workflow für automatisches Einspielen |
-| [Infotafel-Kiosk](../capulus-ansible/00000_Hardware/00200_Kiosks/00201_InfotafelKiosk/index.md) | — | Raspberry-Pi-3-B+-Kiosk der Infotafel: Startablauf, Mauszeiger, lokaler Bilder-Cache |
-| [pacman — Besuchertracking](02000_Tech/02a00_Entfernt/02a01_Pacman/index.md) | TECH | IP/GeoIP-Besucher-Tracking-Demo für die IT-Security-Schulung |
-| [Ollama](02000_Tech/02700_Automatisierung/02702_Ollama/index.md) | Desktop-PC | LLM auf dem Desktop-PC, per Wake-on-LAN geweckt (Aufruf aus n8n) |
-| [ALAMOS-Einsatzalarm → Zammad](02000_Tech/02200_Alarmierung/02202_AlamosEinsatzZammad/index.md) | TECH | n8n-Workflow: Einsatzalarm wird zum Zammad-Ticket |
-| [ALAMOS-Webhook-Relay](02000_Tech/02200_Alarmierung/02203_AlamosRelay/index.md) | TECH | Öffentlicher Mini-Proxy vor n8n, damit ALAMOS den Einsatzalarm-Webhook erreicht, ohne n8n selbst öffentlich zu machen |
-| [ISC-News-Bot](02000_Tech/02100_Isc/02104_IscNewsBot/index.md) | TECH | News im DLRG ISC per API anlegen (Playwright-RPA), aufgerufen aus n8n, cluster-intern |
-| [ISC-Manager-Bot](02000_Tech/02100_Isc/02103_IscManagerBot/index.md) | TECH | Person aus SEWOBE ins ISC übertragen (Playwright-RPA mit eigenem TOTP), aufgerufen aus n8n, cluster-intern |
-| [Plaudi](01000_Prod/01300_Assistenz/01301_Plaudi/index.md) | PROD | Selbst gehosteter Chat mit Claude oder Ollama, Anmeldung per Passwort und Mail-Code, Mailversand über ticket-gate |
-| [Instagram-Post per Mail](02000_Tech/02600_Kommunikation/02602_InstagramPostPerMail/index.md) | TECH | n8n-Workflow: Mail mit JSON und Bildern wird zum Instagram-Beitrag (Graph API), Bilder kurz über einen einzelnen öffentlichen Pfad für Meta |
-| [ISC-Rechnungs-Bot](02000_Tech/02100_Isc/02105_IscRechnungsBot/index.md) | TECH | Meldet offene Rechnungen kommender ISC-Seminare nach Teams, legt sie im Modus `active` an (Playwright, n8n) |
-| [ISC-Auskunft-Bot](02000_Tech/02100_Isc/02106_IscAuskunftBot/index.md) | TECH | Schlägt zu Statusfragen aus Zammad den Anmeldestand im ISC nach, nur lesend (Playwright, n8n) |
-| [ISC-Abzeichen-Bot](02000_Tech/02100_Isc/02101_IscAbzeichenBot/index.md) | TECH | Donnerstags 17:00–19:10 die am Tag abgenommenen Abzeichen per Mail melden (Playwright-RPA + n8n) |
-| [ISC-Anwesenheit-Bot](02000_Tech/02100_Isc/02102_IscAnwesenheitBot/index.md) | TECH | Donnerstags 16:00 Anwesenheiten je DLRG-Manager-ID zählen und an die Mitgliedschaft erinnern (Playwright-RPA + n8n) |
-| [Zentrales Logging](02000_Tech/02400_Monitoring/02402_Logging/index.md) | TECH | VictoriaLogs: journald aller Hosts und Pod-Logs an einem Ort |
-| [Headlamp](02000_Tech/02900_Admin/02901_Headlamp/index.md) | TECH | Kubernetes-Dashboard im Browser, Anmeldung mit kurzlebigem Lese-Token |
-| [kubeseal-webgui](02000_Tech/02900_Admin/02902_KubesealWebgui/index.md) | TECH | Secrets im Browser versiegeln (Zertifikat des TECH-Controllers) |
-| [Garage](02000_Tech/02900_Admin/02904_Garage/index.md) | TECH | S3-Speicher für Argo Workflows (Bucket `argo-artifacts`) |
-| [Monitoring](02000_Tech/02400_Monitoring/02401_Monitoring/index.md) | TECH | VictoriaMetrics, Grafana, Alertmanager, Regeln, Fehlersuche |
-| [ticket-gate](02000_Tech/02500_Support/02502_TicketGate/index.md) | TECH | E-Mail-Bestätigung (6-stelliger Code) vor dem Ticketformular der Website, legt das Ticket erst danach in Zammad an |
-| [MDM für iPads](02000_Tech/02800_Geraete/02801_Mdm/index.md) | TECH | Eigener Apple-MDM-Server (NanoMDM, NanoDEP, SCEP) mit n8n-Automatisierung: Überblick, [Installation](02000_Tech/02800_Geraete/02801_Mdm/00001_Installation.md), [Apple-Setup](02000_Tech/02800_Geraete/02801_Mdm/00002_AppleSetup.md), [Automatisierung](02000_Tech/02800_Geraete/02801_Mdm/00003_Automatisierung.md), [Betrieb](02000_Tech/02800_Geraete/02801_Mdm/00004_Betrieb.md), [Sicherheit](02000_Tech/02800_Geraete/02801_Mdm/00005_Sicherheit.md) |
-
-### Planung (`0a000_Planung/`)
-
-Pläne und Analysen. Ein Doc trägt in seiner Statuszeile, wie weit es umgesetzt ist.
-
-| Dokument | Inhalt |
-|---|---|
-| [Authelia-SSO](0a000_Planung/0a001_AutheliaSso.md) | Ursprünglicher SSO-Plan mit Authelia, wieder abgelöst |
-| [Öffentliches Teilen ohne Gast-Accounts](0a000_Planung/0a002_OeffentlichesTeilenOhneAuthelia.md) | Immich/Nextcloud: Teilen von Inhalten ohne Gast-Accounts |
-| [Vereinsheim WoL + Router-VPN](0a000_Planung/0a003_VereinsheimWolRouterVpn.md) | Wake-on-LAN am Standort Vereinsheim, Router-VPN als Fallback |
-| [GitLab + Proxmox — Prüfung](0a000_Planung/0a004_GitlabHostingProxmoxPruefung.md) | Analyse: GitLab self-hosted und Proxmox als Hypervisor |
-| [Zammad-Kalender → Nextcloud](0a000_Planung/0a005_ZammadKalenderN8nNextcloudIosSync.md) | Kalendereinladung aus Zammad über n8n nach Nextcloud und iOS |
-| [GitHub-Repos versionieren](0a000_Planung/0a006_GithubReposVersionierung.md) | Versionierung für alle GitHub-Repos |
-| [Einsatz-Alarm per E-Mail](0a000_Planung/0a007_AlamosEinsatzEmailBenachrichtigung.md) | E-Mail mit den wichtigsten Einsatzdaten |
-| [Multi-Cluster ENTW/PROD/TECH](0a000_Planung/0a008_MultiClusterEntwProdTech.md) | Architektur und Umsetzungsplan der Drei-Cluster-Umstellung, Phasen und offene Punkte |
-| [Zwei Control-Planes im TECH-Cluster](0a000_Planung/0a00a_ControlplaneHaZweiServer.md) | Umstellung auf embedded etcd mit ControlPlane-0 und -1, ControlPlane-2 vorbereitet, Namensschema, Runbooks |
-| [Zammad-Chart 20 und neues Postgres](0a000_Planung/0a00b_ZammadChart20PostgresMigration.md) | Upgrade 16.4 → 20.0.2, Dump/Restore von Bitnami-PG 17 nach PG 18, Auto-Sync-Pause, Rollback |
-
-### Incidents (`08000_Incidents/`)
+### 08 — Incidents (`08000_Incidents/`)
 
 | Dokument | Inhalt |
 |---|---|
@@ -368,15 +422,16 @@ Pläne und Analysen. Ein Doc trägt in seiner Statuszeile, wie weit es umgesetzt
 | [Infotafel: altes Bildformat, keine neuen Bilder, Slides zu schnell übersprungen](08000_Incidents/08004_InfotafelAltesBildformatUndNasSync.md) | Vorfall vom 22.10.2026: fehlendes EDID, Tailscale-Routing zum NAS, Race Condition beim Bilder-Sync |
 | [Kernel 7.0.0-42 verweigert Signale in Containern, Zammad-Datenbank startet nicht](08000_Incidents/08005_Kernel7042ApparmorSignale.md) | Vorfall vom 05.11.2026: AppArmor verweigert Signale zwischen Prozessen eines Containers, Rollback auf Kernel 7.0.0-38, Prüfbefehle |
 
-### Hintergründe (`09000_Hintergruende/`)
+Security-Befunde und Audit: [08100_Security](08000_Incidents/08100_Security/index.md).
 
-Warum der Code so gebaut ist: Begründungen, Fallstricke und Vorfall-Regeln. Der Code selbst enthält keine Kommentare, was früher daneben stand, steht hier.
-Einstieg und Zuordnung von Dateien zu Docs: **[capulus-core/09000_Hintergruende/09001_Uebersicht.md](09000_Hintergruende/09001_Uebersicht.md)**.
+### 09 — Hintergründe (`09000_Hintergruende/`)
+
+Warum der Code so gebaut ist: Begründungen, Fallstricke und Vorfall-Regeln. Der Code selbst enthält keine Kommentare. Einstieg und Zuordnung von Dateien zu Docs: [09001_Uebersicht](09000_Hintergruende/09001_Uebersicht.md).
 
 | Dokument | Inhalt |
 |---|---|
+| [Hintergründe zum Code — Übersicht](09000_Hintergruende/09001_Uebersicht.md) | Der Code in diesem Repo (Ansible, Helm-Charts, Skripte, Workflows, iOS-App) enthält keine Kommentare. |
 | [Ansible: Hosts, VMs und Playbooks](09000_Hintergruende/09002_AnsibleHostsUndPlaybooks.md) | ENTW-/PROD-VM, `libvirt_host` (Bridge, dnsmasq-Snippet, Basis-Image), DNS der VMs, Worker-Playbooks, WireGuard-Notzugang |
-| [Ansible: Rollen](../capulus-ansible/09000_Hintergruende/09001_AnsibleRollen.md) | Kiosk-Geräte, Energie-Rollen, Watchdogs, vmagent, `journal_upload`, Semaphore-Rollen |
 | [ArgoCD, Bootstrap und SealedSecrets](09000_Hintergruende/09003_ArgocdUndBootstrap.md) | Bootstrap-Dateien, `ignoreDifferences`, PROD im Hub, Migrationen, Promotion-Konfiguration, Fallstricke beim Versiegeln |
 | [Helm-Charts im TECH-Cluster](09000_Hintergruende/09004_HelmChartsTech.md) | Gemeinsame Muster, Zertifikate und TLS, Traefik-Metriken, alle TECH-Apps |
 | [Helm-Charts im PROD-Cluster](09000_Hintergruende/09005_HelmChartsProd.md) | PROD-Kopien, Nextcloud, Immich, Wiki.js und wiki-docs-sync, Xibo, Paperless-ngx |
@@ -390,10 +445,57 @@ Einstieg und Zuordnung von Dateien zu Docs: **[capulus-core/09000_Hintergruende/
 | [MDM](09000_Hintergruende/0900d_Mdm.md) | Cloudflare und Geräte-Authentifizierung, SCEP-Image, Datenbank, NanoMDM-/NanoDEP-Fallstricke, n8n-Workflows |
 | [Mail-Router](09000_Hintergruende/0900e_MailRouter.md) | Verteilung des Posteingangs per n8n, Absender-, Token- und Ort-Prüfung, Regelreihenfolge, Rückweg |
 
-Komponenten-Seiten (früher Ordner-READMEs): [ENTW-Ordner](03000_Entw/03002_EntwApps.md) (ENTW-Ordner),
-[PROD im Hub](04000_Plattform/0400a_BootstrapProd.md) (PROD im Hub anbinden, Umzug mit Daten),
-[pacman](02000_Tech/02a00_Entfernt/02a01_Pacman/00001_Komponente.md), [carplay-api](02000_Tech/02800_Geraete/02802_CarplayApi/00001_Komponente.md),
-[capulus-ios](../capulus-ios/index.md) (iOS-App).
+### 0a — Planung (`0a000_Planung/`)
+
+Pläne und Analysen. Jedes Doc trägt in seiner Statuszeile, wie weit es umgesetzt ist.
+
+| Dokument | Inhalt |
+|---|---|
+| [Authelia-SSO](0a000_Planung/0a001_AutheliaSso.md) | Ursprünglicher SSO-Plan mit Authelia, wieder abgelöst |
+| [Öffentliches Teilen ohne Gast-Accounts](0a000_Planung/0a002_OeffentlichesTeilenOhneAuthelia.md) | Immich/Nextcloud: Teilen von Inhalten ohne Gast-Accounts |
+| [Vereinsheim WoL + Router-VPN](0a000_Planung/0a003_VereinsheimWolRouterVpn.md) | Wake-on-LAN am Standort Vereinsheim, Router-VPN als Fallback |
+| [GitLab + Proxmox — Prüfung](0a000_Planung/0a004_GitlabHostingProxmoxPruefung.md) | Analyse: GitLab self-hosted und Proxmox als Hypervisor |
+| [Zammad-Kalender → Nextcloud](0a000_Planung/0a005_ZammadKalenderN8nNextcloudIosSync.md) | Kalendereinladung aus Zammad über n8n nach Nextcloud und iOS |
+| [GitHub-Repos versionieren](0a000_Planung/0a006_GithubReposVersionierung.md) | Versionierung für alle GitHub-Repos |
+| [Einsatz-Alarm per E-Mail](0a000_Planung/0a007_AlamosEinsatzEmailBenachrichtigung.md) | E-Mail mit den wichtigsten Einsatzdaten |
+| [Multi-Cluster ENTW/PROD/TECH](0a000_Planung/0a008_MultiClusterEntwProdTech.md) | Architektur und Umsetzungsplan der Drei-Cluster-Umstellung, Phasen und offene Punkte |
+| [Standby-Cluster (HA-Paar) — automatische Ausfallübernahme und Token-Management](0a000_Planung/0a009_StandbyClusterHaPaar.md) | Architektur- und Rollout-Plan für einen zweiten, externen k3s-Cluster (Standby), der bei einem Ausfall des Hauptstandorts automatisch Vaultwarden, n8n, ntfy und Gotify samt Cloudflare-Tunnel und Tailscale übernimmt —. |
+| [Zwei Control-Planes im TECH-Cluster](0a000_Planung/0a00a_ControlplaneHaZweiServer.md) | Umstellung auf embedded etcd mit ControlPlane-0 und -1, ControlPlane-2 vorbereitet, Namensschema, Runbooks |
+| [Zammad-Chart 20 und neues Postgres](0a000_Planung/0a00b_ZammadChart20PostgresMigration.md) | Upgrade 16.4 → 20.0.2, Dump/Restore von Bitnami-PG 17 nach PG 18, Auto-Sync-Pause, Rollback |
+| [Ideas to Deploy at a Later Point](0a000_Planung/0a00c_IdeasToDeploy.md) | Ideensammlung für spätere Apps und Vorhaben. |
+
+### 0b — Projekt (`0b000_Projekt/`)
+
+| Dokument | Inhalt |
+|---|---|
+| [Doc-Template — wie ein neues Dokument aufgebaut wird](0b000_Projekt/0b001_TEMPLATE.md) | Diese Seite ist selbst kein Doc, sondern die Vorlage für neue Dateien unter `docs/`. |
+| [Installation](0b000_Projekt/0b002_Installation.md) | Diese Seite beschreibt, wie der Stack aus capulus-ansible und capulus-core von null aufgebaut wird. Die Voraussetzungen und der Host-Teil stehen ausführlich in der Doku von capulus-ansible. |
+| [Konfiguration](0b000_Projekt/0b003_Konfiguration.md) | Wo was konfiguriert wird, aufgeteilt nach Repo. Die Hostkonfiguration (Inventory, Variablen, Rollen) liegt in capulus-ansible, die Cluster-Konfiguration hier. |
+| [Nutzung](0b000_Projekt/0b004_Nutzung.md) | Typische Abläufe im Betrieb. Befehle für Hosts (Playbooks, `make …`) laufen im Verzeichnis von capulus-ansible. |
+| [Releases](0b000_Projekt/0b005_Releases.md) | Releases entstehen automatisch aus den Commit-Nachrichten. Der Prozess ist in allen Repos von pkr-lab gleich und läuft über die wiederverwendbaren Workflows im Repo pkr-lab/.github, beschrieben unter github-workflows. |
+| [Wiki-Sync (wiki-docs-sync)](0b000_Projekt/0b006_WikiSync.md) | Der Wiki-Sync spiegelt dieses Docs-Repo (`pkr-lab-docs`) nach Wiki.js im PROD-Cluster. Er läuft als CronJob alle 15 Minuten. Der Code liegt im Repo capulus-wiki-sync, das Helm-Chart in capulus-core. |
+
+### Host-Provisionierung (`../capulus-ansible/`)
+
+Rollen, Playbooks und Betriebssystem-Docs liegen im Projekt [capulus-ansible](../capulus-ansible/index.md).
+
+| Dokument | Inhalt |
+|---|---|
+| [Cluster Power Manager](../capulus-ansible/00000_Hardware/00100_Energie/00101_ClusterPowerManager/index.md) | worker-0/worker-1 per Wake-on-LAN je nach Homeserver-Last automatisch dazu- und wieder abschalten |
+| [Nightly Worker Update](../capulus-ansible/00000_Hardware/00100_Energie/00103_NightlyWorkerUpdate/index.md) | worker-0/worker-1 nachts um 01:00 Uhr per Wake-on-LAN wecken, apt-Update fahren (max. 20 Min.), wieder herunterfahren |
+| [Infotafel-Kiosk](../capulus-ansible/00000_Hardware/00200_Kiosks/00201_InfotafelKiosk/index.md) | Raspberry-Pi-3-B+-Kiosk der Infotafel: Startablauf, Mauszeiger, lokaler Bilder-Cache |
+| [Vereinsheim-Alarmmonitor](../capulus-ansible/00000_Hardware/00200_Kiosks/00202_VereinsheimAlarmmonitor/index.md) | Banana-Pi-Kiosk fürs Vereinsheim, Alarmstatus-Anzeige + Heartbeat-Monitoring |
+| [Hardware-Monitoring](../capulus-ansible/00000_Hardware/00300_Server/00302_HardwareMonitoring/index.md) | Grafana-Ordner "Hardware": Waben-Übersicht aller Server/VMs/NAS, Server-Detail (CPU, RAM, Netzwerk, Disk, Temp), Füllstand + S.M.A.R.T. |
+| [Drucker (CUPS)](../capulus-ansible/00000_Hardware/00300_Server/00305_Printer/index.md) | Samsung Xpress M2026 per USB am Homeserver, Freigabe im Heimnetz + Tailnet via IPP/AirPrint |
+| [Semaphore-UI](../capulus-ansible/02000_Tech/02100_Cluster/02103_Semaphore/index.md) | Web-UI zum Ausführen von Playbooks |
+| [CrowdSec](../capulus-ansible/02000_Tech/02200_Sicherheit/02201_Crowdsec/index.md) | Brute-Force-Schutz für SSH und Traefik, Firewall-Bouncer, Whitelist für LAN/Tailnet |
+| [Secrets-Encryption + Audit-Log](../capulus-ansible/02000_Tech/02200_Sicherheit/02204_SecretsEncryptionAuditLog/index.md) | k3s Secrets-at-Rest-Verschlüsselung + API-Audit-Log (Härtung Phase 4) |
+| [Ubuntu-Server-Installation](../capulus-ansible/04000_Betriebssystem/04001_UbuntuServerInstall.md) | ISO, USB-Stick, Installer, erster Boot |
+| [Architektur-Überblick](../capulus-ansible/04000_Betriebssystem/04002_Overview.md) | Drei Cluster, Schichten, Traffic-Flows, App-Matrix, Ansible-Rollen |
+| [Voraussetzungen](../capulus-ansible/04000_Betriebssystem/04003_Prerequisites.md) | Was vor dem Ansible-Run nötig ist |
+| [Installationsleitfaden](../capulus-ansible/04000_Betriebssystem/04004_Installation.md) | Vollständiger Step-by-Step-Walkthrough |
+| [Troubleshooting](../capulus-ansible/04000_Betriebssystem/04005_Troubleshooting.md) | Diagnose-Playbook für häufige Probleme |
+| [Ansible: Rollen](../capulus-ansible/09000_Hintergruende/09001_AnsibleRollen.md) | Kiosk-Geräte, Energie-Rollen, Watchdogs, vmagent, `journal_upload`, Semaphore-Rollen |
 
 ---
 

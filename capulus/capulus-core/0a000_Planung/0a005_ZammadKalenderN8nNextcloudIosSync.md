@@ -1,5 +1,7 @@
 # Planung: Zammad-Kalendereinladung → n8n → Nextcloud-Kalender (+ iOS-Sync)
 
+> **Status:** geplant, nicht umgesetzt. Die Frage, welche Zammad-Instanz gemeint ist, ist noch offen.
+
 Ziel: Kommt an `info@edv-kretzer.de` eine Kalendereinladung (E-Mail mit
 `.ics`-Anhang) an und landet dadurch als Ticket in Zammad, soll n8n den
 Termin automatisch in einen Nextcloud-Kalender eintragen — ohne manuellen

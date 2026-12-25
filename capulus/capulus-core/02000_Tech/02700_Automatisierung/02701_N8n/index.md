@@ -232,7 +232,7 @@ Ein reiner Datumsfilter (`since`/`until`) reicht nicht: Er geht nach dem Commit-
 
 Nicht erkannt wird nur ein Fast-Forward-Push alter Commits direkt auf `main`, ohne neueren Commit obendrauf.
 
-#### Credential
+### Credential
 
 `GitHub API (Release-Docs)` (Typ GitHub API): Fine-grained Token nur für `pkr-lab/docs` mit **Contents** und **Pull requests** (Read and write). Nach dem Import in allen Nodes auswählen, in denen sie steht (die ID `RELEASE-DOCS-GITHUB` im Repo ist ein Platzhalter).
 
@@ -242,7 +242,7 @@ Nicht erkannt wird nur ein Fast-Forward-Push alter Commits direkt auf `main`, oh
 | `Sammel: main laden`, `Sammel: Branch anlegen`, `Sammel: PR öffnen` | HTTP mit derselben Credential | der GitHub-Node kann weder Branches noch Pull Requests anlegen |
 | `Sammel: Repoliste laden`, `Sammel: Releases laden`, `Sammel: Commits laden`, `Sammel: Vergleich laden` | HTTP mit `GitHub PAT (Status-Schalter)` | der GitHub-Node kann weder Commit-Listen noch Vergleiche laden, Releases brauchen die Seitenschleife; die Repos sind öffentlich |
 
-#### Aufbau der Datei
+### Aufbau der Datei
 
 | Abschnitt | Inhalt |
 |---|---|
@@ -252,7 +252,7 @@ Nicht erkannt wird nur ein Fast-Forward-Push alter Commits direkt auf `main`, oh
 | `Änderungen je Repo` | KI-Stichpunkte, bis zu 60 Commits mit Link, Autor und PR, alle Versionen, Dependency-Zähler |
 | `Ohne Änderungen` | Repos ohne Commits im Zeitraum |
 
-#### Fehler beim Sammelrelease
+### Fehler beim Sammelrelease
 
 | Symptom | Ursache | Abhilfe |
 |---|---|---|
@@ -280,7 +280,7 @@ Alle Mails, die n8n an `peter.kretzer@dlrg.org` schickt, tragen diese Karte (Sta
 
 Stand 08.12.2026 (vorher kamen nur direkte `<p>` als Text an, jede Tabellenzeile als Fakt und jeder Link als Button). Andere Mails mit Tabellen-Layout (`padding:22px`) behandelt der Flow unverändert. Der Flow liest die Mail als XML. Ein nicht geschlossenes Tag (`<img>`, `<input>`) oder ein benanntes HTML-Entity außer `&amp;`, `&lt;`, `&gt;`, `&quot;` und `&nbsp;` lässt die Karte scheitern, dann postet er nur den Rohtext. Zeilenumbrüche deshalb genau als `<br>` schreiben, nicht `<br/>`. Für neue Meldungen mit viel Inhalt ist `teamsKarte` der einfachere Weg.
 
-#### Teams-Chats
+### Teams-Chats
 
 Teams hat keine zentrale Meldestelle mehr, die Meldungen sind nach Thema auf sieben Ziele verteilt. Publish setzt den Wert aus `teamsChat` als Feld `chat` in den Body des Power-Automate-Webhooks (`{"chat": "abzeichen", "type": "message", "attachments": [...]}`). Jeder Aufrufer trägt `teamsChat` in dem Node ein, der die Felder für Publish liefert (Set `… vorbereiten`, `Mail fuer Publisher` oder Code-Node `… bauen`).
 
@@ -300,7 +300,7 @@ Die Webhook-URL (neuer Flow, `cu/26`) steht im Node `An Teams senden` mit dem `s
 
 Der Rückfall per Mail (Webhook fehlgeschlagen) kennt kein `chat`, diese Mails postet die [Teams-Weiterleitung](#teams-weiterleitung-der-mails) wie bisher in den News-Chat.
 
-#### Wo n8n Mails verschickt
+### Wo n8n Mails verschickt
 
 Gesendet wird ausschließlich in `Publish: Benachrichtigung` (Node `HTML-Mail senden`, Credential `SMTP DLRG RPA`, von `rpa.pkr-service@andernach.dlrg.de` an `peter.kretzer@dlrg.org`). Alle Workflows rufen Publish nur noch auf, Layout und Teams-Karte entstehen dort. `isc-abzeichen-melden` nutzt `mailRoh` mit eigener, knapper `teamsKarte` ([02008_IscAbzeichenBot](../../02100_Isc/02101_IscAbzeichenBot/index.md#versand)).
 
@@ -310,7 +310,7 @@ Gesendet wird ausschließlich in `Publish: Benachrichtigung` (Node `HTML-Mail se
 | `mailLayout` (strukturierte Mail) | ALAMOS-Einsatzalarm, Banana-Pi-Ausfall, Status-Hinweis edv-kretzer.de, Infotafel herunterfahren, MDM-Auftrag per Mail, Pegel Rhein Andernach, ISC-Manager-Bot Neue Mitglieder, die KI-Mails der drei Zammad-Workflows (`zammad-tickets-verarbeiten`, `zammad-administration-mail-entwuerfe`, `zammad-ki-mail-formular`) | Publish baut Mail und Karte aus denselben Bausteinen |
 | `mailRoh` (fertiges HTML) | nur noch für Sonderfälle, bei gesetztem `teamsKarte` hängt Publish die Karte an | `teamsKarte` vom Aufrufer |
 
-#### Strukturierte Mail (`mailLayout`)
+### Strukturierte Mail (`mailLayout`)
 
 Die acht Mail-Bauer (`…-Mail bauen`) liefern nur Daten und rufen danach einmal `Publish: Benachrichtigung` auf (Set `Mail fuer Publisher` mit `mailRoh`/`mattermost`/`ntfy` auf `false`, danach der Aufruf, bei den Zammad-Workflows anstelle des früheren SMTP-Nodes). Die Ausgabe des Bauers:
 

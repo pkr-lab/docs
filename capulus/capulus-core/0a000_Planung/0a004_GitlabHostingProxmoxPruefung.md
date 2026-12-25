@@ -1,5 +1,7 @@
 # Prüfung: GitLab (self-hosted) + Proxmox als Hypervisor
 
+> **Status:** Prüfung abgeschlossen. Umgesetzt wurde die gestaffelte Variante ohne Proxmox, GitLab wurde nicht eingeführt (siehe Stand-Hinweis darunter).
+
 > **Stand-Hinweis (September 2026):** Die Proxmox-Ablehnung in Teil 2 ist teilweise überholt. Der
 > `homeserver` hat inzwischen ~61 GiB RAM, und der Trigger „zweiter, isolierter Cluster" ist real
 > geworden. Umgesetzt wurde die gestaffelte Variante **ohne Proxmox**: KVM/libvirt-VMs für PROD (auf dem
