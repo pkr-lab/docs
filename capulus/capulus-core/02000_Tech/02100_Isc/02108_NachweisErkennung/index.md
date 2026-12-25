@@ -68,7 +68,7 @@ Der Flow sendet die Dateien einer Person erst, wenn mindestens 11 Zertifikate, e
 | Ordner | `General/Seminarverwaltung/Seminare/Upload/<Jahr>/<Kursnummer> <Kursart>`, z. B. `2027/2027-CK01 Crashkurs`. Der Flow nimmt den Teil vor dem ersten Leerzeichen. 2026 hießen die Ordner noch nach der ISC-Seminarnummer (`2026-0004`) |
 | Datei | `Vorname_Nachname_<ursprünglicher Name>`, z. B. `Erika_Muster_Zertifikat (1).pdf` |
 
-Die Site ist die, in deren Bibliothek „Dokumente“ dieser Pfad liegt. Gesendet werden nur Ordner, deren Nummer in `Kurstermine` steht, also Crashkurse.
+Die Site ist die, in deren Bibliothek „Dokumente“ dieser Pfad liegt. Gesendet werden nur Ordner, deren Nummer in `Kurse` steht, also Crashkurse.
 
 Vorbereitung: In der Bibliothek eine Spalte `Versendet` (Ja/Nein, Standard **Nein**) anlegen.
 
@@ -77,7 +77,7 @@ Vorbereitung: In der Bibliothek eine Spalte `Versendet` (Ja/Nein, Standard **Nei
 | 1 | Wiederholung | alle 1 Stunde. Parallelität des Auslösers: 1 |
 | 2 | Variable initialisieren | `Anhaenge`, Typ Array |
 | 3 | SharePoint „Dateien abrufen (nur Eigenschaften)“ | Ordner `General/Seminarverwaltung/Seminare/Upload`, verschachtelte Elemente einschließen, Filter `Versendet eq 0`, Paginierung ein |
-| 4 | Verfassen `Kurstermine` | die Tabelle aus dem Abschnitt „Aufräum-Flow“ |
+| 4 | Verfassen `Kurse` | die Liste unter dieser Tabelle |
 | 5 | Array filtern `Kursdateien` | Von `value` aus Schritt 3, Bedingung A |
 | 6 | Auswählen `Schluessel` | Von: Ausgabe von Schritt 5, Textmodus, Ausdruck B |
 | 7 | Verfassen `Personen` | Ausdruck C |
@@ -90,10 +90,16 @@ Vorbereitung: In der Bibliothek eine Spalte `Versendet` (Ja/Nein, Standard **Nei
 | 8.6 | Ja: Outlook „E-Mail senden (V2)“ | an das Automations-Postfach, Betreff G, Anlagen auf „gesamtes Array“ umschalten: `Anhaenge` |
 | 8.7 | Ja: Auf alle anwenden (über 8.1) | SharePoint „Dateieigenschaften aktualisieren“, `ID` der Datei, `Versendet` = Ja |
 
+Liste `Kurse` (Stand ISC 25.12.2026, neue Kurse hier nachtragen):
+
+```json
+{ "2027-CK-Uni": true, "2027-CK01": true, "2027-CK02": true, "2027-CK03": true, "2027-CK04": true, "2027-CK05": true, "2027-CK06": true, "2027-CK07": true }
+```
+
 Bedingung A (erweiterter Modus):
 
 ```text
-@and(contains(outputs('Kurstermine'), first(split(split(item()?['{Path}'], '/')[sub(length(split(item()?['{Path}'], '/')), 2)], ' '))), greater(length(split(item()?['{FilenameWithExtension}'], '_')), 2))
+@and(contains(outputs('Kurse'), first(split(split(item()?['{Path}'], '/')[sub(length(split(item()?['{Path}'], '/')), 2)], ' '))), greater(length(split(item()?['{FilenameWithExtension}'], '_')), 2))
 ```
 
 Ausdruck B:
@@ -147,7 +153,7 @@ Grenzen:
 - Ein Zertifikat ohne „Zertifikat“ im Namen zählt nicht mit. Ein Erste-Hilfe-Nachweis, der „Zertifikat“ heißt, zählt als Theorie. In beiden Fällen kann die Person unvollständig bleiben.
 - Alle Dateien einer Person gehen in eine Mail. Die Größengrenze für Anhänge von Outlook und dem Postfach gilt für die Summe, große Fotos können sie sprengen.
 - Lädt jemand nach dem Versand etwas nach, geht es nicht von allein raus: bei den Dateien der Person `Versendet` zurücksetzen.
-- Unvollständige Uploads bleiben bis zum Kursbeginn liegen und werden dann gelöscht.
+- Unvollständige Uploads bleiben liegen, bis alle Dateien da sind.
 
 ### Postfach
 
@@ -155,24 +161,9 @@ Ordner `Nachweise` anlegen und per Mailregel die Mails mit Betreff `Nachweis |` 
 
 ### Aufräum-Flow in Power Automate
 
-Ein zweiter Flow läuft täglich:
+Ein zweiter Flow läuft täglich und löscht im Outlook des Flow-Kontos die Mails mit Betreff `Nachweis |`, erst aus „Gesendete Elemente“, dann aus „Gelöschte Elemente“. SharePoint fasst er nicht an.
 
-| Was | Einstellung |
-|---|---|
-| Originale in SharePoint, bereits gesendet (`Versendet` = Ja) | 7 Tage nach der letzten Änderung, also nach dem Versand |
-| Originale in SharePoint, unvollständig (`Versendet` = Nein) | ab dem ersten Kurstag laut Tabelle unten. Ordner ohne Eintrag werden **nicht** angefasst, weder hier noch bei den gesendeten Dateien |
-| Löschaktion | „HTTP-Anforderung an SharePoint senden“: `POST _api/web/GetFileByServerRelativeUrl('<Pfad>')` mit `X-HTTP-Method: DELETE` und `IF-MATCH: *`. Die Aktion „Datei löschen“ reicht nicht, sie legt die Datei für 93 Tage in den Papierkorb |
-| Gesendete Mails | Mails mit Betreff `Nachweis \|` aus „Gesendete Elemente“ und danach aus „Gelöschte Elemente“ löschen |
-
-Kurstermine für die Aktion „Verfassen“ (Stand ISC 25.12.2026, neue Kurse hier nachtragen):
-
-```json
-{ "2027-CK-Uni": "2027-01-22", "2027-CK01": "2027-02-26", "2027-CK02": "2027-03-12", "2027-CK03": "2027-04-23", "2027-CK04": "2027-05-21", "2027-CK05": "2027-09-24", "2027-CK06": "2027-10-22", "2027-CK07": "2027-11-12" }
-```
-
-**Nicht erfasst:** Prüfungs-, Kraul- und Erwachsenenschwimmkurse, DRS Gold und alle Ordner aus 2026. Dort wird nichts gesendet und nichts gelöscht.
-
-Den SharePoint-Teil zuerst nur auflisten lassen und den Ordnerfilter prüfen, dann das Löschen ergänzen. Mit einer Testdatei nachsehen, dass sie **nicht** im Papierkorb der Site landet. Gelöschte Originale lassen sich nicht zurückholen.
+**In SharePoint wird nichts gelöscht** (entschieden am 25.12.2026). Kein Flow und kein Workflow darf dort Dateien entfernen.
 
 ### Workflow
 
@@ -186,24 +177,22 @@ Den SharePoint-Teil zuerst nur auflisten lassen und den Ordnerfilter prüfen, da
 
 ## Löschen und Datenschutz
 
-Nachweise enthalten Namen, Geburtsdaten und teils Gesundheitsangaben. Vorgabe: nicht länger als 10 Tage speichern. Gelöscht wird nach 7 Tagen, als Puffer für ausgefallene Läufe. **Ausnahme (entschieden am 25.12.2026):** Unvollständige Uploads bleiben in SharePoint bis zum Kursbeginn, damit der Sammel-Flow alle Dateien zusammenbekommt.
+Nachweise enthalten Namen, Geburtsdaten und teils Gesundheitsangaben. Die Kopien außerhalb von SharePoint werden spätestens nach 7 Tagen gelöscht. **Die Originale in SharePoint bleiben liegen** (entschieden am 25.12.2026): Dort gilt keine Löschfrist, wer aufräumt, tut das von Hand.
 
 | Ort | Gelöscht | Durch |
 |---|---|---|
 | Arbeitsdateien im n8n-Pod | direkt nach der Umwandlung | Workflow |
 | n8n-Ausführungsdaten | werden nicht gespeichert | Workflow-Einstellungen |
+| SharePoint | nie automatisch | niemand |
 | Postfach, Ordner `Nachweise` | nach der Verarbeitung, spätestens nach 7 Tagen | Workflow |
-| SharePoint, gesendet | 7 Tage nach dem Versand, endgültig | Aufräum-Flow |
-| SharePoint, unvollständig | zum Kursbeginn, endgültig | Aufräum-Flow |
 | Outlook des Flow-Kontos | nach spätestens 1 Tag | Aufräum-Flow |
 
-**Nicht in unserer Hand**, die 10 Tage werden hier überschritten:
+**Nicht in unserer Hand**, hier liegen Kopien länger als 7 Tage:
 
 | Ort | Dauer | Abhilfe |
 |---|---|---|
 | Ausführungsverlauf von Power Automate | 28 Tage (Standard) | ein Admin kann ihn für Lösungs-Flows auf 7 Tage stellen |
 | Exchange „Wiederherstellbare Elemente“ | 14 Tage (Standard) | nur ein Admin |
-| Sicherungen von Microsoft für SharePoint | 14 Tage nach dem Löschen | keine |
 | Sicherungen beim Mailanbieter | nicht geprüft | beim Anbieter klären |
 
 Die Nachweise werden auf eigener Hardware gelesen. Der Absender wird nur anhand der Absenderadresse geprüft, die sich fälschen lässt. Eine untergeschobene Mail erzeugt nur eine Meldung. Die Teams-Meldung mit Namen und Nachweisart bleibt im Chat stehen.
