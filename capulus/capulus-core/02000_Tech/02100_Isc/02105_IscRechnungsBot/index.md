@@ -37,14 +37,29 @@ Nur Teilnehmende mit Rolle „Teilnehmender“ und Status „aktiv“.
 | Stand im ISC | Meldung |
 |---|---|
 | Verwalter = nein, Rechnung = nein, Gebühr zugeordnet | hätte Rechnung angelegt (mit Zahlungsziel) und bestätigt |
-| Verwalter = nein, Rechnung = nein, keine Gebühr | bitte prüfen |
+| Verwalter = nein, Rechnung = nein, keine Gebühr zugeordnet | hätte die [passende Gebühr](#gebühr-ohne-zuordnung) zugewiesen, Rechnung angelegt und bestätigt |
 | Verwalter = nein, Rechnung = ja, vor dem Meldeschluss | hätte bestätigt |
 | Verwalter = nein, Rechnung = ja, nach dem Meldeschluss | bitte prüfen (Fälligkeit) |
 | Verwalter = ja, Rechnung = nein, unbezahlt, Gebühr zugeordnet | hätte nur die Rechnung angelegt. Der Status bleibt, **den Versand prüft ein Mensch** |
-| Verwalter = ja, Rechnung = nein, unbezahlt, keine Gebühr | bitte prüfen |
+| Verwalter = ja, Rechnung = nein, unbezahlt, keine Gebühr zugeordnet | hätte die [passende Gebühr](#gebühr-ohne-zuordnung) zugewiesen und die Rechnung angelegt |
 | sonst | nichts |
 
 Da der Bot nichts ändert, erscheint ein offener Fall in jedem Lauf erneut, bis ihn jemand im ISC erledigt.
+
+### Gebühr ohne Zuordnung
+
+Ist einer Person keine Gebühr zugeordnet, wählt der Bot eine aus den Gebühren des Seminars (`src/gebuehr.ts`). Maßgeblich ist die **bei der Person angegebene Gliederung**.
+
+| Reihenfolge | Regel |
+|---|---|
+| 1 | Die Gebühr nennt die OG der Person, z. B. „DLRG Mayen-Koblenz“ für die OG Mayen (nicht für Koblenz). |
+| 2 | Gebühren mit `RL`, `EG`, `JET` oder `Einsatz…` im Namen (z. B. „RL/EG/JET OG Andernach“) gelten **nur in Einsatzseminaren**. |
+| 3 | Passt keine Gebühr oder ist keine Gliederung angegeben, gilt „Teilnahmegebühr“. |
+| sonst | Passen mehrere Gebühren oder fehlt eine eindeutige Teilnahmegebühr: bitte prüfen. |
+
+**Einsatzseminare** erkennt der Bot am Fachbereich, mit oder ohne Zusatz „(zentral)“: Boot, Einsatz, Fernerkundung, IuK, Katastrophenschutz, Medizin, Rettungshunde, Strömungsrettung, Tauchen, Wasserrettungsdienst. Alle anderen Fachbereiche zählen als Ausbildung.
+
+Gebühren **zuweisen** kann der Bot nicht. Im Modus `active` meldet er solche Fälle als „bitte prüfen: Gebühr … bitte im ISC zuordnen“.
 
 ### Zahlungsziel
 
@@ -64,7 +79,7 @@ Da der Bot nichts ändert, erscheint ein offener Fall in jedem Lauf erneut, bis 
 |---|---|---|
 | Im ISC | nichts | Zahlungsziel setzen, Rechnung anlegen, Status „Bestätigt durch Verwalter“ (entfällt, wenn schon bestätigt), Zahlungsziel zurücksetzen |
 | E-Mails | keine | Das ISC verschickt die **echte Rechnung** an die Teilnehmenden, dazu die Status-Mail (`STATUS_MAIL`) |
-| Browser | bricht alles außer `GET`/`HEAD` und jede URL mit `actionMain` ab (`src/nurlesen.ts`, `blockierteZugriffe`) | keine Sperre |
+| Browser | bricht alles außer `GET`/`HEAD`, jede URL mit `actionMain` und schreibende `action`-Aufrufe (`save…`, `delete…` u. ä.) ab (`src/nurlesen.ts`, `blockierteZugriffe`) | keine Sperre |
 | `stichtag` | erlaubt | `400` |
 | Meldung | „hätte …“ | „hat …“ |
 
@@ -90,7 +105,7 @@ Schutz im Modus `active`:
 | 2. Gliederung | Ziel-EDV `1002011` einstellen, im Modus `dry` danach Schreibsperre aktivieren | `WRONG_GLIEDERUNG` |
 | 3. Seminarliste | `/apps/seminar?page=planung`, Liste je Startjahr des Zeitfensters laden | `FORM_CHANGED` |
 | 4. Je Seminar | Teilnehmerliste, Meldeschluss, Beginn, Zahlungsziel, kostenfrei lesen | Fehler nur für dieses Seminar |
-| 5. Je offene Rechnung | Teilnehmerseite, Reiter Finanzen: Ist eine Gebühr zugeordnet? | Fehler nur für diesen Teilnehmer |
+| 5. Je offene Rechnung | Teilnehmerseite, Reiter Finanzen: Ist eine Gebühr zugeordnet, welche stehen zur Wahl? | Fehler nur für diesen Teilnehmer |
 | 6. Ausführen | nur `active`: je Teilnehmer neu lesen, schreiben, nachprüfen, am Ende des Seminars Zahlungsziel zurücksetzen | Fehler nur für diesen Teilnehmer |
 
 ---
