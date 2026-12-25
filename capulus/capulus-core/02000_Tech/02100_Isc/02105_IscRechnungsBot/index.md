@@ -28,22 +28,46 @@ Die NetworkPolicy erlaubt Eingang nur aus dem Namespace `n8n`, Ausgang nur zu DN
 
 ### Welche Seminare
 
-Alle Seminare mit **Beginn in 14 bis 400 Tagen** ab heute (`VORLAUF_TAGE`, `HORIZONT_TAGE`). Abgesagte, stornierte und gelöschte Seminare fallen weg. Geöffnet werden nur Seminare mit mindestens einer Anmeldung (ohne Warteliste), kostenfreie Seminare ergeben keine Aktion.
+Alle Seminare mit **Beginn von 14 Tagen zurück bis 400 Tage voraus** (`RUECKBLICK_TAGE`, `HORIZONT_TAGE`). Abgesagte, stornierte und gelöschte Seminare fallen weg. Geöffnet werden nur Seminare mit mindestens einer Anmeldung (ohne Warteliste), kostenfreie Seminare ergeben keine Aktion.
 
 ### Was er meldet
 
-Nur Teilnehmende mit Rolle „Teilnehmender“ und Status „aktiv“.
+Nur Personen mit Status „aktiv“ und Rolle „Teilnehmender“, „Mitglied DLRG Andernach e. V.“ oder „Einsatzgruppen-/JET-/Riegenleitermitglied“. Die Namen müssen genau übereinstimmen (`src/domain.ts`); wird eine Rolle im ISC umbenannt, muss die Liste angepasst werden.
 
 | Stand im ISC | Meldung |
 |---|---|
 | Verwalter = nein, Rechnung = nein, Gebühr zugeordnet | hätte Rechnung angelegt (mit Zahlungsziel) und bestätigt |
-| Verwalter = nein, Rechnung = nein, keine Gebühr | bitte prüfen |
+| Verwalter = nein, Rechnung = nein, keine Gebühr zugeordnet | hätte die [passende Gebühr](#gebühr-ohne-zuordnung) zugewiesen, Rechnung angelegt und bestätigt |
 | Verwalter = nein, Rechnung = ja, vor dem Meldeschluss | hätte bestätigt |
 | Verwalter = nein, Rechnung = ja, nach dem Meldeschluss | bitte prüfen (Fälligkeit) |
-| Verwalter = ja, Rechnung = nein, unbezahlt | bitte prüfen |
+| Verwalter = ja, Rechnung = nein, unbezahlt, Gebühr zugeordnet | hätte nur die Rechnung angelegt. Der Status bleibt, **den Versand prüft ein Mensch** |
+| Verwalter = ja, Rechnung = nein, unbezahlt, keine Gebühr zugeordnet | hätte die [passende Gebühr](#gebühr-ohne-zuordnung) zugewiesen und die Rechnung angelegt |
 | sonst | nichts |
 
 Da der Bot nichts ändert, erscheint ein offener Fall in jedem Lauf erneut, bis ihn jemand im ISC erledigt.
+
+### Gebühr ohne Zuordnung
+
+Eine im ISC schon zugeordnete Gebühr übernimmt der Bot immer. Ist keine zugeordnet:
+
+1. **Das Seminar hat Gebührenregeln im ISC** (Zuweisung „Regel“ oder „jedem“, `src/regeln.ts`): Es gelten nur diese. Der Bot wertet „jedem“, „Rolle“ und „wenn keine Regel greift“ aus. Bei anderen Regelarten, ohne Treffer oder bei mehreren Treffern meldet er „bitte prüfen“. „Wenn keine Regel greift“ gilt unabhängig von der Prüfreihenfolge erst, wenn keine Rollenregel passt.
+2. **Das Seminar weist nur von Hand zu:** Der Bot wählt nach der **bei der Person angegebenen Gliederung** (`src/gebuehr.ts`), auch wenn sie nicht bestätigt ist:
+
+**Gebühren für Einsatzkräfte** sind alle mit `RL`, `EG`, `JET`, `Einsatz…` oder `Riegenleit…` im Namen, z. B. „Einsatzgruppen-/JET/Riegenleitermitglied“. Sie bekommt nur, wer die **OG Andernach** in der Person stehen hat.
+
+| Person und Seminar | Ergebnis |
+|---|---|
+| OG Andernach, Einsatzseminar mit Gebühr für Einsatzkräfte | diese Gebühr |
+| OG Andernach, Ausbildungsseminar mit Gebühr für Einsatzkräfte | bitte prüfen: **manuell anlegen**, weil die Gliederung die Funktion nicht zeigt |
+| sonst: eine Gebühr nennt die OG der Person, z. B. „DLRG Mayen-Koblenz“ für Mayen (nicht für Koblenz) | diese Gebühr |
+| sonst, auch ohne Gliederung | „Teilnahmegebühr“ |
+| keine „Teilnahmegebühr“ vorhanden, Person nicht aus der OG Andernach oder ohne Gliederung | „Externe Teilnehmer*innen“ |
+| auch das fehlt und keine Gliederung angegeben | „Nichtmitglieder“ |
+| mehrere passende Gebühren oder keine eindeutige Teilnahmegebühr | bitte prüfen |
+
+**Einsatzseminare** erkennt der Bot am Fachbereich, mit oder ohne Zusatz „(zentral)“: Boot, Einsatz, Erste-Hilfe, Fernerkundung, IuK, Katastrophenschutz, Medizin, Rettungshunde, Strömungsrettung, Tauchen, Wasserrettungsdienst. Alle anderen Fachbereiche zählen als Ausbildung.
+
+Im Modus `active` ordnet der Bot die gewählte Gebühr über „Nur Gebühr zuordnen“ zu, prüft das auf der Teilnehmerseite und legt erst dann die Rechnung an. Im Modus `dry` meldet er sie nur. **Grenzen:** Die Gliederung stammt von der Person selbst. Wer sie nicht angibt, bekommt die Gebühr für Externe oder Nichtmitglieder, auch als Mitglied.
 
 ### Zahlungsziel
 
@@ -61,9 +85,9 @@ Da der Bot nichts ändert, erscheint ein offener Fall in jedem Lauf erneut, bis 
 
 | | `dry` (Standard) | `active` |
 |---|---|---|
-| Im ISC | nichts | Zahlungsziel setzen, Rechnung anlegen, Status „Bestätigt durch Verwalter“, Zahlungsziel zurücksetzen |
+| Im ISC | nichts | ggf. Gebühr zuordnen, Zahlungsziel setzen, Rechnung anlegen, Status „Bestätigt durch Verwalter“ (entfällt, wenn schon bestätigt), Zahlungsziel zurücksetzen |
 | E-Mails | keine | Das ISC verschickt die **echte Rechnung** an die Teilnehmenden, dazu die Status-Mail (`STATUS_MAIL`) |
-| Browser | bricht alles außer `GET`/`HEAD` und jede URL mit `actionMain` ab (`src/nurlesen.ts`, `blockierteZugriffe`) | keine Sperre |
+| Browser | bricht alles außer `GET`/`HEAD`, jede URL mit `actionMain` und jeden `action`-Aufruf ab, der nicht auf der Liste der Lese-Aktionen steht (`edit`, `list`, `offenetn`, `seminarAdminList`) (`src/nurlesen.ts`, `blockierteZugriffe`) | keine Sperre |
 | `stichtag` | erlaubt | `400` |
 | Meldung | „hätte …“ | „hat …“ |
 
@@ -89,7 +113,7 @@ Schutz im Modus `active`:
 | 2. Gliederung | Ziel-EDV `1002011` einstellen, im Modus `dry` danach Schreibsperre aktivieren | `WRONG_GLIEDERUNG` |
 | 3. Seminarliste | `/apps/seminar?page=planung`, Liste je Startjahr des Zeitfensters laden | `FORM_CHANGED` |
 | 4. Je Seminar | Teilnehmerliste, Meldeschluss, Beginn, Zahlungsziel, kostenfrei lesen | Fehler nur für dieses Seminar |
-| 5. Je offene Rechnung | Teilnehmerseite, Reiter Finanzen: Ist eine Gebühr zugeordnet? | Fehler nur für diesen Teilnehmer |
+| 5. Je offene Rechnung | Teilnehmerseite, Reiter Finanzen: Ist eine Gebühr zugeordnet, welche stehen zur Wahl? Ohne Zuordnung: Gebührenregeln des Seminars lesen | Fehler nur für diesen Teilnehmer |
 | 6. Ausführen | nur `active`: je Teilnehmer neu lesen, schreiben, nachprüfen, am Ende des Seminars Zahlungsziel zurücksetzen | Fehler nur für diesen Teilnehmer |
 
 ---
@@ -101,7 +125,7 @@ Schutz im Modus `active`:
 | `POST /lauf` | Lauf über alle Seminare im Zeitfenster, Body `{}` oder `{"stichtag":"JJJJ-MM-TT"}` |
 | `GET /healthz`, `GET /readyz` | ohne Token |
 
-`/lauf` verlangt `Authorization: Bearer <API_TOKEN>` und `Content-Type: application/json`. Die Antwort enthält `ok`, `von`, `bis`, `seminare[]` (je `titel`, `beginn`, `aktionen[]`), `zaehler`, `ohneAnmeldungen` und `blockierteZugriffe`. `aktion`: `rechnung_und_bestaetigung`, `bestaetigung`, `keine`, `manuell`. `ergebnis`: `geplant`, `ausgefuehrt`, `uebersprungen`, `manuell`, `fehler`.
+`/lauf` verlangt `Authorization: Bearer <API_TOKEN>` und `Content-Type: application/json`. Die Antwort enthält `ok`, `von`, `bis`, `seminare[]` (je `titel`, `beginn`, `aktionen[]`), `zaehler`, `ohneAnmeldungen` und `blockierteZugriffe`. `aktion`: `rechnung_und_bestaetigung`, `rechnung`, `bestaetigung`, `keine`, `manuell`. `ergebnis`: `geplant`, `ausgefuehrt`, `uebersprungen`, `manuell`, `fehler`.
 
 ---
 
@@ -115,7 +139,7 @@ ConfigMap `isc-rechnungs-bot-config` (`values.yaml` → `config`).
 | `GLIEDERUNG_EDV` | `1002011` | Ortsgruppe Andernach e.V. |
 | `MODUS` | `dry` | `dry` oder `active` |
 | `STATUS_MAIL` | `true` | „E-Mail versenden“ beim Status „Bestätigt durch Verwalter“ |
-| `VORLAUF_TAGE` | `14` | frühester Seminarbeginn ab heute |
+| `RUECKBLICK_TAGE` | `14` | frühester Seminarbeginn, Tage vor heute |
 | `HORIZONT_TAGE` | `400` | spätester Seminarbeginn ab heute |
 | `FAELLIG_VOR_BEGINN_TAGE` | `1` | Fälligkeit vor Seminarbeginn |
 | `LISTE_SETTLE_MS`, `STEP_TIMEOUT_MS`, `LAUF_TIMEOUT_MS`, `LOCK_WAIT_MS`, `MAX_BODY_BYTES`, `PORT` | siehe `src/config.ts` | Zeitgrenzen und Port |
