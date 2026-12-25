@@ -24,7 +24,7 @@ Grundlage ist die ISC-Liste mit den Filtern Geburtstag und Doppelnamen. Gruppier
 
 | Klasse | Regel |
 |---|---|
-| Sicher | genau zwei Datensätze, gleicher Name, echtes Geburtsdatum, höchstens eine Anschrift, ein Datensatz mit Mitgliedschaft in der OG Andernach, keiner in einer anderen Gliederung, in der Vergleichsmaske kein Widerspruch bei Geschlecht, Geburtsdatum, Manager-ID oder Ausweisnummer |
+| Sicher | genau zwei Datensätze, gleicher Name und höchstens eine Anschrift (oder nur ein zusätzlicher Vorname bzw. Bindestrich bei gleicher Anschrift in beiden Datensätzen), echtes Geburtsdatum, ein Datensatz mit Mitgliedschaft in der OG Andernach, keiner in einer anderen Gliederung, in der Vergleichsmaske kein Widerspruch bei Geschlecht, Geburtsdatum, Manager-ID oder Ausweisnummer |
 | Prüfen | alle anderen Gruppen, mit Grund |
 | Ignoriert | Einträge mit „DLRG“ im Namen und Zeilen ohne passenden zweiten Datensatz |
 
