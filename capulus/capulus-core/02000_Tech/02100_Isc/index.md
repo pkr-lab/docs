@@ -11,7 +11,7 @@
 | Eintrag | Inhalt |
 |---|---|
 | [02101_IscAbzeichenBot](02101_IscAbzeichenBot/index.md) | ISC-Abzeichen-Bot — donnerstags abgenommene Abzeichen melden |
-| [02102_IscAnwesenheitBot](02102_IscAnwesenheitBot/index.md) | ISC-Anwesenheit-Bot — Erinnerung an die Mitgliedschaft |
+| [02102_IscAnwesenheitBot](02102_IscAnwesenheitBot/index.md) | ISC-Anwesenheit-Bot — Erinnerung an die Mitgliedschaft, Ausbildungsstunden je Jahr |
 | [02103_IscManagerBot](02103_IscManagerBot/index.md) | ISC-Manager-Bot — Person aus SEWOBE ins ISC übertragen (RPA) |
 | [02104_IscNewsBot](02104_IscNewsBot/index.md) | ISC-News-Bot — News im DLRG ISC per API anlegen (RPA) |
 | [02105_IscRechnungsBot](02105_IscRechnungsBot/index.md) | ISC-Rechnungs-Bot — Rechnungen kommender ISC-Seminare melden oder anlegen (RPA) |

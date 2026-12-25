@@ -288,7 +288,7 @@ Teams hat keine zentrale Meldestelle mehr, die Meldungen sind nach Thema auf sie
 |---|---|---|
 | `releases` | Releases | `releases-mail-mit-pr-texten` (Einzel- und Sammelrelease) |
 | `betrieb` | Betrieb & Störungen | Dienste-Ausfall, Banana-Pi, ALAMOS, Status-Hinweis, Infotafel, MDM, Instagram, WhatsApp-Prüfung, Mail-Router, ELWIS, Fehler-Handler, Watchdog, Alertmanager und alles ohne eigenen Eintrag |
-| `abzeichen` | Abzeichen & Schnuppertraining | `isc-abzeichen-melden`, `isc-anwesenheit-melden`, dazu die Meldung „Neue Mitglieder“ aus `isc-manager-bot-neue-mitglieder` |
+| `abzeichen` | Abzeichen & Schnuppertraining | `isc-abzeichen-melden`, `isc-anwesenheit-melden`, `isc-ausbildungsstunden-melden`, dazu die Meldung „Neue Mitglieder“ aus `isc-manager-bot-neue-mitglieder` |
 | `seminare` | ISC Seminarverwaltung | `isc-manager-bot-personen-anlegen`, `isc-manager-bot-sync`, `isc-rechnungs-bot-lauf` |
 | `zammad` | Zammad KI-Antworten | `zammad-tickets-verarbeiten` (DLRG Zammad - Ticket), `zammad-administration-mail-entwuerfe`, `zammad-ki-mail-formular`: KI-Mails, Freigabe- und Fehler-Pushes |
 | `news` | Automations (bestehender Teams-Chat, bisher News) | `isc-news-veroeffentlichen` |
