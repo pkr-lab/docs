@@ -387,7 +387,9 @@ weil ein Ausfall des Clusters (und damit kein Anruf) bewusst in Kauf genommen wi
   - **Betreff `INSTAGRAM1002011` statt `HOMEPAGE1002011`.** Der [Mail-Router](0900e_MailRouter.md) ordnet Betreffe mit `HOMEPAGE1002011` dem Ordner `ISC-NEWS` zu. Ein Betreff mit diesem Kennzeichen landete dort und
     der Instagram-Trigger sähe ihn nie.
 - **ISC-Duplikate-Bot** (Bot `argocd/apps/tech/isc-duplikate-bot`, Workflows `isc-duplikate-*.json`, [02107_IscDuplikateBot](../02000_Tech/02100_Isc/02107_IscDuplikateBot/index.md)):
-  - **Freigabe je Paar.** Zusammenführen ist nicht umkehrbar und trifft bei einer Fehlzuordnung zwei Menschen. Deshalb keine Vollautomatik.
+  - **Freigabe je Paar für Unsicheres.** Zusammenführen ist nicht umkehrbar und trifft bei einer Fehlzuordnung zwei Menschen. Automatisch laufen nur die sicheren Paare (seit 25.12.2026), alle anderen brauchen die Freigabe.
+  - **Abbruch beim ersten Problem.** Ändert das ISC seine Oberfläche, trifft es höchstens ein Paar.
+  - **Manuell ist Testlauf.** Ein Klick auf „Manuell starten“ soll nichts löschen.
   - **Stand aus dem Testlauf.** Der echte Lauf verlangt den Fingerabdruck beider Datensätze. So wird nur ausgeführt, was freigegeben wurde.
   - **Erlaubnisliste statt Sperrliste.** Die Vergleichsmaske speichert einzelne Aktionen sofort (`duplikateService`). Der Bot lässt nur die zwei Formulare des freigegebenen Paars und das Löschen der zuvor gefundenen Platzhalter durch.
   - **Verschieben nur mit „Alles nach links/rechts“.** Die Sammelaktion folgt den Regeln des ISC. Einzeln löscht der Bot nur Platzhalter (Mailadresse, Anschrift), danach lädt er die Maske neu und prüft, dass sie weg sind.
