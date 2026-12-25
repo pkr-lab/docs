@@ -336,6 +336,7 @@ An jeder Mail des Absenders hängt eine `KeyFile.json`. Sie dient nur dazu, den 
 | MDM-Auftrag per Mail | Auftrag lesen |
 | Task-Formular → Mattermost-Karte | Anhang parsen |
 | ISC-Manager-Bot Personen anlegen | JSON lesen |
+| Nachweise: Upload erkennen | Anhänge aufteilen |
 
 - Erkannt wird der Dateiname ohne Beachtung der Groß-/Kleinschreibung: `KeyFile.json`, `Key File.json`, `key_file (1).json`.
 - Die Datei wird aus den Anhängen entfernt. Sie wird nicht als Auftrags-JSON gelesen, nicht als Bild oder Datei gesendet und taucht in keiner Meldung auf (nicht in WhatsApp, Mattermost, ntfy oder in „ignorierte Anhänge“).
@@ -638,6 +639,7 @@ Besteht der Absender, aber die `KeyFile.json` fehlt, ist doppelt, unlesbar oder 
 | 1 | Betreff enthält `1002011MATTERNEWS` | `matter` | `matter` |
 | 1 | Betreff enthält `1002011TaskCreation` | `task` | `task` |
 | 1 | Betreff enthält `ipad1002011` | `Ausbildung-Ipads` | `ipads` |
+| 1 | Betreff enthält `Nachweis \|` ([Nachweis-Erkennung](../../02100_Isc/02108_NachweisErkennung/index.md)) | `Nachweise` | `nachweise` |
 | 2 | JSON-Anhang mit `ipadAuswahl` und `nachricht` | `matter` | `matter` |
 | 2 | JSON-Anhang mit `titel` | `task` | `task` |
 | 2 | JSON-Anhang mit `ipads` | `Ausbildung-Ipads` | `ipads` |

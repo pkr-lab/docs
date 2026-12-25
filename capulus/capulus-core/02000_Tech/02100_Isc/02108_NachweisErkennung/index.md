@@ -110,7 +110,10 @@ Es gibt den Flow als Importpaket `Nachweise-Sammel-Flow.zip` (liegt nicht im Rep
 1. In der SharePoint-Bibliothek „Dokumente“ der Site `andernach.ausbildung` eine Spalte `Versendet` anlegen (Ja/Nein, Vorgabe Nein).
 2. <https://make.powerautomate.com> mit `peter.kretzer@dlrg.org` öffnen, **Meine Flows → Importieren → Paket importieren (Legacy)**, die ZIP hochladen.
 3. Beim Flow „Aktualisieren“ wählen, wenn es „Nachweise-Sammel-Flow“ schon gibt, sonst „Als neu erstellen“. Für SharePoint und Outlook je eine Verbindung auswählen, importieren.
-4. In der Aktion `Mail_an_n8n` den Empfänger prüfen (Postfach, das n8n liest), dann den Flow einschalten.
+4. Den Flow bearbeiten, in der Aktion `KeyFile_Token` den Platzhalter `<TOKEN>` durch den Absender-Token ersetzen (steht in der gleichnamigen Aktion der Publish-Flows) und speichern. Solange dort der Platzhalter steht, sendet der Flow nichts.
+5. In der Aktion `Mail_an_n8n` den Empfänger prüfen (`n8n@pkr-service.de`), dann den Flow einschalten.
+
+Der Flow hängt an jede Mail eine [`KeyFile.json`](../../02700_Automatisierung/02701_N8n/index.md#mail-anhang-keyfilejson-absender-authentifizierung) mit `ort` = `nachweise`.
 
 Für 2028 den Ordnerpfad in der Aktion `Ordner_2027` ändern.
 
@@ -210,7 +213,7 @@ Grenzen:
 
 ### Postfach
 
-Ordner `Nachweise` anlegen und per Mailregel die Mails mit Betreff `Nachweis |` dorthin verschieben. Sie dürfen nicht im Posteingang bleiben, sonst bearbeitet sie der Mail-Router, und das Aufräumen erfasst sie nicht. In den Ordner gehört nichts anderes, der Workflow löscht dort alles, was älter als 7 Tage ist.
+Ordner `Nachweise` anlegen. Eine eigene Mailregel ist nicht nötig: Der [Mail-Router](../../02700_Automatisierung/02701_N8n/index.md#mail-router-posteingang-verteilen) prüft Absender, `KeyFile.json` und DKIM und verschiebt Mails mit Betreff `Nachweis |` dorthin. Die Erkennung entfernt die `KeyFile.json`, bevor sie Anhänge liest. In den Ordner gehört nichts anderes, der Workflow löscht dort alles, was älter als 7 Tage ist.
 
 ### Aufräum-Flow in Power Automate
 
@@ -271,6 +274,7 @@ Vor dem Aktivieren einmal nur bis „Nur Treffer“ ausführen und ansehen, was 
 
 | Symptom | Ursache und Lösung |
 |---|---|
+| Mail liegt in `Unklar` | Token oder `ort` in der `KeyFile.json` falsch, ntfy (Thema `mail-router`) nennt den Grund |
 | Keine Meldung | Mail nicht im Ordner `Nachweise`, schon gelesen oder Absender ungleich `cfg.absender` |
 | Alle Dateien „Erkennung fehlgeschlagen“ | Ollama-PC aus oder Modell fehlt |
 | Mail bleibt nach Fehler gelesen liegen | Mail auf ungelesen setzen, sie wird erneut abgeholt. Nach 7 Tagen wird sie gelöscht |
