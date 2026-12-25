@@ -87,7 +87,7 @@ Im Modus `active` ordnet der Bot die gewählte Gebühr über „Nur Gebühr zuor
 |---|---|---|
 | Im ISC | nichts | ggf. Gebühr zuordnen, Zahlungsziel setzen, Rechnung anlegen, Status „Bestätigt durch Verwalter“ (entfällt, wenn schon bestätigt), Zahlungsziel zurücksetzen |
 | E-Mails | keine | Das ISC verschickt die **echte Rechnung** an die Teilnehmenden, dazu die Status-Mail (`STATUS_MAIL`) |
-| Browser | bricht alles außer `GET`/`HEAD`, jede URL mit `actionMain` und schreibende `action`-Aufrufe (`save…`, `delete…` u. ä.) ab (`src/nurlesen.ts`, `blockierteZugriffe`) | keine Sperre |
+| Browser | bricht alles außer `GET`/`HEAD`, jede URL mit `actionMain` und jeden `action`-Aufruf ab, der nicht auf der Liste der Lese-Aktionen steht (`edit`, `list`, `offenetn`, `seminarAdminList`) (`src/nurlesen.ts`, `blockierteZugriffe`) | keine Sperre |
 | `stichtag` | erlaubt | `400` |
 | Meldung | „hätte …“ | „hat …“ |
 
