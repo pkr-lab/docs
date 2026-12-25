@@ -105,6 +105,15 @@ Stand: ISC, Seminar 2027-CK01, gelesen am 25.12.2026. Hochzuladen bis 7 Tage vor
 
 ### Sammel-Flow in Power Automate
 
+Es gibt den Flow als Importpaket `Nachweise-Sammel-Flow.zip` (liegt nicht im Repo). Die Tabellen weiter unten beschreiben den Aufbau für den Nachbau von Hand. Das Paket weicht davon ab: Es durchsucht alle Ordner unter `Upload/2027` mit `-CK` im Namen, ohne Liste `Kurse`, läuft stündlich und räumt das Outlook des Flow-Kontos selbst auf.
+
+1. In der SharePoint-Bibliothek „Dokumente“ der Site `andernach.ausbildung` eine Spalte `Versendet` anlegen (Ja/Nein, Vorgabe Nein).
+2. <https://make.powerautomate.com> mit `peter.kretzer@dlrg.org` öffnen, **Meine Flows → Importieren → Paket importieren (Legacy)**, die ZIP hochladen.
+3. Beim Flow „Aktualisieren“ wählen, wenn es „Nachweise-Sammel-Flow“ schon gibt, sonst „Als neu erstellen“. Für SharePoint und Outlook je eine Verbindung auswählen, importieren.
+4. In der Aktion `Mail_an_n8n` den Empfänger prüfen (Postfach, das n8n liest), dann den Flow einschalten.
+
+Für 2028 den Ordnerpfad in der Aktion `Ordner_2027` ändern.
+
 Der Flow sendet die Dateien einer Person erst, wenn mindestens 11 Zertifikate, eine Selbsterklärung und eine weitere Datei (Erste Hilfe) da sind, alle in einer Mail. Er urteilt nur nach Dateinamen. Ob es die richtigen sind, prüft n8n und meldet je Person, was fehlt.
 
 | Was | Aufbau |
@@ -205,7 +214,7 @@ Ordner `Nachweise` anlegen und per Mailregel die Mails mit Betreff `Nachweis |` 
 
 ### Aufräum-Flow in Power Automate
 
-Ein zweiter Flow läuft täglich und löscht im Outlook des Flow-Kontos die Mails mit Betreff `Nachweis |`, erst aus „Gesendete Elemente“, dann aus „Gelöschte Elemente“. SharePoint fasst er nicht an.
+Im Importpaket ist das ein Zweig des Sammel-Flows. Wer von Hand baut, legt einen zweiten Flow an, der täglich läuft und löscht im Outlook des Flow-Kontos die Mails mit Betreff `Nachweis |`, erst aus „Gesendete Elemente“, dann aus „Gelöschte Elemente“. SharePoint fasst er nicht an.
 
 **In SharePoint wird nichts gelöscht** (entschieden am 25.12.2026). Kein Flow und kein Workflow darf dort Dateien entfernen.
 
