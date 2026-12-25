@@ -43,6 +43,27 @@ Ein Matrix-Job pro App:
    ersatzweise `RENOVATE_TOKEN`), weil PRs mit dem Standard-Token keine CI auslösen; ohne PAT bleibt es beim
    Hinweis im Summary. Steht der Tag schon richtig, passiert nichts; ein offener PR wird aktualisiert.
 
+## Basis-Image playwright-chromium
+
+[`images/playwright-chromium/Dockerfile`](https://github.com/pkr-lab/capulus-core/blob/main/images/playwright-chromium/Dockerfile) ist das gemeinsame Basis-Image für die ISC-Bots: Ubuntu 24.04, Node und nur Chromium (inkl. Headless-Shell und ffmpeg), ohne Firefox und WebKit. Gebaut wird es von [`build-base-images.yml`](https://github.com/pkr-lab/capulus-core/blob/main/.github/workflows/build-base-images.yml).
+
+| Punkt | Wert |
+|---|---|
+| Image | `ghcr.io/pkr-lab/playwright-chromium:<Playwright-Version>-sha-<commit>` |
+| Trigger | Änderungen an `images/playwright-chromium/` oder am Workflow; PR baut ohne Push; manuell per `workflow_dispatch` |
+| Versionen | `ARG PLAYWRIGHT_VERSION` muss zur npm-Version von `playwright` in den Bots passen (Renovate-Regex in `renovate.json`) |
+| Bump-PR | keiner, den Tag zeigt das Job-Summary |
+
+**Stand:** Die Bots bauen noch auf `mcr.microsoft.com/playwright`. Umgestellt wird in einem zweiten Schritt, sobald das Basis-Image in GHCR liegt:
+
+1. Basis-Image nach `main` mergen und den Tag aus dem Job-Summary nehmen.
+2. In allen sieben Bot-Dockerfiles beide `FROM`-Zeilen auf diesen Tag setzen.
+3. Prüfen, dass das Paket für die Builds und den Cluster lesbar ist (siehe [GHCR-Package-Sichtbarkeit](#ghcr-package-sichtbarkeit)).
+
+Testbau vom 2026-12-25: 567 MB komprimiert statt 1002 MB je Bot-Image (gemessen am Basis-Image), alle sieben Bots gebaut, ihre Unit- und E2E-Tests ohne Fehler, Chromium-Start mit schreibgeschütztem Dateisystem als uid 1000 erfolgreich.
+
+---
+
 ## Chronik: pacman-Build rot vom 2026-09-03 bis 2026-09-19
 
 Ein Renovate-Merge (`geoip2-golang` v1 → v2) beschädigte am 2026-09-03 pacmans
