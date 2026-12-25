@@ -17,3 +17,4 @@
 | [02105_IscRechnungsBot](02105_IscRechnungsBot/index.md) | ISC-Rechnungs-Bot — Rechnungen kommender ISC-Seminare melden oder anlegen (RPA) |
 | [02106_IscAuskunftBot](02106_IscAuskunftBot/index.md) | ISC-Auskunft-Bot — Anmeldestand zu Statusfragen aus Zammad nachschlagen (nur lesend) |
 | [02107_IscDuplikateBot](02107_IscDuplikateBot/index.md) | ISC-Duplikate-Bot — sichere Duplikate monatlich zusammenführen, andere melden |
+| [02108_NachweisErkennung](02108_NachweisErkennung/index.md) | Nachweis-Erkennung — hochgeladene Kursnachweise lesen und nach Teams melden (nur n8n) |

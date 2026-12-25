@@ -59,6 +59,7 @@ siehe [TEMPLATE](../0b000_Projekt/0b001_TEMPLATE.md)).
 | `argocd/apps/tech/capulus-operator`, `capulus-operator` (Repo) | [0900c_CapulusOperator](0900c_CapulusOperator.md) |
 | `argocd/apps/tech/mdm`, `argocd/apps/tech/n8n/workflows/mdm-*.json` | [0900d_Mdm](0900d_Mdm.md) |
 | `argocd/apps/tech/n8n/workflows/mail-router.json` | [0900e_MailRouter](0900e_MailRouter.md) |
+| `argocd/apps/tech/n8n/workflows/nachweise-erkennen.json` | [09004_HelmChartsTech](09004_HelmChartsTech.md#n8n) |
 | `.github/workflows/`, `.github/actions/`, `.github/dependabot.yml`, `renovate.json`, `images/`, `scripts/`, `Makefile`, `.ansible-lint`, `.yamllint`, `ops/`, `CLAUDE.md`, `.gitignore` | [0900a_CiWorkflowsUndSkripte](0900a_CiWorkflowsUndSkripte.md) |
 
 ## Sync ins Wiki
