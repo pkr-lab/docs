@@ -499,6 +499,7 @@ weil ein Ausfall des Clusters (und damit kein Anruf) bewusst in Kauf genommen wi
 - Der Filter „keine Antwort nötig“ ist bewusst eng: Ein übersprungenes Ticket meldet sich nicht, ein überflüssiger Entwurf schadet weniger. Ein Dank zählt deshalb nur ohne Frage, ohne Anliegen-Wörter und ohne Anhang. Massenmails ohne erkennbares Merkmal (z. B. vom Sportbund) bekommen weiter einen Entwurf.
 - Zitate bleiben ohne frühere Team-Mail erhalten, weil Upload-Link und Fristen oft nur in einer Mail stehen, die nicht über Zammad verschickt wurde.
 - Nachweise, die per E-Mail kommen, übernimmt der Verein nicht: Die Person lädt sie selbst über ihren Upload-Link hoch. Der Entwurf setzt den Link deshalb erneut (`[KURSLINK: …]`), auch wenn er schon in einer früheren Mail steht, und bestätigt den Eingang nicht.
+- Die Notizen „Nachweise kamen per E-Mail“ und „Upload-Status prüfen“ setzt der Node „Antwortentwurf extrahieren“ selbst, sobald die Mail einen Anhang hat und Nachweis, Zertifikat, Urkunde, Erste Hilfe, Selbsterklärung oder E-Learning nennt. Das Modell hat sie nur unzuverlässig gesetzt.
 - Die Rücktrittsbedingungen im Firmenwissen stammen aus den [Teilnahmebedingungen](https://andernach.dlrg.de/kurse-und-sicherheit/anmeldung/teilnahmebedingungen/) (Stand 2026-12-26). Ändert sich die Seite, `12_absage_krankheit_umbuchung.md` nachziehen.
 
 ### isc-rechnungs-bot
