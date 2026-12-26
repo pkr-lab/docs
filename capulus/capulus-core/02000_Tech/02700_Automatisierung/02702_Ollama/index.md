@@ -183,6 +183,21 @@ Interne Notizen ohne `Kontext:` und System-Nachrichten fließen **nicht** ein, d
 
 ---
 
+## Buchungsstand vor dem Schreiben
+
+Bei Mails der Gruppe Ausbildung fragt der Workflow den `isc-auskunft-bot` (nur lesend) ab, **bevor** die KI schreibt. Status der Anmeldung, Zahlung und offene Voraussetzungen gehen als „Geprüfter Anmeldestand aus dem System“ in den Zusatzkontext.
+
+**Schalter:** `OLLAMA_ISC_VORAB` in `argocd/apps/tech/n8n/values.yaml` unter `ollamaPc.env`. `"true"` = an, jeder andere Wert = aus. Umschalten per Commit, ArgoCD startet n8n mit dem neuen Wert.
+
+| Fall | Verhalten |
+|---|---|
+| Voller Absendername und fremde Adresse | Abfrage |
+| Nur Vorname, `no-reply`, Adresse `@andernach.dlrg.de`, andere Gruppe | keine Abfrage |
+| Treffer mit passender E-Mail-Adresse | Stand geht in den Entwurf, interner Hinweis „bitte gegenprüfen“ |
+| Nur der Name passt, kein Treffer, Bot nicht erreichbar | Entwurf wie ohne Abfrage |
+
+Gesucht wird nur nach der absendenden Person, nicht nach im Text genannten Kindern. Dafür bleibt die ISC-Auskunft als interne Notiz nach dem Schreiben.
+
 ## Request an Ollama
 
 | Schritt | Detail |

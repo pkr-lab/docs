@@ -976,6 +976,23 @@ echte Mail zu verbrauchen.
 
 ---
 
+## Rückmeldung zu den DLRG-KI-Entwürfen
+
+Ziel: sehen, was das Team an den Entwürfen ändert.
+
+1. `zammad-tickets-verarbeiten` legt jeden Entwurf in der n8n-Datentabelle `dlrg_ki_rueckmeldung` ab (Node „Entwurf für Rückmeldung merken“; Fehler halten den Lauf nicht auf).
+2. `dlrg-ki-rueckmeldung` (täglich 05:30) holt zu offenen Zeilen die erste Team-Mail nach dem Entwurf und speichert `gesendet`, `gesendet_am`, `aehnlichkeit` (0–100), `entfernt` und `ergaenzt` (Sätze).
+
+Einmalig vor dem Import die Datentabelle anlegen (n8n → Data tables):
+
+| Spalte | Typ |
+|---|---|
+| `ticket_id`, `aehnlichkeit` | Number |
+| `ticket_nummer`, `entwurf`, `gesendet`, `entfernt`, `ergaenzt` | String |
+| `erstellt`, `gesendet_am` | Date |
+
+Die Tabelle enthält Mailtexte mit personenbezogenen Daten und bleibt in der n8n-Datenbank im Cluster. Sie wird nicht automatisch geleert.
+
 ## Beispiel-Workflow: ISC-News veröffentlichen
 
 Fertiger, importierbarer Workflow unter
