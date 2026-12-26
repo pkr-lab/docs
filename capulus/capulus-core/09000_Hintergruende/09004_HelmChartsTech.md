@@ -494,6 +494,12 @@ weil ein Ausfall des Clusters (und damit kein Anruf) bewusst in Kauf genommen wi
 - **Publish: `sig` des Teams-Webhooks nur live (2026-12-22).** Der Power-Automate-Flow für die getrennten Teams-Chats hat eine neue URL, das `sig` steckt in der URL des Nodes `An Teams senden` statt in der Credential `Teams Webhook News`. Das `token` kommt aus der neuen Credential `Teams Webhook Chats`. Fehlt es, antwortet der Flow mit `202` und läuft nicht (Trigger-Bedingung), am 2026-12-22 kam so keine Karte an. Die Repo-Datei `publish-benachrichtigung.json` enthält `SIG_PLATZHALTER`. Ein Import oder `PUT` der Repo-Datei würde das `sig` überschreiben, wie bei den ICS-Links des Morgenberichts.
 - **Live-Workflow und Repo-Datei laufen auseinander.** `morgenbericht-news.json` im Repo enthält Platzhalter statt der geheimen ICS-Links, der Live-Workflow hat zusätzlich Nodes (Wetter, HiOrg-Kalender, Updates, Backups). Ein Import oder `PUT` der Repo-Datei würde die echten Links überschreiben. Änderungen werden deshalb gezielt in den betroffenen Nodes des Live-Workflows gemacht und in der Repo-Datei nachgezogen. Der n8n-API-Key dafür kommt aus der n8n-Oberfläche (Einstellungen, n8n API), läuft ab und gehört nicht ins Repo.
 
+**DLRG-Entwürfe, Mail säubern und überspringen** (`zammad-tickets-verarbeiten.json`):
+
+- Der Filter „keine Antwort nötig“ ist bewusst eng: Ein übersprungenes Ticket meldet sich nicht, ein überflüssiger Entwurf schadet weniger. Ein Dank zählt deshalb nur ohne Frage, ohne Anliegen-Wörter und ohne Anhang. Massenmails ohne erkennbares Merkmal (z. B. vom Sportbund) bekommen weiter einen Entwurf.
+- Zitate bleiben ohne frühere Team-Mail erhalten, weil Upload-Link und Fristen oft nur in einer Mail stehen, die nicht über Zammad verschickt wurde.
+- Die Rücktrittsbedingungen im Firmenwissen stammen aus den [Teilnahmebedingungen](https://andernach.dlrg.de/kurse-und-sicherheit/anmeldung/teilnahmebedingungen/) (Stand 2026-12-26). Ändert sich die Seite, `12_absage_krankheit_umbuchung.md` nachziehen.
+
 ### isc-rechnungs-bot
 
 Doku: [0200c_IscRechnungsBot](../02000_Tech/02100_Isc/02105_IscRechnungsBot/index.md). Warum es so gebaut ist:

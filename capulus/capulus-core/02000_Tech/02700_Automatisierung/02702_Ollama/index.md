@@ -170,6 +170,15 @@ Der Node „LLM-Eingabe bauen“ macht aus einem Ticket die Eingabe für `cli.js
 | `history` | alle übrigen öffentlichen Nachrichten, chronologisch |
 | `context` | interne Notizen, die mit `Kontext:` beginnen (Text nach dem Präfix) |
 
+Vor der Übergabe säubert der Node jede Mail:
+
+| Was | Regel |
+|---|---|
+| Signatur, Rechtstext | alles ab `--`, „Gesendet mit …“, „Von meinem … gesendet“, `Rechtsform:` und Ähnlichem entfällt |
+| Zitierter Verlauf | entfällt, wenn im Ticket schon eine frühere Team-Mail liegt, sonst höchstens 2 000 Zeichen. Weiterleitungen bleiben ganz |
+| Seminar-App | nur die Zeile „Im Seminar … folgende Frage gestellt“ und die Frage |
+| Anhänge | `mail.attachments` und `history[].attachments` mit den Dateinamen, im Prompt als Zeile `Anhänge:`. HTML-Fassung und eingebettete Bilder unter 100 kB zählen nicht. Den Inhalt liest die KI nicht |
+
 Interne Notizen ohne `Kontext:` und System-Nachrichten fließen **nicht** ein, damit frühere KI-Entwürfe nicht als Kontext zurückkehren. Der Payload ist auf 90 000 Byte begrenzt (Shell-Argument-Limit), älteste Mails fallen vorher weg (Log im n8n-Pod). Die genaue Kürzung auf das Token-Budget macht `cli.js`.
 
 ---
