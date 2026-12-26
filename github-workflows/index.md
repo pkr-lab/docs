@@ -1,6 +1,6 @@
 # github-workflows (pkr-lab/.github)
 
-Zentrale, wiederverwendbare GitHub-Workflows für alle Repos von pkr-lab: automatische Releases aus Conventional Commits eine Prüfung der Commit-Nachrichten auf Pull Requests und eine Prüfung der Verweise auf pkr-lab/docs. Dazu ein lokaler `commit-msg`-Hook.
+Zentrale, wiederverwendbare GitHub-Workflows für alle Repos von pkr-lab: automatische Releases aus Conventional Commits eine Prüfung der Commit-Nachrichten auf Pull Requests und eine Prüfung der Verweise auf pkr-lab/docs, außerdem der GitLab-Mirror. Dazu ein lokaler `commit-msg`-Hook.
 
 Repository: [pkr-lab/.github](https://github.com/pkr-lab/.github)
 
@@ -11,6 +11,7 @@ Repository: [pkr-lab/.github](https://github.com/pkr-lab/.github)
 | `.github/workflows/release.yml` | wiederverwendbar: semantic-release mit CHANGELOG, Tag, GitHub-Release, optionalem Artefakt-Skript und Container-Image |
 | `.github/workflows/commitlint.yml` | wiederverwendbar: prüft alle Commits eines Pull Requests |
 | `.github/workflows/docs-links.yml` | wiederverwendbar: prüft, ob alle Verweise eines Code-Repos auf pkr-lab/docs noch auf Dateien und Überschriften zeigen |
+| `.github/workflows/mirror-gitlab.yml` | wiederverwendbar: spiegelt Branches und Tags nach GitLab |
 | `hooks/commit-msg` | lokaler Hook mit denselben Regeln, ohne Abhängigkeiten |
 | `.github/workflows/self-release.yml`, `self-commitlint.yml`, `ci.yml` | das Repo nutzt seine Workflows selbst; `ci.yml` prüft sie mit actionlint, testet den Hook und die Docs-Link-Prüfung und vergleicht Hook und commitlint an denselben Nachrichten |
 | `renovate.json` | hält Actions (per SHA) und die per `npx -p <paket>@<version>` geladenen npm-Pakete aktuell |

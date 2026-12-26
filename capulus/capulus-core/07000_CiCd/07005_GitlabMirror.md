@@ -34,6 +34,12 @@ wieder, weil er den GitHub-Stand als alleinige Wahrheit behandelt.
 
 ---
 
+## Gemeinsamer Workflow
+
+Die Logik liegt wiederverwendbar in `pkr-lab/.github` ([`mirror-gitlab.yml`](../../../github-workflows/00000_Einrichtung/00002_Konfiguration.md#mirror-gitlabyml)). Die Umstellung der Repos auf den Aufruf steht aus, bis der Workflow dort veröffentlicht ist; bis dahin enthält jedes Repo eine eigene Kopie.
+
+---
+
 ## Einmalige Einrichtung
 
 Es sind nur drei Repo-Secrets zu hinterlegen (Settings → Secrets and
