@@ -11,7 +11,7 @@ Code: [.github/workflows/](https://github.com/pkr-lab/EDV-Kretzer/tree/main/.git
 | Workflow | Datei | Auslöser | Wirkung |
 |---|---|---|---|
 | Deploy to netcup | `deploy.yml` | Push auf `main`, manuell, `workflow_call` | Spiegel aktualisieren und nach `httpdocs` auschecken |
-| Release-Verlauf | `releases.yml` | stündlich (Minute 17), manuell | `data/releases.json` erzeugen, bei Änderung committen und deployen |
+| Release-Verlauf | `releases.yml` | stündlich (Minute 17), manuell | Release-Daten erzeugen, mit der Live-Seite vergleichen, bei Abweichung deployen |
 | Status-Hinweis | `status.yml` | nur manuell (`workflow_dispatch`) | `data/status.json` schreiben, auf `status-data` committen, deployen |
 | Release | `release.yml` | Push auf `main`, manuell | semantic-release (zentraler Workflow) |
 | Commitlint | `commitlint.yml` | Pull Request | Conventional Commits prüfen |
@@ -20,8 +20,7 @@ Code: [.github/workflows/](https://github.com/pkr-lab/EDV-Kretzer/tree/main/.git
 flowchart TD
     push[Push auf main] --> deploy[deploy.yml]
     cron[Cron stündlich] --> rel[releases.yml: build-releases.mjs]
-    rel -->|data/releases.json geändert| commit1[Commit chore releases skip ci]
-    commit1 --> deploy
+    rel -->|weicht von der Live-Seite ab| deploy
     man[Manueller Start oder n8n-Formular] --> st[status.yml: data/status.json]
     st --> commit2[Commit auf Branch status-data]
     commit2 --> deploy
@@ -42,7 +41,7 @@ git --git-dir="$HOME/git/EDV-Kretzer" --work-tree="<NETCUP_PATH>" checkout -f ma
 
 Das Docroot ist kein Klon, sondern ein Arbeitsverzeichnis des Git-Spiegels. Einrichtung, Secrets (`NETCUP_HOST`, `NETCUP_USER`, `NETCUP_SSH_KEY`, `NETCUP_PORT`, `NETCUP_PATH`) und Stolperstellen: [Installation](../00000_Einrichtung/00001_Installation.md#deployment-auf-netcup). Die Gruppe `deploy-netcup` verhindert parallele Deployments, ein laufendes wird nicht abgebrochen (`cancel-in-progress: false`).
 
-`deploy.yml` übernimmt vor dem Bauen `data/status.json` vom Branch `status-data`, falls es ihn gibt. Die Commits aus `releases.yml` und `status.yml` tragen `[skip ci]` und werden mit dem `GITHUB_TOKEN` gepusht, ein Push-Lauf von `deploy.yml` entsteht daraus nicht. Deshalb rufen beide Workflows `deploy.yml` selbst auf (`uses: ./.github/workflows/deploy.yml`, `secrets: inherit`), `releases.yml` nur, wenn sich die Datei geändert hat.
+Vor dem Bauen übernimmt `deploy.yml` `data/status.json` vom Branch `status-data` (falls es ihn gibt), erzeugt den Release-Verlauf mit `build-releases.mjs` und die SEO-Dateien mit `build-seo.mjs`. Schlägt der Abruf der Releases fehl, gibt es eine Warnung und es gilt der Stand aus dem Repo. Kein Workflow committet auf `main`, weil dort ein Ruleset Änderungen nur per Pull Request erlaubt. Weil Bot-Commits keinen Push-Lauf auslösen, rufen `releases.yml` und `status.yml` `deploy.yml` selbst auf (`uses: ./.github/workflows/deploy.yml`, `secrets: inherit`).
 
 ---
 
@@ -56,7 +55,7 @@ Das Docroot ist kein Klon, sondern ein Arbeitsverzeichnis des Git-Spiegels. Einr
 4. `tag` ist `Major` (Release-Notes beginnen mit der Überschrift `# [X.0.0]`), sonst `Feature` (hat Abschnitt Features), sonst `Fix`.
 5. Titel und Text sind HTML-escaped (`&`, `<`, `>`, `"`). Die Datei wird mit Zeilenumbruch am Ende geschrieben.
 
-`releases.yml` committet nur, wenn sich `data/releases.json` geändert hat (`git diff --quiet`), mit `chore(releases): Release-Verlauf aktualisiert [skip ci]`, macht `git pull --rebase` und `git push`, und deployt anschließend.
+`releases.yml` vergleicht die erzeugten `releases.json` und `versions.json` mit den Dateien unter `https://www.pkr-docs.de/data/` und ruft `deploy.yml` nur bei Abweichung auf. Ist die Live-Seite nicht abrufbar, gilt das als Abweichung.
 
 Lokal ausführen (ohne Commit):
 
@@ -110,8 +109,8 @@ Logs: GitHub → Repo EDV-Kretzer → Actions → Lauf auswählen → Schritt au
 | Deploy grün, Seite alt | Browser-Cache oder `NETCUP_PATH` zeigt auf falsches Docroot | Strg+F5, Pfad prüfen, Dateizeit auf dem Server |
 | `GitHub-API: HTTP 403` im Release-Verlauf | Rate-Limit oder fehlendes Token | später erneut, `GITHUB_TOKEN` im Workflow prüfen |
 | `GitHub-API: HTTP 404` | Repo umbenannt (`REPO` im Skript) | Konstante `REPO` in `build-releases.mjs` anpassen |
-| Release-Verlauf bleibt leer oder alt | `releases.yml` ohne Änderung, oder neuer Release hat keine Abschnitte Features und Bug Fixes | Lauf prüfen; Fallback „Release veröffentlicht.“ ist normal |
-| `releases.yml` schlägt bei `git push` fehl | Branch-Schutz auf `main` verhindert Pushes durch die Action | Ausnahme für `github-actions[bot]` oder anderen Weg einrichten (00001_Todo: prüfen, ob `main` geschützt ist) |
+| Release-Verlauf bleibt leer oder alt | `releases.yml` fand keine Abweichung, `deploy.yml` meldet „Release-Verlauf nicht erzeugt“, oder der neue Release hat keine Abschnitte Features und Bug Fixes | Läufe prüfen; Fallback „Release veröffentlicht.“ ist normal |
+| `release.yml` oder `commitlint.yml`: „workflow was not found“ | Die angepinnte SHA gehört nicht mehr zur Historie von `pkr-lab/.github` | SHA auf ein vorhandenes Release-Tag setzen |
 | Status-Workflow schlägt im Schritt „status.json schreiben“ fehl | `jq` meldet einen Fehler zu einer Eingabe (der Schritt gibt den Fehler aus) | Fehlertext im Lauf lesen, Eingaben prüfen (`bis` als ISO-8601-Zeitpunkt) |
 | n8n meldet „eingeschaltet“, Banner fehlt | Die Mail geht beim Absenden raus und sagt nichts über den GitHub-Lauf | Actions → „Status-Hinweis“ prüfen |
 | Banner erscheint nicht | Workflow nicht gelaufen, `until` in der Vergangenheit | Lauf prüfen, `data/status.json` ansehen |

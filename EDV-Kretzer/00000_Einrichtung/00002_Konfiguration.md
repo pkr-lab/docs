@@ -30,7 +30,7 @@ Nicht nur `capulus-*`-Repos stehen in der Liste (auch `DocFlowEngine`, `Scripts`
 
 ## `data/versions.json`
 
-Wird nicht von Hand gepflegt. `scripts/build-releases.mjs` schreibt je Repo aus `projects.json` das neueste GitHub-Release (`tag`, `date`, `url`), der Workflow `releases.yml` stündlich. Repos ohne Release fehlen.
+Wird nicht von Hand gepflegt. `scripts/build-releases.mjs` schreibt je Repo aus `projects.json` das neueste GitHub-Release (`tag`, `date`, `url`), bei jedem Deployment; `releases.yml` prüft stündlich auf Neues. Repos ohne Release fehlen.
 
 ## `data/releases.json`
 
