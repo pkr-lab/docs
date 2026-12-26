@@ -30,7 +30,7 @@ Das Inventar von `controlplane-0` braucht auch die Gruppen `entw`, `prod` und `u
 
 `Deploy controlplane-0` führt den Bootstrap selbst im Pod aus und kennt dort nur die Hosts aus dem Inventar `homeservers`. Ein `hostvars[...]` in `semaphore_projects` darf deshalb nur auf diese Hosts zeigen, andere Werte stehen wörtlich in der Liste (Vereinsheim-Alarmmonitor).
 
-`xibo_displays` ist absichtlich leer, und der Vereinsheim-Alarmmonitor ist nur über Tailscale erreichbar. Der Semaphore-Pod hat keinen Weg zu Tailscale-Peers, diese Hosts werden mit `make xibo-kiosks` bzw. `make banana-pi-kiosks` von der Workstation provisioniert.
+`xibo_displays` ist absichtlich leer, die Displays werden mit `make xibo-kiosks` von der Workstation provisioniert. Der Vereinsheim-Alarmmonitor ist nur über Tailscale erreichbar; `Deploy Banana-Pi Alarmmonitore` lief am 2026-12-26 aus Semaphore erfolgreich durch.
 
 Die Semaphore-Inventare sind eine Kopie in der Semaphore-Datenbank. Ändern sich Hosts, Gruppen oder Playbook-Namen, aktualisiert sie erst ein Bootstrap-Lauf. Kann `Deploy controlplane-0` wegen eines veralteten Inventars keine Hosts mehr finden, meldet der Lauf trotzdem `success` (`skipping: no hosts matched`), und der Bootstrap muss einmal von der Workstation laufen: `make semaphore-bootstrap`.
 
