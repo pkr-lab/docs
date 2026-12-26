@@ -24,7 +24,11 @@ Kein Projekt haben `ollama-pc` (braucht ein sudo-Passwort beim Start), `prod-vm`
 
 ## Hinweis zur Quelle der Projekte
 
-`semaphore_projects` wird aus `defaults/main.yml` gelesen, kann aber in `group_vars/all.yml` überschrieben werden. Nach dem Umbenennen der Gruppen (`k3s_servers`, `k3s_primary`, `k3s_agents` statt `homeservers`) muss eine solche Überschreibung dieselben Inventar-Inhalte nutzen, sonst findet das Playbook in Semaphore keine Hosts. Nach jedem Merge, der Hostnamen oder Gruppen ändert, läuft `make semaphore-bootstrap`.
+`semaphore_projects` steht nur in `roles/semaphore_bootstrap/defaults/main.yml`. Eine zweite Liste in `group_vars/` würde die Defaults vollständig ersetzen, deshalb dort keine anlegen. Nach jedem Merge, der Hostnamen, Gruppen oder Playbook-Namen ändert, läuft `make semaphore-bootstrap`.
+
+Das Inventar von `home-server` braucht auch die Gruppen `entw`, `prod` und `ugreen_nas`: die UFW-Regeln von controlplane-0 lesen deren Adressen, ohne sie bricht `site.yml` in der Rolle `common` ab.
+
+`xibo_displays` ist absichtlich leer, und der Vereinsheim-Alarmmonitor ist nur über Tailscale erreichbar. Der Semaphore-Pod hat keinen Weg zu Tailscale-Peers, diese Hosts werden mit `make xibo-kiosks` bzw. `make banana-pi-kiosks` von der Workstation provisioniert.
 
 Die Semaphore-Inventare sind eine Kopie in der Semaphore-Datenbank. Ändern sich Hosts, Gruppen oder Playbook-Namen, aktualisiert sie erst ein Bootstrap-Lauf. Kann `Deploy Home Server` wegen eines veralteten Inventars keine Hosts mehr finden, meldet der Lauf trotzdem `success` (`skipping: no hosts matched`), und der Bootstrap muss einmal von der Workstation laufen: `make semaphore-bootstrap`.
 

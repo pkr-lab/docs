@@ -173,8 +173,7 @@ inklusive. Die Liste steht unter
 
 ### Weitere Projekte hinzufügen
 
-`semaphore_projects` in `capulus-ansible/group_vars/all.yml` (oder direkt in der
-Default-Liste in `capulus-ansible/roles/semaphore_bootstrap/defaults/main.yml`)
+`semaphore_projects` in `capulus-ansible/roles/semaphore_bootstrap/defaults/main.yml`
 erweitern und `make semaphore-bootstrap` laufen lassen:
 
 ```yaml
@@ -219,7 +218,7 @@ erzeugt einen Orphan-Eintrag, der beim nächsten Run automatisch gelöscht wird.
 
 > ⚠️ **Warnung:** Manuell in der UI angelegte Projekte werden beim nächsten
 > `make semaphore-bootstrap` **kommentarlos gelöscht** — der Bootstrap entfernt
-> alle Projekte, die nicht in `semaphore_projects` (`group_vars/all.yml`) definiert
+> alle Projekte, die nicht in `semaphore_projects` (Rollen-Defaults) definiert
 > sind. Für persistente Projekte immer `semaphore_projects` erweitern.
 
 Wenn du ein Einmal-Projekt willst, das nicht in Git stehen soll, kannst
