@@ -147,7 +147,7 @@ Der Ablauf (ENTW → `main` → PROD) und die Gates stehen in [03003_EntwPromoti
 
 | Workflow | Auslöser | Zweck | Benötigte Secrets | Typische Fehlerursache |
 |---|---|---|---|---|
-| `ci.yml` | PR und Push auf `main`, manuell, `workflow_call` | Jobs: `lint` (yamllint, helm lint), `manifest-validate` (helm template, kubeconform), `go-check`, `isc-news-bot`, `isc-rechnungs-bot`, `isc-abzeichen-bot`, `isc-anwesenheit-bot`, `token-register`, `secret-scan` (gitleaks). Bestandteil des Rulesets „main: PR + CI“ | `GITHUB_TOKEN` | Linter-Fehler, Schemafehler im Chart, `go test` rot, Register-Fehler, Secret im Diff ([07007_CiLint](07007_CiLint.md)) |
+| `ci.yml` | PR und Push auf `main`, manuell, `workflow_call` | Jobs: `lint` (yamllint, helm lint), `manifest-validate` (helm template, kubeconform), `changes`, `go-check`, `isc-bots` (Matrix), `token-register`, `secret-scan` (gitleaks). Bestandteil des Rulesets „main: PR + CI“ | `GITHUB_TOKEN` | Linter-Fehler, Schemafehler im Chart, `go test` rot, Register-Fehler, Secret im Diff ([07007_CiLint](07007_CiLint.md)) |
 | `commitlint.yml` | PR | Conventional Commits | – | Commit-Nachricht im falschen Format |
 | `release.yml` | Push auf `main` | semantic-release über den zentralen Workflow ([07003_ReleaseAutomation](07003_ReleaseAutomation.md)) | siehe [github-workflows](../../../github-workflows/index.md) | Commit-Typen ohne Release, Rechte |
 | `codeql.yml` | Push, PR, wöchentlich Montag 03:41 UTC | CodeQL-Analyse ([06007_CodeqlDependabot](../06000_Sicherheit/06007_CodeqlDependabot.md)) | – | Build-Fehler im Autobuild |

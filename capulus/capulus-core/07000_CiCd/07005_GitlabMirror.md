@@ -34,6 +34,12 @@ wieder, weil er den GitHub-Stand als alleinige Wahrheit behandelt.
 
 ---
 
+## Gemeinsamer Workflow
+
+Die Logik liegt wiederverwendbar in `pkr-lab/.github` ([`mirror-gitlab.yml`](../../../github-workflows/00000_Einrichtung/00002_Konfiguration.md#mirror-gitlabyml)). Seit v1.4.0 enthält jedes Repo nur noch den Aufruf mit Auslösern, `concurrency` und den drei Secrets. Renovate hebt die Version an.
+
+---
+
 ## Einmalige Einrichtung
 
 Es sind nur drei Repo-Secrets zu hinterlegen (Settings → Secrets and

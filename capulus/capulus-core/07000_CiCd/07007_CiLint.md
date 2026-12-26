@@ -2,9 +2,9 @@
 
 [`.github/workflows/ci.yml`](https://github.com/pkr-lab/capulus-core/blob/main/.github/workflows/ci.yml) prüft jeden
 Pull Request gegen `main` (und jeden Push auf `main` selbst), bevor eine
-Änderung beim ArgoCD-Sync gegen den Live-Cluster landet. Die sechs Jobs sind
-die **Pflicht-Checks** des Rulesets [„main: PR + CI“](07008_BranchSchutzMain.md):
-ein PR lässt sich erst mergen, wenn alle grün sind.
+Änderung beim ArgoCD-Sync gegen den Live-Cluster landet. Sechs Jobs sind als
+**Pflicht-Checks** vorgesehen im Ruleset [„main: PR + CI“](07008_BranchSchutzMain.md).
+Stand 26.12.2026 ist das Ruleset deaktiviert, ein PR lässt sich also auch mit roter CI mergen.
 
 Angelegt im Rahmen von
 [capulus-core/0a000_Planung/0a008_MultiClusterEntwProdTech.md](../0a000_Planung/0a008_MultiClusterEntwProdTech.md),
@@ -17,7 +17,20 @@ Branch `entw` auf, bevor ein PR nach `main` entsteht.
 
 ---
 
-## Sechs parallele Jobs
+## Welche Jobs wann laufen
+
+| Job | läuft bei einem Pull Request |
+|---|---|
+| `geänderte Pfade` | immer, ermittelt die betroffenen Go-Module und Bots |
+| `go build, vet, test, tidy` | nur bei Änderungen in einem Go-Modul (Verzeichnis mit `go.mod`) |
+| `<bot> (typecheck, unit und Mock-Tests)` | Matrix, je ISC-Bot nur bei Änderungen in `argocd/apps/tech/<bot>/` |
+| alle übrigen | immer |
+
+Alles läuft bei Änderungen an `ci.yml` oder `images/playwright-chromium/`, bei Push auf `main`, manuell und beim Aufruf per `workflow_call`. Neue Bots werden über `argocd/apps/tech/isc-*-bot/package.json` gefunden. Ein übersprungener Job zählt für GitHub als bestanden. Schlägt `geänderte Pfade` fehl, läuft der Go-Job trotzdem.
+
+---
+
+## Die Jobs im Einzelnen
 
 | Job (= Check-Name) | Prüft | Tool |
 |---|---|---|

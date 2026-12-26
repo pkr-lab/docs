@@ -72,3 +72,15 @@ Der Aufrufer braucht nur `contents: read`; pkr-lab/docs ist öffentlich.
 | Anker auf eine Überschrift oder `<a id>`; bei Ordnern gegen deren `README.md` | `<pfad>.md#<anker>` |
 
 Nicht geprüft werden: `CHANGELOG.md`, Dateien unter `test/`, `tests/`, `__tests__/`, `fixtures/` und `testdata/`, Binärdateien, nicht versionierte Dateien, Links auf andere Branches oder Commits, Adressen mit Platzhaltern (`{…}`, `$…`), Pfadangaben ohne URL (`capulus/capulus-core/…` im Fließtext) und Anker in Dateien, die kein Markdown sind.
+
+## `mirror-gitlab.yml`
+
+Spiegelt alle Branches und Tags eines Repos nach GitLab (`git push --prune`, bis zu drei Versuche). Keine Eingaben. Die Zugangsdaten reicht der Aufrufer als Secrets durch; fehlt eines, endet der Lauf mit einer Warnung.
+
+| Secret | Wert |
+|---|---|
+| `GITLAB_MIRROR_REMOTE` | Host und Projektpfad ohne `https://` |
+| `GITLAB_MIRROR_USER` | Benutzer zum Token |
+| `GITLAB_MIRROR_TOKEN` | Token mit `write_repository` |
+
+Auslöser (`push`, `delete`, `schedule`) und `concurrency: mirror-gitlab` stehen im Aufrufer. Einrichtung auf GitLab-Seite: [GitLab-Mirror](../../capulus/capulus-core/07000_CiCd/07005_GitlabMirror.md).
