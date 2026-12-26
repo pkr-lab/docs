@@ -8,13 +8,29 @@ Projekte, Inventories, Templates und Zeitpläne in Semaphore per REST-API.
 | Tags | – |
 | Quellcode | [roles/semaphore_bootstrap](https://github.com/pkr-lab/capulus-ansible/tree/main/roles/semaphore_bootstrap) |
 
-## Projekte für die Control-Planes und Worker
+## Projekte
 
-Das Projekt für controlplane-1 heißt `controlplane-1` (Template `Deploy controlplane-1`, Inventar `controlplane_1_only`). Das frühere Projekt `worker-0` bleibt nach dem Umbenennen in Semaphore als Altlast stehen, `make semaphore-bootstrap` löscht nichts. Es wird in der UI von Hand gelöscht. Der nächtliche Zyklus ([00006_NightlyWorkerUpdate](../../../00000_Hardware/00100_Energie/00103_NightlyWorkerUpdate/index.md)) sucht nur noch `worker-1`.
+| Projekt | Template | Playbook | Inventory |
+|---|---|---|---|
+| `home-server` | `Deploy Home Server` | `site.yml` (täglich 06:00) | `homeservers` |
+| `controlplane-1` | `Deploy controlplane-1` | `controlplane-1.yml` | `controlplane_1_only` |
+| `worker-1` | `Deploy worker-1` | `worker-1.yml` | `worker_1_only` |
+| `banana-pi-kiosks` | `Deploy Banana-Pi Alarmmonitore` | `banana-pi-kiosks.yml` | `banana_pis` |
+| `xibo-displays` | `Deploy xibosignage Displays` | `xibo-kiosks.yml` | `xibo_displays` |
+
+Der [nächtliche Update-Zyklus](../../../00000_Hardware/00100_Energie/00103_NightlyWorkerUpdate/index.md) sucht das Projekt `worker-1` mit dem Template `Deploy worker-1`. Beide Namen dürfen sich nicht ändern.
+
+Kein Projekt haben `ollama-pc` (braucht ein sudo-Passwort beim Start), `prod-vm`, `entw-vm` und `alert-caller-vm` (Platzhalter-IP im Inventar). Diese laufen über `make` von der Workstation.
 
 ## Hinweis zur Quelle der Projekte
 
-`semaphore_projects` wird aus `defaults/main.yml` gelesen, kann aber in `group_vars/all.yml` überschrieben werden. Nach dem Umbenennen der Gruppen (`k3s_servers`, `k3s_primary`, `k3s_agents` statt `homeservers`) muss eine solche Überschreibung dieselben Inventar-Inhalte nutzen, sonst findet das Playbook in Semaphore keine Hosts. Nach jedem Merge, der Hostnamen oder Gruppen ändert, läuft `make semaphore-bootstrap`.
+`semaphore_projects` steht nur in `roles/semaphore_bootstrap/defaults/main.yml`. Eine zweite Liste in `group_vars/` würde die Defaults vollständig ersetzen, deshalb dort keine anlegen. Nach jedem Merge, der Hostnamen, Gruppen oder Playbook-Namen ändert, läuft `make semaphore-bootstrap`.
+
+Das Inventar von `home-server` braucht auch die Gruppen `entw`, `prod` und `ugreen_nas`: die UFW-Regeln von controlplane-0 lesen deren Adressen, ohne sie bricht `site.yml` in der Rolle `common` ab.
+
+`xibo_displays` ist absichtlich leer, und der Vereinsheim-Alarmmonitor ist nur über Tailscale erreichbar. Der Semaphore-Pod hat keinen Weg zu Tailscale-Peers, diese Hosts werden mit `make xibo-kiosks` bzw. `make banana-pi-kiosks` von der Workstation provisioniert.
+
+Die Semaphore-Inventare sind eine Kopie in der Semaphore-Datenbank. Ändern sich Hosts, Gruppen oder Playbook-Namen, aktualisiert sie erst ein Bootstrap-Lauf. Kann `Deploy Home Server` wegen eines veralteten Inventars keine Hosts mehr finden, meldet der Lauf trotzdem `success` (`skipping: no hosts matched`), und der Bootstrap muss einmal von der Workstation laufen: `make semaphore-bootstrap`.
 
 ## Variablen
 
@@ -127,6 +143,8 @@ ansible-playbook <playbook>.yml --tags semaphore-bootstrap -vvv
 
 | Symptom | Ursache | Lösung |
 |---|---|---|
+| `the playbook: …/<name>.yml could not be found` | Template in Semaphore verweist auf ein umbenanntes oder gelöschtes Playbook | `make semaphore-bootstrap` von der Workstation |
+| Lauf ist nach wenigen Sekunden `success`, Log zeigt `no hosts matched` | Gruppen im Semaphore-Inventory passen nicht zu den Playbooks | `make semaphore-bootstrap` von der Workstation |
 | `semaphore_vault_password is empty …` | Vault-Passwort fehlt | in `group_vars/all.yml` (verschlüsselt) setzen |
 | `Semaphore returned status … on login …` | Admin-Passwort stimmt nicht mehr (in der UI geändert) oder Pod nicht bereit | Admin-Benutzer im Pod zurücksetzen oder PVC leeren und erneut ausführen |
 | `SSH key creation returned HTTP …` / `Vault key creation returned HTTP …` | API-Fehler beim Anlegen der Schlüssel | Antwort im Fehlertext lesen, Semaphore-Version prüfen |

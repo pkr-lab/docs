@@ -16,7 +16,7 @@ nie wieder eine YAML-Datei an, um eine neue Aktion auszulösen.
   ([Wichtiger Hintergrund zur DNS-Topologie und warum der Home-Server
   *nicht* der LAN-DNS-Server sein sollte → capulus-core/05000_Netzwerk/05001_DnsArchitecture.md](../../capulus-core/c-netzwerk-dns/c0000-dns-architecture.md))
 - Ein-Klick-Run von Playbooks aus beliebigen Git-Repos
-  (z.B. `home-server`, `worker-0`, später beliebig viele mehr).
+  (z.B. `home-server`, `worker-1`, später beliebig viele mehr).
 - Geteilter SSH-Key, der von Ansible verwaltet und automatisch auf alle
   konfigurierten Targets (Homeserver, Worker, Raspberry-/Banana-Pi-Kiosks, …) verteilt wird.
 - Geteiltes Ansible-Vault-Password, sicher in einem k8s Secret abgelegt.
@@ -153,15 +153,10 @@ kubectl -n semaphore get pods,svc,ingress
 
 ## Projekte werden automatisch angelegt
 
-Nach `make install` (genauer: nach der Rolle `semaphore_bootstrap`) sind in
-Semaphore **zwei Projekte schon vollständig konfiguriert** — Key Store,
-Repository, Inventory und Task Template inklusive. Du musst in der UI
-nichts mehr klicken außer ▶ **Run**.
-
-| Project              | Repository                                                | Inventory   | Template                  | Playbook                  | Schedule       |
-|----------------------|-----------------------------------------------------------|-------------|---------------------------|---------------------------|----------------|
-| `home-server`        | dieses Repo (`argocd_repo_url` aus `group_vars/all.yml`)  | `homeservers` (Gruppen `k3s_servers`, `k3s_primary`, `k3s_agents`) | `Deploy Home Server`      | `capulus-ansible/site.yml`        | täglich 06:00  |
-| `worker-0`           | dieses Repo (`argocd_repo_url` aus `group_vars/all.yml`)  | `worker_0_only` (Gruppe `k3s_servers` mit `controlplane-1`, 192.168.178.95) | `Deploy worker-0`         | `capulus-ansible/controlplane-1.yml`    | —              |
+Nach `make install` (genauer: nach der Rolle `semaphore_bootstrap`) sind die Projekte in
+Semaphore vollständig konfiguriert — Key Store, Repository, Inventory und Task Template
+inklusive. Die Liste steht unter
+[semaphore_bootstrap](00001_RolleSemaphoreBootstrap.md#projekte).
 
 ### Workflow
 
@@ -178,15 +173,14 @@ nichts mehr klicken außer ▶ **Run**.
 
 ### Weitere Projekte hinzufügen
 
-`semaphore_projects` in `capulus-ansible/group_vars/all.yml` (oder direkt in der
-Default-Liste in `capulus-ansible/roles/semaphore_bootstrap/defaults/main.yml`)
+`semaphore_projects` in `capulus-ansible/roles/semaphore_bootstrap/defaults/main.yml`
 erweitern und `make semaphore-bootstrap` laufen lassen:
 
 ```yaml
 semaphore_projects:
   - name: home-server          # existierende Defaults beibehalten
     # ...
-  - name: worker-0             # existierende Defaults beibehalten
+  - name: worker-1             # existierende Defaults beibehalten
     # ...
   - name: my-new-project       # neu
     repository:
@@ -224,7 +218,7 @@ erzeugt einen Orphan-Eintrag, der beim nächsten Run automatisch gelöscht wird.
 
 > ⚠️ **Warnung:** Manuell in der UI angelegte Projekte werden beim nächsten
 > `make semaphore-bootstrap` **kommentarlos gelöscht** — der Bootstrap entfernt
-> alle Projekte, die nicht in `semaphore_projects` (`group_vars/all.yml`) definiert
+> alle Projekte, die nicht in `semaphore_projects` (Rollen-Defaults) definiert
 > sind. Für persistente Projekte immer `semaphore_projects` erweitern.
 
 Wenn du ein Einmal-Projekt willst, das nicht in Git stehen soll, kannst
