@@ -12,7 +12,7 @@ Projekte, Inventories, Templates und Zeitpläne in Semaphore per REST-API.
 
 | Projekt | Template | Playbook | Inventory |
 |---|---|---|---|
-| `home-server` | `Deploy Home Server` | `site.yml` (täglich 06:00) | `homeservers` |
+| `controlplane-0` | `Deploy controlplane-0` | `site.yml` (täglich 06:00) | `homeservers` |
 | `controlplane-1` | `Deploy controlplane-1` | `controlplane-1.yml` | `controlplane_1_only` |
 | `worker-1` | `Deploy worker-1` | `worker-1.yml` | `worker_1_only` |
 | `banana-pi-kiosks` | `Deploy Banana-Pi Alarmmonitore` | `banana-pi-kiosks.yml` | `banana_pis` |
@@ -26,11 +26,11 @@ Kein Projekt haben `ollama-pc` (braucht ein sudo-Passwort beim Start), `prod-vm`
 
 `semaphore_projects` steht nur in `roles/semaphore_bootstrap/defaults/main.yml`. Eine zweite Liste in `group_vars/` würde die Defaults vollständig ersetzen, deshalb dort keine anlegen. Nach jedem Merge, der Hostnamen, Gruppen oder Playbook-Namen ändert, läuft `make semaphore-bootstrap`.
 
-Das Inventar von `home-server` braucht auch die Gruppen `entw`, `prod` und `ugreen_nas`: die UFW-Regeln von controlplane-0 lesen deren Adressen, ohne sie bricht `site.yml` in der Rolle `common` ab.
+Das Inventar von `controlplane-0` braucht auch die Gruppen `entw`, `prod` und `ugreen_nas`: die UFW-Regeln von controlplane-0 lesen deren Adressen, ohne sie bricht `site.yml` in der Rolle `common` ab.
 
 `xibo_displays` ist absichtlich leer, und der Vereinsheim-Alarmmonitor ist nur über Tailscale erreichbar. Der Semaphore-Pod hat keinen Weg zu Tailscale-Peers, diese Hosts werden mit `make xibo-kiosks` bzw. `make banana-pi-kiosks` von der Workstation provisioniert.
 
-Die Semaphore-Inventare sind eine Kopie in der Semaphore-Datenbank. Ändern sich Hosts, Gruppen oder Playbook-Namen, aktualisiert sie erst ein Bootstrap-Lauf. Kann `Deploy Home Server` wegen eines veralteten Inventars keine Hosts mehr finden, meldet der Lauf trotzdem `success` (`skipping: no hosts matched`), und der Bootstrap muss einmal von der Workstation laufen: `make semaphore-bootstrap`.
+Die Semaphore-Inventare sind eine Kopie in der Semaphore-Datenbank. Ändern sich Hosts, Gruppen oder Playbook-Namen, aktualisiert sie erst ein Bootstrap-Lauf. Kann `Deploy controlplane-0` wegen eines veralteten Inventars keine Hosts mehr finden, meldet der Lauf trotzdem `success` (`skipping: no hosts matched`), und der Bootstrap muss einmal von der Workstation laufen: `make semaphore-bootstrap`.
 
 ## Variablen
 
@@ -54,6 +54,8 @@ Defaults aus `defaults/main.yml`. Überschreiben in `group_vars/` oder `host_var
 | `semaphore_bootstrap_delete_orphan_projects` | `true` | löscht Semaphore-Projekte, die nicht in `semaphore_projects` stehen; `false` lässt von Hand angelegte Projekte stehen |
 
 ## Ablauf
+
+Im Dry-Run (`make check`) wird die Rolle nach der Prüfung des Vault-Passworts übersprungen, weil die API-Aufrufe im Check-Modus nicht laufen.
 
 1. vorhandene environments im projekt {{ project_spec.name }} auflisten
 2. feststellen ob environment {{ env_spec.name }} existiert

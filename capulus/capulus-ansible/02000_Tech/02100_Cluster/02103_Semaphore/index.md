@@ -178,7 +178,7 @@ erweitern und `make semaphore-bootstrap` laufen lassen:
 
 ```yaml
 semaphore_projects:
-  - name: home-server          # existierende Defaults beibehalten
+  - name: controlplane-0       # existierende Defaults beibehalten
     # ...
   - name: worker-1             # existierende Defaults beibehalten
     # ...

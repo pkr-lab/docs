@@ -2,7 +2,17 @@
 
 Plan und Runbook, um den ersten k3s-Server im TECH-Cluster umzubenennen. Ein Node-Name lässt sich nicht ändern: Der Server verlässt den Cluster und tritt unter neuem Namen wieder bei. controlplane-1 führt den Cluster in der Zwischenzeit allein.
 
-> **Stand (2026-12-26): geplant, nicht ausgeführt.**
+> **Stand (2026-12-26): ausgeführt.** Beide Server `Ready`, 20 Volumes auf `controlplane-0`, alle PVCs `Bound`. Offen: Aufräumen (unten).
+
+### Abweichungen und Erkenntnisse aus dem Lauf
+
+- controlplane-1 (7 GB RAM) vorher mit `kubectl cordon` sperren, sonst wandern Pods von controlplane-0 auf das einzige etcd-Mitglied. Nach dem Lauf `uncordon`.
+- Vor Schritt 3 alle Deployments und StatefulSets mit Volume sowie den VictoriaMetrics-Operator auf 0 skalieren und die CronJobs suspendieren. `k3s-killall.sh` beendet sonst laufende Datenbanken hart.
+- **Pi-hole nicht länger als nötig anhalten:** `dnsmasq` auf controlplane-0 leitet an Pi-hole weiter. Ohne Pi-hole lösen externe Namen nicht auf, auch Image-Downloads schlagen fehl. Nach Schritt 5 als erstes starten.
+- `cluster-power-manager` für die Dauer stoppen.
+- Nach dem Löschen des Nodes startet k3s auf controlplane-0 kurz selbst neu und meldet `tombstone file has been detected`, das ist erwartet.
+- Die Snapshot-Kopie schlägt fehl, bis der erste Snapshot in der neuen Datenbank liegt (`k3s etcd-snapshot save`).
+- Auf `Retain` wurden alle PVs gesetzt, nicht nur die 20. Die ursprünglichen Werte stehen in `/root/umbenennung/pv-vorher.json`.
 
 ---
 
@@ -183,7 +193,7 @@ Danach die Semaphore-Doku (`capulus-ansible`) auf den neuen Projektnamen anpasse
 - Anmeldung in Vaultwarden, Zammad und Mattermost, Daten vorhanden.
 - Die etcd-Snapshot-Kopie auf der NAS schreibt in den Ordner `controlplane-0`.
 
-Erst nach einigen stabilen Tagen die Reclaim-Policy der 19 Volumes wieder auf `Delete` setzen und `db.homeserver`, `config.yaml.homeserver` und das Archiv löschen.
+Erst nach einigen stabilen Tagen die Reclaim-Policy laut `pv-vorher.json` wiederherstellen und `db.homeserver`, `config.yaml.homeserver` und das Archiv löschen.
 
 ---
 
