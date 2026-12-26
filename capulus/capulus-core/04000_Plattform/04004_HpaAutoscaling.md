@@ -124,7 +124,7 @@ sie haben schlicht kein PVC (Wiki.js speichert alles in PostgreSQL).
 | [cloudflared](../05000_Netzwerk/05009_CloudflareDeploy.md) | — | 2–4 | CPU 70% | Minimum bleibt 2 (zwei unabhängige Edge-Verbindungen) |
 | example-whoami | — | 1–3 | CPU 70% | Test-App |
 | ntfy-bridge | — | 1–3 | CPU 75% | stateless Webhook-Übersetzer |
-| [mediamtx](../02000_Tech/02600_Kommunikation/02603_Mediamtx/index.md) | — | 1–2 | CPU 75% | hilft nur bei neuen Verbindungen — ein laufender RTMP/RTSP-Stream bleibt am ursprünglichen Pod hängen (kein Rebalancing) |
+| [mediamtx](../02000_Tech/02600_Kommunikation/02603_Mediamtx/index.md) | — | 1–2 | CPU 75% | zurzeit aus (App dauerhaft abgeschaltet, Stand 25.12.2026); hilft nur bei neuen Verbindungen — ein laufender RTMP/RTSP-Stream bleibt am ursprünglichen Pod hängen (kein Rebalancing) |
 | headlamp | — | 1–3 | CPU 75% | hand-geschriebener HPA, Upstream-Chart hat kein natives Autoscaling |
 | kubeseal-webgui | — | 1–2 | CPU 75% | hand-geschriebener HPA |
 | [zammad](../02000_Tech/02500_Support/02501_Zammad/index.md) | `nginx` | 1–3 | CPU 70% | hand-geschriebener HPA |
