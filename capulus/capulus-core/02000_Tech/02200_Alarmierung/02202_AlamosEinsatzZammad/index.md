@@ -93,7 +93,7 @@ http://n8n.prod.homeserver/webhook/alamos-einsatz
    │            2 Minuten (Workflow-Static-Data, siehe unten)
    ▼
 Zammad-Ticket erstellen (nativer n8n-nodes-base.zammad-Node, Ticket→Create,
-                          Gruppe Support::Administration)
+                          Gruppe Administration::DLRG-Andernach)
    │
    ▼
 Zammads Agenten-Benachrichtigung → Mail an info@edv-kretzer.de
@@ -201,10 +201,14 @@ Sekunden eintreffen, nicht nach einem Neustart).
 
 ## Anpassungen
 
-- **Andere Zammad-Gruppe/Empfänger:** `ZAMMAD_GROUP` /
-  `ZAMMAD_REQUESTER_EMAIL` am Kopf des Code-Node "Einsatzdaten
-  aufbereiten" ändern. `ZAMMAD_REQUESTER_EMAIL` muss ein bereits
-  existierender Zammad-User sein (siehe
+- **Andere Zammad-Gruppe/Empfänger:** die Felder `group` und `customer` im
+  Node "Zammad-Ticket erstellen" ändern (Stand 25.12.2026:
+  `Administration::DLRG-Andernach`, `peter.kretzer@dlrg.org`). Die Konstanten
+  `ZAMMAD_GROUP` und `ZAMMAD_REQUESTER_EMAIL` im Code-Node "Einsatzdaten
+  aufbereiten" liest dieser Node nicht. Der Benutzer der Credential braucht in
+  der Zielgruppe Schreibrechte, siehe
+  [02701_N8n](../../02700_Automatisierung/02701_N8n/index.md#zammad-gruppenrechte-der-n8n-credential).
+  Der Kunde muss ein bereits existierender Zammad-User sein (siehe
   [07004_GithubReleaseWatcher, Schritt 3](../../../07000_CiCd/07004_GithubReleaseWatcher.md#schritt-3--valuesyaml-anpassen)
   für die Details zu dieser Einschränkung).
 - **Dedup-Fenster ändern:** `DEDUP_WINDOW_MS` im selben Code-Node.

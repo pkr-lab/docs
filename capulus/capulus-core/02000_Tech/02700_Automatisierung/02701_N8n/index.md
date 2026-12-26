@@ -264,7 +264,7 @@ Nicht erkannt wird nur ein Fast-Forward-Push alter Commits direkt auf `main`, oh
 
 ### Teams-Weiterleitung der Mails
 
-Mails von `rpa.pkr-service@andernach.dlrg.de` an `peter.kretzer@dlrg.org` holt der Power-Automate-Flow **1002011-News-Chat** (Ordner Automations im Postfach) ab und postet sie als Adaptive Card in den Teams-Gruppenchat News. Der Flow liegt nicht in n8n und nicht im Repo, Änderungen daran macht man in Power Automate.
+Mails von `rpa@andernach.dlrg.de` an `peter.kretzer@dlrg.org` holt der Power-Automate-Flow **1002011-News-Chat** (Ordner Automations im Postfach) ab und postet sie als Adaptive Card in den Teams-Gruppenchat News. Der Flow liegt nicht in n8n und nicht im Repo, Änderungen daran macht man in Power Automate.
 
 Zuerst sucht er in der Mail die Marke `[[teams-karte:BASE64]]`, die Publish bei gesetztem `teamsKarte` in einem unsichtbaren `<div>` anhängt (Action `Fertige_Karte`). Ist sie da, postet er diese Karte unverändert (`Fertige_Karte_posten`). Lehnt Teams sie ab, kommt nur der Betreff mit einem Hinweis auf die Mail. Ausfall- und Release-Mails nutzen diesen Weg, ihr Aussehen bestimmt also n8n und nicht der Flow.
 
@@ -279,6 +279,8 @@ Alle Mails, die n8n an `peter.kretzer@dlrg.org` schickt, tragen diese Karte (Sta
 | Buttons | die Links im Rahmen, doppelte entfernt, höchstens 6 |
 
 Stand 08.12.2026 (vorher kamen nur direkte `<p>` als Text an, jede Tabellenzeile als Fakt und jeder Link als Button). Andere Mails mit Tabellen-Layout (`padding:22px`) behandelt der Flow unverändert. Der Flow liest die Mail als XML. Ein nicht geschlossenes Tag (`<img>`, `<input>`) oder ein benanntes HTML-Entity außer `&amp;`, `&lt;`, `&gt;`, `&quot;` und `&nbsp;` lässt die Karte scheitern, dann postet er nur den Rohtext. Zeilenumbrüche deshalb genau als `<br>` schreiben, nicht `<br/>`. Für neue Meldungen mit viel Inhalt ist `teamsKarte` der einfachere Weg.
+
+Absender ist `rpa@andernach.dlrg.de`, derselbe Benutzer wie bei der SMTP-Anmeldung. Der Mailserver lehnte den früheren Absender `rpa.pkr-service@andernach.dlrg.de` am 25.12.2026 mit `553 5.7.1 Sender address rejected` ab. Der Power-Automate-Flow filtert auf den Absender, beide Stellen müssen übereinstimmen. Fehler beim Versand melden sich nur bei Aufrufen mit `mailRoh`, sonst läuft `HTML-Mail senden` stillschweigend weiter. Das Feld `mailVon` der Mail-Bauer wertet Publish nicht aus.
 
 ### Teams-Chats
 
@@ -300,9 +302,15 @@ Die Webhook-URL (neuer Flow, `cu/26`) steht im Node `An Teams senden` mit dem `s
 
 Der Rückfall per Mail (Webhook fehlgeschlagen) kennt kein `chat`, diese Mails postet die [Teams-Weiterleitung](#teams-weiterleitung-der-mails) wie bisher in den News-Chat.
 
+### Zammad-Gruppenrechte der n8n-Credential
+
+Die Credential `Zammad EDV-Kretzer` meldet sich als `n8n@pkr-service.de` an. Zammad vergibt Rechte je Gruppe, ein Recht auf `Administration` gilt nicht für Untergruppen wie `Administration::n8n`. Fehlt das Recht, endet der Zammad-Node mit `403 Not authorized`.
+
+`Banana-Pi-Down -> Zammad-Ticket`, `MDM: Ablauf-Ueberwachung`, `Mattermost: Slash-Befehle` und `Mattermost: Aktionen` legen Tickets in `Administration::n8n` an. Der Benutzer braucht dort deshalb Vollzugriff (Zammad → Verwalten → Benutzer → `n8n@pkr-service.de` → Gruppenrechte). Am 23.12.2026 fehlte er, das Ticket zum Ausfall des Banana Pi wurde nicht angelegt.
+
 ### Wo n8n Mails verschickt
 
-Gesendet wird ausschließlich in `Publish: Benachrichtigung` (Node `HTML-Mail senden`, Credential `SMTP DLRG RPA`, von `rpa.pkr-service@andernach.dlrg.de` an `peter.kretzer@dlrg.org`). Alle Workflows rufen Publish nur noch auf, Layout und Teams-Karte entstehen dort. `isc-abzeichen-melden` nutzt `mailRoh` mit eigener, knapper `teamsKarte` ([02008_IscAbzeichenBot](../../02100_Isc/02101_IscAbzeichenBot/index.md#versand)).
+Gesendet wird ausschließlich in `Publish: Benachrichtigung` (Node `HTML-Mail senden`, Credential `SMTP DLRG RPA`, von `rpa@andernach.dlrg.de` an `peter.kretzer@dlrg.org`). Alle Workflows rufen Publish nur noch auf, Layout und Teams-Karte entstehen dort. `isc-abzeichen-melden` nutzt `mailRoh` mit eigener, knapper `teamsKarte` ([02008_IscAbzeichenBot](../../02100_Isc/02101_IscAbzeichenBot/index.md#versand)).
 
 | Weg | Workflows | Karte |
 |---|---|---|
