@@ -42,6 +42,20 @@ Im Aufrufer `with: image: <name>` setzen. Voraussetzung ist ein `Dockerfile` im 
 
 `workflow_dispatch` am Release-Workflow des Repos (Actions → Release → Run workflow). Es entsteht nur dann ein Release, wenn seit dem letzten Tag releasefähige Commits vorliegen.
 
+## Docs-Links lokal prüfen
+
+Der Prüfschritt steht als Python-Skript in `docs-links.yml` und läuft ohne Abhängigkeiten. Die Repos `.github`, `docs` und das Code-Repo liegen dafür lokal vor:
+
+```bash
+sed -n "/<<'PY'/,/^ *PY$/p" /pfad/zu/.github/.github/workflows/docs-links.yml | sed '1d;$d;s/^          //' > /tmp/docs-links.py
+cd /pfad/zum/code-repo
+DOCS_DIR=/pfad/zu/docs python3 /tmp/docs-links.py
+```
+
+Geprüft wird gegen den Stand, der in `DOCS_DIR` ausgecheckt ist.
+
+---
+
 ## Fehlersuche
 
 | Symptom | Ursache und Abhilfe |
@@ -55,3 +69,6 @@ Im Aufrufer `with: image: <name>` setzen. Voraussetzung ist ein `Dockerfile` im 
 | `released=false` nach Re-Run | gewollt: Der Tag existierte schon vor dem Lauf, das Image wird nicht erneut gebaut |
 | actionlint meldet SC2129 | mehrere `echo >> "$GITHUB_OUTPUT"` in einer `{ …; } >> "$GITHUB_OUTPUT"`-Gruppe zusammenfassen |
 | Aufrufer meldet „workflow was not found“ | SHA oder Pfad falsch; `.github/workflows/release.yml@<sha>` aus dem Repo `pkr-lab/.github` verwenden |
+
+| Docs-Links: `Ziel fehlt: <pfad>` | Die Seite wurde in pkr-lab/docs verschoben oder umbenannt; Verweis auf den neuen Pfad ändern |
+| Docs-Links: `Anker fehlt: <pfad>#<anker>` | Die Überschrift wurde umbenannt; Anker aus der heutigen Überschrift bilden (klein, ohne Satzzeichen, Leerzeichen als `-`) |
