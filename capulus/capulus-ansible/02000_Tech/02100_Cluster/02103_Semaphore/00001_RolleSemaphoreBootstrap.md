@@ -28,6 +28,8 @@ Kein Projekt haben `ollama-pc` (braucht ein sudo-Passwort beim Start), `prod-vm`
 
 Das Inventar von `controlplane-0` braucht auch die Gruppen `entw`, `prod` und `ugreen_nas`: die UFW-Regeln von controlplane-0 lesen deren Adressen, ohne sie bricht `site.yml` in der Rolle `common` ab.
 
+`Deploy controlplane-0` führt den Bootstrap selbst im Pod aus und kennt dort nur die Hosts aus dem Inventar `homeservers`. Ein `hostvars[...]` in `semaphore_projects` darf deshalb nur auf diese Hosts zeigen, andere Werte stehen wörtlich in der Liste (Vereinsheim-Alarmmonitor).
+
 `xibo_displays` ist absichtlich leer, und der Vereinsheim-Alarmmonitor ist nur über Tailscale erreichbar. Der Semaphore-Pod hat keinen Weg zu Tailscale-Peers, diese Hosts werden mit `make xibo-kiosks` bzw. `make banana-pi-kiosks` von der Workstation provisioniert.
 
 Die Semaphore-Inventare sind eine Kopie in der Semaphore-Datenbank. Ändern sich Hosts, Gruppen oder Playbook-Namen, aktualisiert sie erst ein Bootstrap-Lauf. Kann `Deploy controlplane-0` wegen eines veralteten Inventars keine Hosts mehr finden, meldet der Lauf trotzdem `success` (`skipping: no hosts matched`), und der Bootstrap muss einmal von der Workstation laufen: `make semaphore-bootstrap`.
