@@ -28,6 +28,8 @@ Kein Projekt haben `ollama-pc` (braucht ein sudo-Passwort beim Start), `prod-vm`
 
 Das Inventar von `controlplane-0` braucht auch die Gruppen `entw`, `prod` und `ugreen_nas`: die UFW-Regeln von controlplane-0 lesen deren Adressen, ohne sie bricht `site.yml` in der Rolle `common` ab.
 
+Ebenso braucht es die Gruppe `ollama_pcs`: `power_agent` liest IP und MAC des Ollama-PCs über `hostvars['ollama-pc']`. Fehlt der Host im Inventar, lässt die Rolle das Weckziel `ollama-pc` ohne Fehlermeldung weg.
+
 `Deploy controlplane-0` führt den Bootstrap selbst im Pod aus und kennt dort nur die Hosts aus dem Inventar `homeservers`. Ein `hostvars[...]` in `semaphore_projects` darf deshalb nur auf diese Hosts zeigen, andere Werte stehen wörtlich in der Liste (Vereinsheim-Alarmmonitor).
 
 Das Inventar `controlplane_1_only` führt beide Server unter `k3s_servers`: `worker_apt_update` gibt einen Neustart nur frei, wenn die Rolle dort einen zweiten Server findet. Bei zwei etcd-Mitgliedern ist die Cluster-API während des Neustarts von controlplane-1 nicht erreichbar.
