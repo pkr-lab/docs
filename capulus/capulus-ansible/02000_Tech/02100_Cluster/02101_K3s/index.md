@@ -84,7 +84,7 @@ Vor den bekannten Schritten: Version prüfen, abbrechen wenn noch `k3s-agent.ser
 26. helm-archiv entfernen
 27. helm-installation prüfen
 28. helm-version anzeigen
-29. warten bis die system-pods bereit sind
+29. bereite Nodes ermitteln, dann je Node auf die System-Pods warten (Pods auf ausgeschalteten Nodes zählen nicht)
 30. status der system-pods lesen
 31. status der system-pods anzeigen
 
