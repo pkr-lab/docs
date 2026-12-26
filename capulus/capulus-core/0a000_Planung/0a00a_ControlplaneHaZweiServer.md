@@ -241,6 +241,8 @@ Muster und Begründung: [09004_HelmChartsTech](../09000_Hintergruende/09004_Helm
 
 **Fund auf dem Host:** Auf controlplane-1 läuft außerhalb von Kubernetes ein Docker mit sieben Containern: `tinyteller-backend`/`-frontend`, `day-pilot-frontend`/`-backend`/`-db`/`-cache` und `node-exporter-cadvisor`. Mehrere melden `unhealthy`. Sie stehen in keinem Repo und kosten RAM (dockerd, cadvisor, Backends, Postgres, Redis). Seit controlplane-1 24/7 läuft, laufen sie ebenfalls dauerhaft. Docker setzt eigene iptables-Regeln neben denen von k3s und Flannel.
 
+**Stand 2026-12-26:** Docker und das System-`containerd` sind auf controlplane-1 gestoppt und deaktiviert, zuletzt lief dort nur noch `cadvisor` (nicht von vmagent abgefragt, die Kubelet-Metriken enthalten cAdvisor). Pakete, Container und Volume sind noch vorhanden. Die Apps der Wellen 1 und 2 lagen nach dem Wiederbeitritt des Nodes auf controlplane-0 und sind erst durch `kubectl rollout restart` zurückgezogen: Bevorzugte Affinity verschiebt keine laufenden Pods. `cloudflared` landete dabei mit beiden Replikaten auf controlplane-1, nach dem Löschen eines Pods lief je eines pro Server.
+
 **CoreDNS:** Das Deployment gehört dem k3s-Addon-Controller (`objectset.rio.cattle.io/owner-name: coredns`, Manifest `/var/lib/rancher/k3s/server/manifests/coredns.yaml`, `replicas: 1`). Eine manuelle Skalierung kann beim Neuanwenden des Addons zurückgesetzt werden. Das Deployment hat bereits `topologySpreadConstraints` auf `kubernetes.io/hostname` (`DoNotSchedule`), ein zweites Replikat läge deshalb automatisch auf dem anderen Server.
 
 | Welle | Apps | Stand |
@@ -249,6 +251,7 @@ Muster und Begründung: [09004_HelmChartsTech](../09000_Hintergruende/09004_Helm
 | 2 | cloudflared (verteilt auf beide Server), headlamp, kubeseal-webgui (bevorzugt controlplane-1) | Code vorbereitet |
 | 3 | CoreDNS (zweites Replikat per HPA) | Code vorbereitet |
 | 4 | uptime-kuma | offen, braucht Datenmigration |
+| 5 | zammad (nginx, railsserver, scheduler) | Code vorbereitet |
 
 ### AP6 und AP7
 
