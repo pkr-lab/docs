@@ -36,7 +36,7 @@ wieder, weil er den GitHub-Stand als alleinige Wahrheit behandelt.
 
 ## Gemeinsamer Workflow
 
-Die Logik liegt wiederverwendbar in `pkr-lab/.github` ([`mirror-gitlab.yml`](../../../github-workflows/00000_Einrichtung/00002_Konfiguration.md#mirror-gitlabyml)). Die Umstellung der Repos auf den Aufruf steht aus, bis der Workflow dort veröffentlicht ist; bis dahin enthält jedes Repo eine eigene Kopie.
+Die Logik liegt wiederverwendbar in `pkr-lab/.github` ([`mirror-gitlab.yml`](../../../github-workflows/00000_Einrichtung/00002_Konfiguration.md#mirror-gitlabyml)). Seit v1.4.0 enthält jedes Repo nur noch den Aufruf mit Auslösern, `concurrency` und den drei Secrets. Renovate hebt die Version an.
 
 ---
 
