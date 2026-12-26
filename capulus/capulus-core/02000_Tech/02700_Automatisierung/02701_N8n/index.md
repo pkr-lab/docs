@@ -511,6 +511,9 @@ Danach entscheidet „LLM-Eingabe bauen“ je Ticket, ob überhaupt ein Entwurf 
   Zeile „KI-Entwurf (automatisch erstellt)“ am Ende der Notiz bzw. „Interne Hinweise zum KI-Entwurf“),
 - das Ticket auf „pending reminder“ oder „pending close“ steht und der Kunde nach der letzten Team-Antwort
   nicht geschrieben hat (es wartet noch),
+- keine Antwort nötig ist: Abwesenheitsnotiz (Betreff), Rundschreiben oder Festtagsgruß ohne Frage (Titel bzw.
+  Kopf „Rundbrief Verteiler“, nur ohne frühere Team-Mail) oder ein kurzer reiner Dank nach einer Team-Mail ohne
+  Anhang. Über das Formular „KI-Entwurf neu erstellen“ angeforderte Tickets werden trotzdem bearbeitet,
 - keine Mail zum Beantworten da ist (nur interne Notizen), oder
 - bei eigenen Tickets bereits ein Shared Draft im Ticket liegt
   (`GET /api/v1/tickets/<id>/shared_draft`, Node „Shared Draft prüfen“).
