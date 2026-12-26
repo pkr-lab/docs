@@ -1,6 +1,6 @@
 # xibosignage — Xibo CMS + Bilder-Slideshow auf Raspberry Pi 3 B+
 
-> **Cluster:** PROD · Ordner `argocd/apps/prod/xibosignage/` · URL `https://xibo.prod.homeserver` und `https://xibo-prod.pke-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den PROD-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
+> **Cluster:** PROD · Ordner `argocd/apps/prod/xibosignage/` · URL `https://xibo.prod.homeserver` und `https://xibo-prod.pkr-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den PROD-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
 
 Digital-Signage-Setup: **Xibo CMS** läuft als zentrale Medien-/Asset-
 Verwaltung im k3s-Cluster, Inhalte werden über eine **Xibo-CMS-Playlist** im
@@ -126,7 +126,7 @@ Den Output in `argocd/apps/prod/xibosignage/values.yaml` unter
 ### Erster Start
 
 Nach dem Sync ist Xibo unter **https://xibo.prod.homeserver** (intern) und
-**https://xibo-prod.pke-lab.de** (extern, über den Cloudflare-Tunnel des PROD-Clusters —
+**https://xibo-prod.pkr-lab.de** (extern, über den Cloudflare-Tunnel des PROD-Clusters —
 der externe Host braucht einen DNS-Eintrag auf den Tunnel `homeserver-prod`, siehe
 [capulus-core/05000_Netzwerk/05008_CloudflareTunnel.md](../../../05000_Netzwerk/05008_CloudflareTunnel.md))
 erreichbar. Bewusst **ohne** zusätzliche ForwardAuth-Middleware

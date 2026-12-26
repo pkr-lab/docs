@@ -303,7 +303,7 @@ Prüfen, ob `argocd/apps/tech/cloudflared/values.yaml` den `stream.pke-lab.de`-
 Eintrag enthält, auf `mediamtx.mediamtx.svc.cluster.local:8888` zeigt und
 der `cloudflared`-Pod die neue Config geladen hat (siehe [capulus-core/05000_Netzwerk/05009_CloudflareDeploy.md →
 ConfigMap-Änderung kommt nicht im Pod
-an](../e-externe-erreichbarkeit/e0010-cloudflare-deploy.md#configmap-änderung-kommt-nicht-im-pod-an)).
+an](../../../05000_Netzwerk/05009_CloudflareDeploy.md#configmap-änderung-kommt-nicht-im-pod-an)).
 
 **`stream.pke-lab.de`/`stream.prod.homeserver` fragt gar nicht nach Login:**
 

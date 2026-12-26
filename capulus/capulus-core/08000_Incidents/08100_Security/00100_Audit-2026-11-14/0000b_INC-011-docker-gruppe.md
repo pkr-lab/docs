@@ -24,7 +24,7 @@ Kompromittierung eines Prozesses unter `pke` (Browser-Exploit, bösartiges npm-/
 Bei Bedarf Rootless-Docker oder Podman verwenden; leere Datei `/etc/sudoers.d/010-pela-nopasswd` entfernen (nur nach Bestätigung); `ollama-suspend` mit `sudo cat` prüfen (lesend, ich frage vorher).
 
 ## Fix-Skript
-[`scripts/incident-fixes/INC-011-sudoers-leere-datei-entfernen.sh`](https://github.com/pkr-lab/capulus-core/blob/main/scripts/incident-scripts/incident-fixes/INC-011-sudoers-leere-datei-entfernen.sh) – entfernt `/etc/sudoers.d/010-pela-nopasswd`, **nur wenn die Datei leer ist** (sonst Abbruch ohne Änderung), und prüft danach `visudo -c`. Die Docker-Gruppenmitgliedschaft bleibt bewusst unverändert (Architekturentscheidung: Rootless-Docker/Podman).
+`scripts/incident-fixes/INC-011-sudoers-leere-datei-entfernen.sh` – entfernt `/etc/sudoers.d/010-pela-nopasswd`, **nur wenn die Datei leer ist** (sonst Abbruch ohne Änderung), und prüft danach `visudo -c`. Die Docker-Gruppenmitgliedschaft bleibt bewusst unverändert (Architekturentscheidung: Rootless-Docker/Podman).
 
 ## Rollback
 Leere Datei neu anlegen: `sudo install -m 0440 -o root -g root /dev/null /etc/sudoers.d/010-pela-nopasswd` (ursprünglich 0 Byte, Modus 640 root:root, siehe `~/.incident-backups/INC-011-*/stat.txt`).

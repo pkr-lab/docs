@@ -33,7 +33,7 @@ Bekannte Kernel- oder libc-Schwachstellen bleiben ausnutzbar, obwohl der Patch i
 4. Nach dem Reboot `uname -r` prüfen (muss `7.0.0-43-generic` zeigen; sonst GRUB-Standardeintrag prüfen: Boot am 05.11. erfolgte trotz installiertem -43 mit -38).
 
 ## Fix-Skript
-[`scripts/incident-fixes/INC-017-updates-ohne-reboot.sh`](https://github.com/pkr-lab/capulus-core/blob/main/scripts/incident-scripts/incident-fixes/INC-017-updates-ohne-reboot.sh) – installiert Paket-Updates, sichert die Versionsliste unter `/var/backups/incident-INC-017-*`. Der Neustart bleibt bewusst manuell.
+`scripts/incident-fixes/INC-017-updates-ohne-reboot.sh` – installiert Paket-Updates, sichert die Versionsliste unter `/var/backups/incident-INC-017-*`. Der Neustart bleibt bewusst manuell.
 
 ## Rollback
 `sudo apt-get install <paket>=<alte Version>` (Liste in `versions-before.txt`); beim Kernel im GRUB-Menü den alten Eintrag wählen (`-38` bleibt installiert).

@@ -27,7 +27,7 @@ Bei aktiviertem Passwort-Login ist Brute-Force/Credential-Stuffing möglich, X11
 Drop-in `60-hardening.conf` mit `PasswordAuthentication no`, `PermitRootLogin no`, `X11Forwarding no`, `MaxAuthTries 3`, `LoginGraceTime 30`. Das Skript prüft vorher, dass ein Public Key vorhanden ist, validiert mit `sshd -t` und nimmt bei Fehler zurück. **Vor dem Schließen der aktuellen Sitzung in einem zweiten Terminal einen Key-Login testen.**
 
 ## Fix-Skript
-[`scripts/incident-fixes/INC-006-sshd-haertung.sh`](https://github.com/pkr-lab/capulus-core/blob/main/scripts/incident-scripts/incident-fixes/INC-006-sshd-haertung.sh) – lokal ausführen: `bash INC-006-sshd-haertung.sh --dry-run`. Per SSH nur mit passwortlosem sudo möglich (`ssh host 'bash -s -- --dry-run' < skript.sh`).
+`scripts/incident-fixes/INC-006-sshd-haertung.sh` – lokal ausführen: `bash INC-006-sshd-haertung.sh --dry-run`. Per SSH nur mit passwortlosem sudo möglich (`ssh host 'bash -s -- --dry-run' < skript.sh`).
 
 ## Rollback
 `sudo rm /etc/ssh/sshd_config.d/60-hardening.conf && sudo systemctl reload ssh` (oder Backup aus `~/.incident-backups/INC-006-*`).

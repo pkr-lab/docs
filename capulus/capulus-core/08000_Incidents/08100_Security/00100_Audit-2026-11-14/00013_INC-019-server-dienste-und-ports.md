@@ -34,7 +34,7 @@ Jeder erreichbare unnötige Dienst vergrößert die Angriffsfläche (RCE-Lücken
 4. `alert-caller` an die LAN-/Cluster-Adresse binden und per UFW nur den notwendigen Quellen erlauben.
 
 ## Fix-Skript
-[`scripts/incident-fixes/INC-019-ueberfluessige-dienste.sh`](https://github.com/pkr-lab/capulus-core/blob/main/scripts/incident-scripts/incident-fixes/INC-019-ueberfluessige-dienste.sh) (nur `cups-browsed`, `ModemManager`). In Ansible: `common_disabled_services` und `cups_print_server_disabled_services`. Zustand vorher unter `/var/backups/incident-INC-019-*/state.txt`.
+`scripts/incident-fixes/INC-019-ueberfluessige-dienste.sh` (nur `cups-browsed`, `ModemManager`). In Ansible: `common_disabled_services` und `cups_print_server_disabled_services`. Zustand vorher unter `/var/backups/incident-INC-019-*/state.txt`.
 
 ## Rollback
 `sudo systemctl enable --now <unit>` für die im Backup gelisteten Units.

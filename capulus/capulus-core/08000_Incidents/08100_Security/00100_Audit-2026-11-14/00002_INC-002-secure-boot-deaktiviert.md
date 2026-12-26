@@ -28,7 +28,7 @@ Ohne Secure Boot kann ein Angreifer mit kurzem physischem oder privilegiertem Zu
 4. Herstellerseite für BIOS-Updates: https://www.msi.com/Motherboard/MAG-X870E-TOMAHAWK-WIFI/support
 
 ## Fix-Skript
-Kein Änderungsskript (BIOS-Einstellung). Lesendes Vorab-Prüfskript: [`scripts/incident-fixes/INC-002-secureboot-preflight.sh`](https://github.com/pkr-lab/capulus-core/blob/main/scripts/incident-scripts/incident-fixes/INC-002-secureboot-preflight.sh) listet Secure-Boot-Status, MOK-Schlüssel, DKMS- und VMware-Module und markiert **unsignierte** Out-of-Tree-Module, die nach dem Einschalten nicht mehr laden würden. Aufruf: `bash scripts/incident-fixes/INC-002-secureboot-preflight.sh`. Läuft auch im Runner `run-local.sh`.
+Kein Änderungsskript (BIOS-Einstellung). Lesendes Vorab-Prüfskript: `scripts/incident-fixes/INC-002-secureboot-preflight.sh` listet Secure-Boot-Status, MOK-Schlüssel, DKMS- und VMware-Module und markiert **unsignierte** Out-of-Tree-Module, die nach dem Einschalten nicht mehr laden würden. Aufruf: `bash scripts/incident-fixes/INC-002-secureboot-preflight.sh`. Läuft auch im Runner `run-local.sh`.
 
 Ergebnis des ersten Laufs (vom Benutzer): Secure Boot disabled, 1 MOK-Schlüssel eingetragen, `dkms` nicht installiert, geladene VMware-Module sind nur die im Kernel enthaltenen (`vmw_vmci`, `vmw_vsock_vmci_transport`, `vmwgfx`). Die erste Fassung des Skripts prüfte nur **geladene** Module; die VMware-Workstation-Module `vmmon`/`vmnet` (VMware ist installiert) werden erst beim Start von VMware gebaut und geladen und wären dort bei aktivem Secure Boot unsigniert. Das Skript wurde um eine Prüfung der installierten Module außerhalb von `kernel/` und der Signierer von `nvidia`/`vmmon`/`vmnet`/`vbox`/`zfs` erweitert; bitte erneut ausführen.
 

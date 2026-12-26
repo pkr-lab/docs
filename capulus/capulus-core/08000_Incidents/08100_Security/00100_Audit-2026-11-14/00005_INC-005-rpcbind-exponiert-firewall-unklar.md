@@ -41,7 +41,7 @@ rpcbind wird für DDoS-Reflection/Amplification (portmap) und zur Diensterkennun
 3. UFW-Standard ist bereits `deny incoming` und SSH auf das LAN beschränkt. Optional: `ollama` per `OLLAMA_HOST=192.168.178.66:11434` (oder Loopback) nur an die LAN-Adresse binden, damit der Schutz nicht allein von UFW abhängt.
 
 ## Fix-Skript
-[`scripts/incident-fixes/INC-005-rpcbind-deaktivieren.sh`](https://github.com/pkr-lab/capulus-core/blob/main/scripts/incident-scripts/incident-fixes/INC-005-rpcbind-deaktivieren.sh) (bricht ab, wenn NFS-Mounts aktiv sind). UFW-Regeln sind bewusst nicht automatisiert, solange die Ist-Regeln unbekannt sind.
+`scripts/incident-fixes/INC-005-rpcbind-deaktivieren.sh` (bricht ab, wenn NFS-Mounts aktiv sind). UFW-Regeln sind bewusst nicht automatisiert, solange die Ist-Regeln unbekannt sind.
 
 ## Rollback
 `sudo systemctl enable --now rpcbind.socket rpcbind.service` (Ursprungszustand steht in `~/.incident-backups/INC-005-*/state.txt`).

@@ -25,7 +25,7 @@ Jeder lokale Benutzer oder Prozess (auch ein kompromittierter Dienst mit anderer
 `chmod 700 ~/.ssh; chmod 600 ~/.ssh/client-private.key; chmod 644 ~/.ssh/client-public.key`. Wurde der Schlüssel schon von anderen UIDs gelesen (unwahrscheinlich, Einzelnutzer-System), neu erzeugen.
 
 ## Fix-Skript
-[`scripts/incident-fixes/INC-004-ssh-key-rechte.sh`](https://github.com/pkr-lab/capulus-core/blob/main/scripts/incident-scripts/incident-fixes/INC-004-ssh-key-rechte.sh) – `bash INC-004-ssh-key-rechte.sh --dry-run`, speichert alte Modi unter `~/.incident-backups/INC-004-*/modes.txt`.
+`scripts/incident-fixes/INC-004-ssh-key-rechte.sh` – `bash INC-004-ssh-key-rechte.sh --dry-run`, speichert alte Modi unter `~/.incident-backups/INC-004-*/modes.txt`.
 
 ## Rollback
 `chmod <alter Modus> <datei>` gemäß `modes.txt` (alter Modus war 664).

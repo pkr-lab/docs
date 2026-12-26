@@ -37,7 +37,7 @@ Ohne Scanner bleiben bekannte CVEs in Go-Modulen und Container-Images, Rootkits 
 Freigabe erteilen für (alle aus den Ubuntu-Repos, reine Prüfwerkzeuge): `smartmontools`, `lm-sensors`, `tpm2-tools`, `lynis`, `rkhunter`, `chkrootkit`; außerdem `osv-scanner` und `trivy` (Upstream, nicht in Ubuntu-Repos; Installation per Release-Binary mit Prüfsumme). Danach lasse ich die Scans (nur lesend) laufen. `sudo smartctl -a /dev/nvme0` etc. brauchen root; ich erkläre den Befehl vorher.
 
 ## Fix-Skript
-[`scripts/incident-fixes/INC-012-pruefwerkzeuge-nachinstallieren.sh`](https://github.com/pkr-lab/capulus-core/blob/main/scripts/incident-scripts/incident-fixes/INC-012-pruefwerkzeuge-nachinstallieren.sh) – installiert ohne `sudo` in dein Home: `pip-audit` (per `pipx`), `govulncheck` und `osv-scanner` (per `go install`, Prüfsummen über die Go-Modul-Datenbank). `trivy` ist nicht enthalten (kein sauberer `go install`-Weg; Installation über das Aquasecurity-APT-Repository oder ein Release-Binary mit Prüfsumme, nur nach deiner Entscheidung). Danach Scans: `(cd capulus-operator && govulncheck ./...)`, `osv-scanner scan source -r ~/git/github/capulus`.
+`scripts/incident-fixes/INC-012-pruefwerkzeuge-nachinstallieren.sh` – installiert ohne `sudo` in dein Home: `pip-audit` (per `pipx`), `govulncheck` und `osv-scanner` (per `go install`, Prüfsummen über die Go-Modul-Datenbank). `trivy` ist nicht enthalten (kein sauberer `go install`-Weg; Installation über das Aquasecurity-APT-Repository oder ein Release-Binary mit Prüfsumme, nur nach deiner Entscheidung). Danach Scans: `(cd capulus-operator && govulncheck ./...)`, `osv-scanner scan source -r ~/git/github/capulus`.
 
 ## Rollback
 `pipx uninstall pip-audit`; `rm ~/go/bin/govulncheck ~/go/bin/osv-scanner`.
