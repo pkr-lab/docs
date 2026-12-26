@@ -400,7 +400,8 @@ gleichermaßen, nicht nur diesen.
    `Authorization: Bearer` aus dem Secret `n8n-webhook-token`
    (Namespace `monitoring`), siehe
    [02012_N8n](../../../../capulus-core/02000_Tech/02700_Automatisierung/02701_N8n/index.md#webhook-authentifizierung).
-4. Workflow in n8n aktivieren (`active: true` in der UI).
+4. **Zammad:** Der Gruppe `Administration::n8n` unter Verwalten → Gruppen eine ausgehende E-Mail-Adresse zuweisen. Ohne sie antwortet Zammad mit 422 „This group has no email address configured for outgoing communication.“ und es entsteht kein Ticket.
+5. Workflow in n8n aktivieren (`active: true` in der UI).
 
 ## Sichtprüfung ohne physischen Zugriff
 

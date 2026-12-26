@@ -131,7 +131,7 @@ Sechs Workflows schicken zusätzlich zu Zammad oder ntfy eine Mail an `peter.kre
 | `banana-pi-down-to-zammad` | Alertmanager meldet den Alarmmonitor als nicht erreichbar | `Ausfall-Mail bauen`, `Ausfall-Mail senden` | Text des Tickets samt letzten Metriken |
 | `infotafel-herunterfahren` | Donnerstag 19:15, Erfolg oder Fehler | `Protokoll-Mail bauen`, `Protokoll-Mail senden` | Meldung wie auf ntfy |
 | `mdm-auftrag-per-mail` | Auftrag per Mail oder Formular abgearbeitet, auch bei ungültigem Auftrag | `Zusammenfassung-Mail bauen`, `Zusammenfassung-Mail senden` | Zusammenfassung, was gemacht wurde, mit Problemen |
-| `EDV-Kretzer – Status-Hinweis schalten` (nur in n8n, nicht im Repo) | Formular abgeschickt, parallel zum GitHub-Aufruf | `Status-Mail bauen`, `Status-Mail senden` | Aktion, Bereiche, Text, Gültigkeit |
+| `website-status-hinweis-schalten` (`website – Status-Hinweis schalten`) | Formular abgeschickt, parallel zum GitHub-Aufruf | `Status-Mail bauen`, `Status-Mail senden` | Aktion, Bereiche, Text, Gültigkeit |
 
 Credential: **SMTP Netcup Automations** (Typ SMTP, Postfach `workflow-n8n@edv-kretzer.de`, Netcup-Server) in n8n angelegt und den Nodes `… Mail senden` zugewiesen. Nach einem Import in eine neue Instanz muss sie neu zugewiesen werden, Credential-IDs werden nicht übernommen.
 
@@ -315,7 +315,7 @@ Gesendet wird ausschließlich in `Publish: Benachrichtigung` (Node `HTML-Mail se
 | Weg | Workflows | Karte |
 |---|---|---|
 | Standard-Mail (`mail` nicht auf `false`) | Dienste-Ausfall, Releases, Morgenbericht, Alertmanager, Uptime Kuma, Fehler-Handler, Workflow-Watchdog, die Freigabe- und Fehler-Pushes der Zammad-Workflows, ISC-News, ISC-Manager-Bot-Sync, Instagram, WhatsApp-Prüfung, Task-Formular (laut Ausführungen vom 09.12.2026 verschicken Zammad, Releases, Alertmanager, Morgenbericht, Uptime Kuma und Watchdog tatsächlich Mails, die übrigen setzen `mail: false` oder liefen nicht) | `teamsKarte` vom Aufrufer (Ausfall, Releases) oder von Publish aus `mattermostText`/`text` gebaut |
-| `mailLayout` (strukturierte Mail) | ALAMOS-Einsatzalarm, Banana-Pi-Ausfall, Status-Hinweis edv-kretzer.de, Infotafel herunterfahren, MDM-Auftrag per Mail, Pegel Rhein Andernach, ISC-Manager-Bot Neue Mitglieder, die KI-Mails der drei Zammad-Workflows (`zammad-tickets-verarbeiten`, `zammad-administration-mail-entwuerfe`, `zammad-ki-mail-formular`) | Publish baut Mail und Karte aus denselben Bausteinen |
+| `mailLayout` (strukturierte Mail) | ALAMOS-Einsatzalarm, Banana-Pi-Ausfall, Status-Hinweis pkr-docs.de, Infotafel herunterfahren, MDM-Auftrag per Mail, Pegel Rhein Andernach, ISC-Manager-Bot Neue Mitglieder, die KI-Mails der drei Zammad-Workflows (`zammad-tickets-verarbeiten`, `zammad-administration-mail-entwuerfe`, `zammad-ki-mail-formular`) | Publish baut Mail und Karte aus denselben Bausteinen |
 | `mailRoh` (fertiges HTML) | nur noch für Sonderfälle, bei gesetztem `teamsKarte` hängt Publish die Karte an | `teamsKarte` vom Aufrufer |
 
 ### Strukturierte Mail (`mailLayout`)
