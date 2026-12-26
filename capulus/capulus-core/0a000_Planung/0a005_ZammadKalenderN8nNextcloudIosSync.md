@@ -102,7 +102,7 @@ gefordert — deshalb hier verworfen.
    Kalender statt des Standard-Kalenders, damit sich die Termine sauber
    trennen und das iPhone gezielt nur diesen einen abonnieren kann.
 3. **CalDAV-URL notieren:**
-   `https://nextcloud-prod.pke-lab.de/remote.php/dav/calendars/<nutzername>/<kalender-uri>/`
+   `https://nextcloud-prod.pkr-lab.de/remote.php/dav/calendars/<nutzername>/<kalender-uri>/`
    (extern, für iPhone) bzw. intern für n8n direkt über den
    Cluster-Service `http://nextcloud.nextcloud.svc.cluster.local/remote.php/dav/calendars/<nutzername>/<kalender-uri>/`
    — analog zum bestehenden Muster interner Service-Calls in
@@ -118,7 +118,7 @@ gefordert — deshalb hier verworfen.
 
 1. Einstellungen → Kalender → Accounts → Account hinzufügen → Andere →
    **CalDAV-Account**.
-2. Server: `nextcloud-prod.pke-lab.de` (öffentlich über Cloudflare Tunnel
+2. Server: `nextcloud-prod.pkr-lab.de` (öffentlich über Cloudflare Tunnel
    erreichbar, siehe
    [01000_Prod/01100_Dateien/01101_Nextcloud/index.md](../01000_Prod/01100_Dateien/01101_Nextcloud/index.md) —
    funktioniert damit auch außerhalb von LAN/Tailscale).

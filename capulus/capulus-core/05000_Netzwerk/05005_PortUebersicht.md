@@ -15,10 +15,10 @@ LAN:      Client → dnsmasq (192.168.178.94) → IP des Clusters, in dem die Ap
                       → Traefik des Clusters :80/443 (k3s-ServiceLB, Host-Ports)
                       → Host-Header "xyz.tier.homeserver" → passender Service
 
-Internet: Client → xyz-tier.pke-lab.de → Cloudflare Edge
+Internet: Client → xyz-tier.pkr-lab.de → Cloudflare Edge
                       → cloudflared des Clusters (outbound-only, kein offener Router-Port)
-                      → Traefik (Wildcard-Regel *.pke-lab.de)
-                      → Host-Header "xyz-tier.pke-lab.de" → passender Service
+                      → Traefik (Wildcard-Regel *.pkr-lab.de)
+                      → Host-Header "xyz-tier.pkr-lab.de" → passender Service
 ```
 
 `tier` ist `tech` (Infrastruktur/Admin), `prod` (echter Nutzerkreis) oder `dev` (ENTW). Das Tier
@@ -26,17 +26,17 @@ sagt nichts über den Cluster: welche IP ein Name bekommt, entscheidet das DNS
 (`*.homeserver` → TECH, `*.dev.homeserver` → ENTW, Einzelhosts aus `dnsmasq_prod_vm_hosts` → PROD).
 Details und die vollständige Zuordnung: [capulus-core/05000_Netzwerk/05006_DomainTiers.md](05006_DomainTiers.md).
 Intern per Punkt (`xyz.tier.homeserver`), extern per Bindestrich
-(`xyz-tier.pke-lab.de`) — Grund: Cloudflares kostenloses Zertifikat deckt
+(`xyz-tier.pkr-lab.de`) — Grund: Cloudflares kostenloses Zertifikat deckt
 nur eine Label-Ebene ab, siehe
 [capulus-core/05000_Netzwerk/05006_DomainTiers.md → Warum Punkt intern, Bindestrich extern](05006_DomainTiers.md#warum-punkt-intern-bindestrich-extern).
 
 Wichtig: **cloudflared braucht keinen Port-Forward am Router.** Der Tunnel
 baut die Verbindung von innen nach außen auf (siehe
 [capulus-core/05000_Netzwerk/05008_CloudflareTunnel.md](05008_CloudflareTunnel.md)). TECH und PROD haben je
-ein eigenes `cloudflared` mit eigenem Tunnel; jedes kennt nur **eine** Wildcard-Regel (`*.pke-lab.de`)
+ein eigenes `cloudflared` mit eigenem Tunnel; jedes kennt nur **eine** Wildcard-Regel (`*.pkr-lab.de`)
 und leitet alles an den Traefik seines Clusters weiter. Welche Hostnamen tatsächlich extern
 erreichbar sind, entscheidet ausschließlich, welche Apps zusätzlich zu
-ihrem `*.homeserver`-Host auch einen `*-pke-lab.de`-Host in der eigenen
+ihrem `*.homeserver`-Host auch einen `*-pkr-lab.de`-Host in der eigenen
 `ingress.hosts`-Liste tragen (siehe [capulus-core/05000_Netzwerk/05006_DomainTiers.md](05006_DomainTiers.md)).
 Nicht jede App mit LAN-Ingress ist automatisch auch extern erreichbar.
 
@@ -44,32 +44,32 @@ Nicht jede App mit LAN-Ingress ist automatisch auch extern erreichbar.
 
 ## Web-Apps (Traefik-Ingress, LAN via `*.tier.homeserver`)
 
-| App | Tier | Cluster | Namespace | Interner Service:Port | LAN (`*.tier.homeserver`) | Extern (`*-tier.pke-lab.de`) |
+| App | Tier | Cluster | Namespace | Interner Service:Port | LAN (`*.tier.homeserver`) | Extern (`*-tier.pkr-lab.de`) |
 |---|---|---|---|---|---|---|
-| Immich | prod | PROD | immich | immich-server:80 | immich.prod.homeserver | immich-prod.pke-lab.de |
-| Nextcloud | prod | PROD | nextcloud | nextcloud:80 | nextcloud.prod.homeserver | nextcloud-prod.pke-lab.de |
+| Immich | prod | PROD | immich | immich-server:80 | immich.prod.homeserver | immich-prod.pkr-lab.de |
+| Nextcloud | prod | PROD | nextcloud | nextcloud:80 | nextcloud.prod.homeserver | nextcloud-prod.pkr-lab.de |
 | Paperless-ngx | prod | PROD | paperless-ngx | paperless-ngx:80 | paperless.prod.homeserver | — (nur LAN/Tailnet) |
-| Wiki.js | prod | PROD | wikijs | wikijs:80 | wiki.prod.homeserver | wiki-prod.pke-lab.de |
-| Xibo CMS | prod | PROD | xibosignage | xibosignage-cms:80 | xibo.prod.homeserver | xibo-prod.pke-lab.de |
+| Wiki.js | prod | PROD | wikijs | wikijs:80 | wiki.prod.homeserver | wiki-prod.pkr-lab.de |
+| Xibo CMS | prod | PROD | xibosignage | xibosignage-cms:80 | xibo.prod.homeserver | xibo-prod.pkr-lab.de |
 | example-whoami | prod | PROD | example-whoami | example-whoami:80 | whoami.prod.homeserver | — |
-| Vaultwarden | tech (Ausnahme) | TECH | vaultwarden | vaultwarden:80 | vault.tech.homeserver | vault-tech.pke-lab.de |
-| Zammad | tech (Ausnahme) | TECH | zammad | zammad-nginx:8080 | zammad.tech.homeserver | support-tech.pke-lab.de |
-| ticket-gate | tech | TECH | ticket-gate | ticket-gate:80 | ticket-gate.tech.homeserver | ticket-gate-tech.pke-lab.de |
-| n8n | prod | TECH | n8n | n8n:80 | n8n.prod.homeserver | nur `instagram-bilder-prod.pke-lab.de/webhook/instagram-bild` (Bild-Abruf durch Meta, [02007_InstagramPostPerMail](../02000_Tech/02600_Kommunikation/02602_InstagramPostPerMail/index.md)); sonst aus Cloudflare Tunnel entfernt, Security |
-| MediaMTX (Playback) | prod | TECH | mediamtx | mediamtx:8888 (HLS) | stream.prod.homeserver | stream-prod.pke-lab.de |
-| Uptime Kuma | prod | TECH | uptime-kuma | uptime-kuma:80 | uptime-kuma.prod.homeserver, uptime-kuma-native.prod.homeserver | status-prod.pke-lab.de |
+| Vaultwarden | tech (Ausnahme) | TECH | vaultwarden | vaultwarden:80 | vault.tech.homeserver | vault-tech.pkr-lab.de |
+| Zammad | tech (Ausnahme) | TECH | zammad | zammad-nginx:8080 | zammad.tech.homeserver | support-tech.pkr-lab.de |
+| ticket-gate | tech | TECH | ticket-gate | ticket-gate:80 | ticket-gate.tech.homeserver | ticket-gate-tech.pkr-lab.de |
+| n8n | prod | TECH | n8n | n8n:80 | n8n.prod.homeserver | nur `instagram-bilder-prod.pkr-lab.de/webhook/instagram-bild` (Bild-Abruf durch Meta, [02007_InstagramPostPerMail](../02000_Tech/02600_Kommunikation/02602_InstagramPostPerMail/index.md)); sonst aus Cloudflare Tunnel entfernt, Security |
+| MediaMTX (Playback) | prod | TECH | mediamtx | mediamtx:8888 (HLS) | stream.prod.homeserver | stream-prod.pkr-lab.de |
+| Uptime Kuma | prod | TECH | uptime-kuma | uptime-kuma:80 | uptime-kuma.prod.homeserver, uptime-kuma-native.prod.homeserver | status-prod.pkr-lab.de |
 | Alamos-Apager | prod | TECH | alamos-apager | alamos-apager:8080 | alamos-apager.prod.homeserver | — |
-| Alamos-Relay | prod | TECH | alamos-relay | alamos-relay:8080 | alamos-relay.prod.homeserver | alamos-relay-prod.pke-lab.de |
+| Alamos-Relay | prod | TECH | alamos-relay | alamos-relay:8080 | alamos-relay.prod.homeserver | alamos-relay-prod.pkr-lab.de |
 | ISC-News-Bot | tech | TECH | isc-news-bot | isc-news-bot:8080 | — (nur cluster-intern, n8n ruft auf) | — |
 | ISC-Abzeichen-Bot | tech | TECH | isc-abzeichen-bot | isc-abzeichen-bot:8080 | — (nur cluster-intern, n8n ruft auf) | — |
 | ISC-Anwesenheit-Bot | tech | TECH | isc-anwesenheit-bot | isc-anwesenheit-bot:8080 | — (nur cluster-intern, n8n ruft auf) | — |
 | ISC-Rechnungs-Bot | tech | TECH | isc-rechnungs-bot | isc-rechnungs-bot:8080 | — (nur cluster-intern, n8n ruft auf) | — |
 | Alert-Caller (Telefon-Alarm) | tech | TECH | alert-caller | alert-caller:9310 (Host-Netzwerk auf `homeserver`, RTP UDP 10000-10100 ausgehend) | — (nur cluster-intern, Alertmanager ruft auf) | — |
 | Homeserver-Dashboard-API | prod | TECH | carplay-api | carplay-api:80 | carplay-api.prod.homeserver | — |
-| pacman | prod | TECH | pacman | pacman:80 | pacman.prod.homeserver | pacman-prod.pke-lab.de |
+| pacman | prod | TECH | pacman | pacman:80 | pacman.prod.homeserver | pacman-prod.pkr-lab.de |
 | lldap (Web-UI) | tech | TECH | lldap | lldap:17170 (LDAP: 3890) | lldap.tech.homeserver | — |
-| ntfy | tech | TECH | ntfy | ntfy:80 | ntfy.tech.homeserver | ntfy-tech.pke-lab.de |
-| Grafana | tech | TECH | monitoring | monitoring-grafana:80 | grafana.tech.homeserver | grafana-tech.pke-lab.de |
+| ntfy | tech | TECH | ntfy | ntfy:80 | ntfy.tech.homeserver | ntfy-tech.pkr-lab.de |
+| Grafana | tech | TECH | monitoring | monitoring-grafana:80 | grafana.tech.homeserver | grafana-tech.pkr-lab.de |
 | Semaphore | tech | TECH | semaphore | semaphore:3000 | semaphore.tech.homeserver, semaphore-api.tech.homeserver | — |
 | Pi-hole (Web-UI) | tech | TECH | pihole | pihole:80 | pihole.tech.homeserver | — |
 | Argo Workflows | tech | TECH | argo-workflows | argo-workflows-server:2746 | argo-workflows.tech.homeserver | — |
@@ -84,7 +84,7 @@ Eintrag in der letzten Spalte — alle anderen (auch alle mit „—") sind auss
 erreichbar, egal was die Wildcard-Regel von `cloudflared` theoretisch matchen würde (siehe
 [capulus-core/05000_Netzwerk/05006_DomainTiers.md](05006_DomainTiers.md)).
 
-Alle `*.homeserver`- **und** alle `*.pke-lab.de`-Hosts laufen über den Traefik des jeweiligen Clusters
+Alle `*.homeserver`- **und** alle `*.pkr-lab.de`-Hosts laufen über den Traefik des jeweiligen Clusters
 (auf `:80`/`:443` der Cluster-IP) — kein individueller Port pro App nötig,
 Traefik routet in beiden Fällen per Host-Header. `cloudflared` selbst
 terminiert keinen Traffic an einem App-Service direkt, sondern reicht
@@ -155,7 +155,7 @@ Tunnel-Client, baut die Verbindung ausschließlich nach außen auf.
 | Ich will ändern... | Datei |
 |---|---|
 | LAN-Hostname (`*.tier.homeserver`) einer App | `argocd/apps/<tech\|prod>/<app>/values.yaml` → `ingress.hosts[].host` |
-| Externe Erreichbarkeit (`*-tier.pke-lab.de`) für eine App hinzufügen/entfernen | `argocd/apps/<tech\|prod>/<app>/values.yaml` → zusätzlichen (bzw. entfernten) Eintrag in `ingress.hosts` — **nicht** mehr in `cloudflared/values.yaml`, die Wildcard-Regeln dort decken bereits jedes Tier ab |
+| Externe Erreichbarkeit (`*-tier.pkr-lab.de`) für eine App hinzufügen/entfernen | `argocd/apps/<tech\|prod>/<app>/values.yaml` → zusätzlichen (bzw. entfernten) Eintrag in `ingress.hosts` — **nicht** mehr in `cloudflared/values.yaml`, die Wildcard-Regeln dort decken bereits jedes Tier ab |
 | Neuen Tunnel-Host eines PROD-Dienstes freigeben | DNS-Eintrag auf den PROD-Tunnel: `cloudflared tunnel route dns homeserver-prod <host>` (siehe [05009_CloudflareDeploy](05009_CloudflareDeploy.md)) |
 | Internen Service-Port einer App | `argocd/apps/<tech\|prod>/<app>/values.yaml` → `service.port`/`targetPort` (Chart-abhängig) |
 | NodePort (Pi-hole DNS, MediaMTX Publish) | `argocd/apps/<tech\|prod>/<app>/values.yaml` → `service.nodePort`/`publishService.ports.*.nodePort` — danach ggf. UFW-Regel auf neuen Port anpassen |

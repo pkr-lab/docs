@@ -26,7 +26,7 @@ nötig gemacht hat.
 
 Alle `*.homeserver`-Adressen liefen bisher über Klartext-`http://` intern
 im LAN (Traefik hatte kein TLS-Zertifikat für diese Zone — nur der externe
-Pfad über den Cloudflare-Tunnel, `*.pke-lab.de`, ist bereits TLS-terminiert
+Pfad über den Cloudflare-Tunnel, `*.pkr-lab.de`, ist bereits TLS-terminiert
 bei Cloudflare). Diese Phase schließt die Lücke für den lokalen Pfad —
 jetzt mit automatischer Ausstellung/Erneuerung statt eines manuellen,
 CA-Key-abhängigen Ablaufs.

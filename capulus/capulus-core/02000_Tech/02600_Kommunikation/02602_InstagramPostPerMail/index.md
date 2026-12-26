@@ -2,7 +2,7 @@
 
 Eine Mail mit einer JSON-Datei und Bildern im Anhang wird zu einem Instagram-Beitrag: ein Bild als Einzelpost, mehrere Bilder als Karussell. Der Workflow läuft in n8n und nutzt die offizielle Instagram Graph API. Es gibt kein Passwort-Login und kein Browser-Scraping. Die Bilder liegen dafür kurz im n8n-Pod und werden Meta über einen einzelnen öffentlichen Pfad bereitgestellt.
 
-> **Cluster:** TECH · Ordner `argocd/apps/tech/n8n/` · Workflow `workflows/instagram-post-per-mail.json` · Bild-URL `https://instagram-bilder-prod.pke-lab.de/webhook/instagram-bild` (extern, nur dieser Pfad). `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
+> **Cluster:** TECH · Ordner `argocd/apps/tech/n8n/` · Workflow `workflows/instagram-post-per-mail.json` · Bild-URL `https://instagram-bilder-prod.pkr-lab.de/webhook/instagram-bild` (extern, nur dieser Pfad). `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
 
 Allgemeines zu n8n steht in [02012_N8n](../../02700_Automatisierung/02701_N8n/index.md). Der Mail-Eingang ist wie beim [ISC-News-Workflow](../../02100_Isc/02104_IscNewsBot/index.md#n8n-workflow-einrichten) aufgebaut, nur mit eigenem Betreff und eigenem Ordner.
 
@@ -24,7 +24,7 @@ Mail „INSTAGRAM1002011“ mit JSON + Bildern
                │ POST /media, /media_publish           │ GET Bild
                ▼                                       │
         graph.facebook.com (Meta) ─────────────────────┘
-                              ruft https://instagram-bilder-prod.pke-lab.de ab
+                              ruft https://instagram-bilder-prod.pkr-lab.de ab
                               (Cloudflare Tunnel → Traefik → n8n, nur dieser Pfad)
 ```
 
@@ -172,7 +172,7 @@ Der Trigger liest nur den Ordner `Instagram` und markiert jede Mail nach dem Abh
 
 Die Änderungen an `argocd/apps/tech/n8n/` (`values.yaml`, `templates/deployment.yaml`, `templates/ingress-instagram-bilder.yaml`) mergen. ArgoCD synchronisiert die App `n8n` im TECH-Cluster, der Pod startet neu (Strategie `Recreate`). Ein laufender Workflow wird dabei unterbrochen. Die WhatsApp-Session liegt auf dem PVC und bleibt erhalten.
 
-Es kommen hinzu: ein `emptyDir` unter `/data/instagram-bilder` (512 Mi), dieser Ordner in `N8N_RESTRICT_FILE_ACCESS_TO` und ein zweiter Ingress `n8n-instagram-bilder` für den Host `instagram-bilder-prod.pke-lab.de`. Ein DNS-Eintrag ist nicht nötig, der Wildcard `*.pke-lab.de` zeigt auf den TECH-Tunnel ([05008_CloudflareTunnel](../../../05000_Netzwerk/05008_CloudflareTunnel.md#zwei-tunnel-tech-und-prod)).
+Es kommen hinzu: ein `emptyDir` unter `/data/instagram-bilder` (512 Mi), dieser Ordner in `N8N_RESTRICT_FILE_ACCESS_TO` und ein zweiter Ingress `n8n-instagram-bilder` für den Host `instagram-bilder-prod.pkr-lab.de`. Ein DNS-Eintrag ist nicht nötig, der Wildcard `*.pkr-lab.de` zeigt auf den TECH-Tunnel ([05008_CloudflareTunnel](../../../05000_Netzwerk/05008_CloudflareTunnel.md#zwei-tunnel-tech-und-prod)).
 
 Prüfen:
 
@@ -184,9 +184,9 @@ kubectl -n n8n exec deploy/n8n -- ls -ld /data/instagram-bilder
 Von einem Rechner **außerhalb** des Heimnetzes (Handy im Mobilfunknetz genügt):
 
 ```bash
-curl -s -o /dev/null -w '%{http_code}\n' https://instagram-bilder-prod.pke-lab.de/webhook/instagram-bild
-curl -s -o /dev/null -w '%{http_code}\n' https://instagram-bilder-prod.pke-lab.de/rest/settings
-curl -s -o /dev/null -w '%{http_code}\n' https://instagram-bilder-prod.pke-lab.de/
+curl -s -o /dev/null -w '%{http_code}\n' https://instagram-bilder-prod.pkr-lab.de/webhook/instagram-bild
+curl -s -o /dev/null -w '%{http_code}\n' https://instagram-bilder-prod.pkr-lab.de/rest/settings
+curl -s -o /dev/null -w '%{http_code}\n' https://instagram-bilder-prod.pkr-lab.de/
 ```
 
 Der erste Aufruf liefert `404` von n8n (kein Token), die beiden anderen `404` von Traefik. Liefert der zweite oder dritte etwas anderes, ist mehr von n8n erreichbar als gewollt: sofort `instagram.enabled: false` setzen.
@@ -219,7 +219,7 @@ Im Node **Konfiguration** (Code-Node, Objekt `cfg`):
 | `ntfyUrl`, `ntfyTopic` | Ziel der Meldungen, cluster-intern | `http://ntfy.ntfy.svc.cluster.local`, `instagram` |
 | `graphUrl` | Graph API inklusive Version | `https://graph.facebook.com/v23.0` |
 | `igUserId` | Instagram-Konto-ID. Ist sie noch `CHANGE-ME…`, bricht ein Echtlauf ab | `CHANGE-ME-IG-USER-ID` |
-| `bildBasisUrl` | öffentliche Adresse des Bild-Zweigs, so wie Meta sie abruft | `https://instagram-bilder-prod.pke-lab.de/webhook/instagram-bild` |
+| `bildBasisUrl` | öffentliche Adresse des Bild-Zweigs, so wie Meta sie abruft | `https://instagram-bilder-prod.pkr-lab.de/webhook/instagram-bild` |
 | `bildVerzeichnis` | Ordner der JPEGs im Pod, muss zum Mount im Chart passen | `/data/instagram-bilder` |
 | `sender`, `betreff` | erlaubter Absender (Teilstring) und Betreff (exakt). Die Adresse steht zusätzlich in den *Custom Email Rules* des Nodes **E-Mail empfangen** | `peter.kretzer@dlrg.org`, `INSTAGRAM1002011` |
 | `maxBilder` | Obergrenze Bilder pro Beitrag | `10` |
@@ -231,7 +231,7 @@ Im Chart (`argocd/apps/tech/n8n/values.yaml`):
 | Key | Bedeutung | Default |
 |---|---|---|
 | `instagram.enabled` | emptyDir, Dateizugriff und öffentlichen Ingress anlegen. `false` nimmt den Pfad wieder aus dem Internet | `true` |
-| `instagram.publicHost` | öffentlicher Hostname (Tier `prod`, Cluster TECH) | `instagram-bilder-prod.pke-lab.de` |
+| `instagram.publicHost` | öffentlicher Hostname (Tier `prod`, Cluster TECH) | `instagram-bilder-prod.pkr-lab.de` |
 | `instagram.publicPath` | der einzige geroutete Pfad (Typ `Exact`) | `/webhook/instagram-bild` |
 | `instagram.bilder.mountPath` | Ordner der Bilder im Pod | `/data/instagram-bilder` |
 | `instagram.bilder.sizeLimit` | Größe des emptyDir | `512Mi` |
@@ -245,7 +245,7 @@ Meta lädt jedes Bild selbst herunter („We cURL media used in publishing attem
 
 Was öffentlich ist:
 
-- **Genau ein Pfad**: der Ingress `n8n-instagram-bilder` routet mit `pathType: Exact` nur `/webhook/instagram-bild` auf dem Host `instagram-bilder-prod.pke-lab.de` zu n8n. Jeder andere Pfad auf diesem Host (Editor, `/rest/…`, andere Webhooks) trifft auf keine Regel und bekommt `404` von Traefik. `n8n.prod.homeserver` selbst bleibt unverändert intern.
+- **Genau ein Pfad**: der Ingress `n8n-instagram-bilder` routet mit `pathType: Exact` nur `/webhook/instagram-bild` auf dem Host `instagram-bilder-prod.pkr-lab.de` zu n8n. Jeder andere Pfad auf diesem Host (Editor, `/rest/…`, andere Webhooks) trifft auf keine Regel und bekommt `404` von Traefik. `n8n.prod.homeserver` selbst bleibt unverändert intern.
 - **Nur mit Token**: Der Webhook liefert nur Dateien `<Token>-<Nr>.jpg`. Der Token ist ein 128-Bit-Zufallswert (32 Hex-Zeichen), pro Mail neu. Der Code lehnt alles ab, was nicht `^[0-9a-f]{32}$` und `^[0-9]{1,2}$` entspricht (kein Pfad aus der Anfrage), und der Lese-Node darf nur `/data/instagram-bilder` betreten.
 - **Nur kurz**: Die Dateien liegen im `emptyDir` und werden am Ende jedes Laufs gelöscht, auch nach Fehlern. Zusätzlich räumt jeder Lauf Dateien auf, die älter als 12 Stunden sind. Ein Pod-Neustart leert den Ordner.
 - **Inhalt**: Bilder, die ohnehin auf Instagram veröffentlicht werden. Wer die URL kennt, sieht nichts, was später nicht öffentlich wäre. Die URL taucht in den n8n-Ausführungen und, bei der Freigabe, in der ntfy-Meldung als Vorschau auf.

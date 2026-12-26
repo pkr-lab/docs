@@ -1,6 +1,6 @@
 # ALAMOS-Webhook-Relay (öffentlicher Proxy vor n8n)
 
-> **Cluster:** TECH · Ordner `argocd/apps/tech/alamos-relay/` · URL `https://alamos-relay-prod.pke-lab.de` (extern), `alamos-relay.prod.homeserver` (intern). `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
+> **Cluster:** TECH · Ordner `argocd/apps/tech/alamos-relay/` · URL `https://alamos-relay-prod.pkr-lab.de` (extern), `alamos-relay.prod.homeserver` (intern). `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
 
 Kleiner, einzweckiger Proxy: nimmt den ALAMOS-Einsatzalarm-Webhook
 öffentlich unter einem geheimen Pfad entgegen und reicht ihn
@@ -41,8 +41,8 @@ tatsächlich genutzt wird.
 ALAMOS AMweb (Cloud, Browser-Tab ODER Alamos-Server)
    │  Webhook GET/POST, an eine öffentliche, unlistbare URL
    ▼
-https://alamos-relay-prod.pke-lab.de/relay/<TOKEN>
-   │  Cloudflare Tunnel (Wildcard-Regel *.pke-lab.de → Traefik,
+https://alamos-relay-prod.pkr-lab.de/relay/<TOKEN>
+   │  Cloudflare Tunnel (Wildcard-Regel *.pkr-lab.de → Traefik,
    │  siehe capulus-core/05000_Netzwerk/05006_DomainTiers.md)
    ▼
 Pod im eigenen Namespace "alamos-relay"
@@ -95,7 +95,7 @@ Wichtigste `values.yaml`-Knobs:
 | `n8nNamespace` / `n8nTargetPort` | Für die NetworkPolicy-Egress-Ausnahme — muss zu n8ns tatsächlichem Namespace/`targetPort` passen |
 | `secrets.encryptedToken` | SealedSecret mit dem geheimen Pfad-Token (Key `token`) |
 | `secrets.encryptedN8nToken` | Selber SealedSecret, Key `n8nToken`: Bearer-Token, das der Relay als `Authorization`-Header an den n8n-Webhook sendet (Credential `Webhook alamos-einsatz` in n8n, siehe [02012_N8n](../../02700_Automatisierung/02701_N8n/index.md#webhook-authentifizierung)) |
-| `ingress.hosts` | Interner Host (`alamos-relay.prod.homeserver`) + externer Host (`alamos-relay-prod.pke-lab.de`, per Cloudflare-Tunnel-Wildcard erreichbar) |
+| `ingress.hosts` | Interner Host (`alamos-relay.prod.homeserver`) + externer Host (`alamos-relay-prod.pkr-lab.de`, per Cloudflare-Tunnel-Wildcard erreichbar) |
 
 Tech-Stack identisch zu [alamos-apager](../02201_AlamosApager/index.md): reines
 Python-Stdlib (`http.server`), kein externer Build, `python:3.14-alpine`
@@ -150,7 +150,7 @@ Relay nur noch 404 (siehe [Fehlerbehebung](#fehlerbehebung)).
    ```bash
    kubectl -n alamos-relay get pods
    kubectl get networkpolicy -n alamos-relay
-   curl -s -o /dev/null -w "%{http_code}\n" https://alamos-relay-prod.pke-lab.de/relay/falsches-token   # erwartet: 404
+   curl -s -o /dev/null -w "%{http_code}\n" https://alamos-relay-prod.pkr-lab.de/relay/falsches-token   # erwartet: 404
    ```
 
 ---
@@ -159,7 +159,7 @@ Relay nur noch 404 (siehe [Fehlerbehebung](#fehlerbehebung)).
 
 1. [Token erzeugen](#token-erzeugenrotieren), Chart ausrollen, siehe oben.
 2. Öffentliche Ziel-URL zusammensetzen:
-   `https://alamos-relay-prod.pke-lab.de/relay/<TOKEN>`.
+   `https://alamos-relay-prod.pkr-lab.de/relay/<TOKEN>`.
 3. Diese URL in der **AMweb-Seiteneinstellung**-Webhook-Konfiguration im
    Alamos-Account eintragen (nicht "Allgemeine Webhooks" — Begründung dazu
    unverändert in [02002_AlamosEinsatzZammad, Architektur](../02202_AlamosEinsatzZammad/index.md#architektur)).
@@ -179,7 +179,7 @@ Relay nur noch 404 (siehe [Fehlerbehebung](#fehlerbehebung)).
 | Relay antwortet mit `404` auf die volle URL inkl. Token | Token in `values.yaml`/Alamos-Konfiguration identisch? Nach Rotation beide Stellen aktualisiert? Wurde beim Versiegeln ein Zeilenumbruch mitversiegelt? Der Pfadvergleich ist exakt, ein mitversiegeltes `\n` macht den Pfad dauerhaft unmatchbar (Befehl oben mit `tr -d '\n'`, siehe [09003_ArgocdUndBootstrap](../../../09000_Hintergruende/09003_ArgocdUndBootstrap.md#sealedsecrets-fallstricke-beim-versiegeln)) |
 | Relay antwortet nicht mehr, obwohl der Pod läuft | Früher blockierte eine einzelne offene Verbindung den ganzen Dienst, jetzt bedient er mehrere Verbindungen und trennt untätige nach 10 Sekunden. Bleibt es trotzdem hängen: `kubectl -n alamos-relay logs deploy/alamos-relay` (Zugriffszeilen zeigen das Token als `***`) |
 | Relay antwortet `502 upstream unavailable` | `kubectl -n alamos-relay logs deploy/alamos-relay` — meist NetworkPolicy-Problem (Schritt 2 aus [Rollout](#rollout-nach-dem-ersten-push) vergessen) oder n8n-Workflow nicht aktiv |
-| `alamos-relay-prod.pke-lab.de` löst nicht auf / liefert 404 von Cloudflare | Cloudflare-Tunnel-Wildcard-DNS prüfen (siehe [05008_CloudflareTunnel.md](../../../05000_Netzwerk/05008_CloudflareTunnel.md)) — `dig +short alamos-relay-prod.pke-lab.de` |
+| `alamos-relay-prod.pkr-lab.de` löst nicht auf / liefert 404 von Cloudflare | Cloudflare-Tunnel-Wildcard-DNS prüfen (siehe [05008_CloudflareTunnel.md](../../../05000_Netzwerk/05008_CloudflareTunnel.md)) — `dig +short alamos-relay-prod.pkr-lab.de` |
 | Forward kommt bei n8n nie an, Relay selbst loggt aber `200`-Antworten von n8n nicht | `kubectl -n n8n logs deploy/n8n` — Workflow überhaupt aktiv? Gleiche Checks wie in [02002_AlamosEinsatzZammad, Fehlerbehebung](../02202_AlamosEinsatzZammad/index.md#fehlerbehebung) |
 | Relay-Pod crasht mit "RELAY_TOKEN und N8N_TARGET_URL muessen gesetzt sein" | SealedSecret nicht entschlüsselt/nicht gefunden — `kubectl -n alamos-relay get secret alamos-relay-secrets` |
 
@@ -190,5 +190,5 @@ Relay nur noch 404 (siehe [Fehlerbehebung](#fehlerbehebung)).
 - [capulus-core/02000_Tech/02200_Alarmierung/02202_AlamosEinsatzZammad/index.md](../02202_AlamosEinsatzZammad/index.md) — n8n-Workflow, der das Relay als Ziel bekommt
 - [capulus-core/02000_Tech/02200_Alarmierung/02201_AlamosApager/index.md](../02201_AlamosApager/index.md) — gleicher Tech-Stack-Ansatz (Python-Stdlib-HTTP-Server)
 - [capulus-core/06000_Sicherheit/06003_NetworkPolicies.md](../../../06000_Sicherheit/06003_NetworkPolicies.md) — Cluster-NetworkPolicy-Modell, das dieser Chart mit eigenen Egress-Regeln ergänzt
-- [capulus-core/05000_Netzwerk/05006_DomainTiers.md](../../../05000_Netzwerk/05006_DomainTiers.md) — Namenskonvention `<app>-<tier>.pke-lab.de`
+- [capulus-core/05000_Netzwerk/05006_DomainTiers.md](../../../05000_Netzwerk/05006_DomainTiers.md) — Namenskonvention `<app>-<tier>.pkr-lab.de`
 - [capulus-core/05000_Netzwerk/05008_CloudflareTunnel.md](../../../05000_Netzwerk/05008_CloudflareTunnel.md) — wie der externe Host überhaupt erreichbar wird

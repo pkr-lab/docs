@@ -8,7 +8,7 @@ Welche Endpunkte öffentlich sind, wo die Geheimnisse liegen, wie die NetworkPol
 
 ## Exponierte Endpunkte
 
-Öffentlich über den Cloudflare-Tunnel (Host `mdm-prod.pke-lab.de`) und intern (`mdm.prod.homeserver`) sind genau diese Pfade:
+Öffentlich über den Cloudflare-Tunnel (Host `mdm-prod.pkr-lab.de`) und intern (`mdm.prod.homeserver`) sind genau diese Pfade:
 
 | Pfad | Zweck | Schutz |
 |---|---|---|
@@ -19,16 +19,16 @@ Welche Endpunkte öffentlich sind, wo die Geheimnisse liegen, wie die NetworkPol
 Alle anderen Pfade (`/v1/…`, `/version`, `/migration`, `/authproxy`, `/proxy/…`) sind **nicht** im Ingress und liefern den 404 von Traefik. NanoMDM läuft ohne `-migration`, ohne `-auth-proxy-url` und ohne `-retro`. Prüfung von außen:
 
 ```bash
-curl -s -o /dev/null -w '%{http_code}\n' https://mdm-prod.pke-lab.de/v1/pushcert
-curl -s -o /dev/null -w '%{http_code}\n' https://mdm-prod.pke-lab.de/proxy/capulus/account
-curl -s -o /dev/null -w '%{http_code}\n' https://mdm-prod.pke-lab.de/version
+curl -s -o /dev/null -w '%{http_code}\n' https://mdm-prod.pkr-lab.de/v1/pushcert
+curl -s -o /dev/null -w '%{http_code}\n' https://mdm-prod.pkr-lab.de/proxy/capulus/account
+curl -s -o /dev/null -w '%{http_code}\n' https://mdm-prod.pkr-lab.de/version
 ```
 
 Alle drei müssen 404 liefern. Die Admin-APIs sind zusätzlich durch einen API-Schlüssel (HTTP Basic) geschützt, der nur im SealedSecret, in `credentials.env` und in den n8n-Credentials steht.
 
 ### Cloudflare
 
-Das öffentliche TLS-Zertifikat stammt von Cloudflare (Wildcard `*.pke-lab.de`). Cloudflare beendet die TLS-Verbindung und kann damit Enrollment-Profil, SCEP-Challenge und MDM-Verkehr im Klartext sehen. Das gilt für alle öffentlichen Apps in diesem Cluster ([05008_CloudflareTunnel](../../../05000_Netzwerk/05008_CloudflareTunnel.md)). Geräte-Zertifikate kommen deshalb nicht per TLS-Client-Zertifikat an, sondern als signierter Header.
+Das öffentliche TLS-Zertifikat stammt von Cloudflare (Wildcard `*.pkr-lab.de`). Cloudflare beendet die TLS-Verbindung und kann damit Enrollment-Profil, SCEP-Challenge und MDM-Verkehr im Klartext sehen. Das gilt für alle öffentlichen Apps in diesem Cluster ([05008_CloudflareTunnel](../../../05000_Netzwerk/05008_CloudflareTunnel.md)). Geräte-Zertifikate kommen deshalb nicht per TLS-Client-Zertifikat an, sondern als signierter Header.
 
 ---
 

@@ -1,6 +1,6 @@
 # MediaMTX — Live-Streaming (RTMP/RTSP → HLS)
 
-> **Cluster:** TECH · Ordner `argocd/apps/tech/mediamtx/` · URL `https://stream.prod.homeserver` und `https://stream-prod.pke-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
+> **Cluster:** TECH · Ordner `argocd/apps/tech/mediamtx/` · URL `https://stream.prod.homeserver` und `https://stream-prod.pkr-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
 
 > **Stand 25.12.2026: dauerhaft abgeschaltet** (`replicaCount: 0`, `autoscaling.enabled: false`). `stream.prod.homeserver`, der öffentliche Host und die NodePorts für Publish haben kein Backend. Die Anleitung unten gilt erst wieder nach dem [Wiedereinschalten](#rollback).
 
@@ -14,7 +14,7 @@ Zuschauer schauen es im Browser.
 | Richtung | Protokoll | Zugriff | Absicherung |
 |---|---|---|---|
 | **Publish** (Kamera/OBS → Server) | RTMP/RTSP | Nur LAN/Tailnet (NodePort) | mediamtx interne Auth — Nutzername/Passwort im Stream-URL |
-| **Read** (Zuschauer → Server) | HLS (HTTP) | Intern (`stream.prod.homeserver`) + öffentlich über Cloudflare Tunnel (`stream.pke-lab.de`) | mediamtx interne Auth — HTTP-Basic-Auth-Dialog im Browser |
+| **Read** (Zuschauer → Server) | HLS (HTTP) | Intern (`stream.prod.homeserver`) + öffentlich über Cloudflare Tunnel (`stream.pkr-lab.de`) | mediamtx interne Auth — HTTP-Basic-Auth-Dialog im Browser |
 
 Beide Mechanismen laufen komplett **lokal in mediamtx** (`authMethod:
 internal`, siehe [mediamtx-Doku](https://mediamtx.org/docs/features/authentication))
@@ -32,7 +32,7 @@ OBS / ffmpeg / Kamera ───────────────────�
                                                                     │
                                               ┌─────────────────────┴─────────────────────┐
                                               ▼                                           ▼
-                                https://stream.prod.homeserver                    https://stream.pke-lab.de
+                                https://stream.prod.homeserver                    https://stream.pkr-lab.de
                                   HTTP-Basic-Auth (mediamtx)              (Cloudflare Tunnel, HTTP-Basic-Auth)
 ```
 
@@ -238,7 +238,7 @@ eingebaute HLS-Player.
 testen):**
 
 ```
-https://stream.pke-lab.de/test
+https://stream.pkr-lab.de/test
 ```
 
 Erwartet: derselbe Basic-Auth-Dialog, nach korrekten Zugangsdaten der
@@ -297,15 +297,15 @@ korrekt scheinen:**
   neu gestartet — `kubectl -n mediamtx get configmap mediamtx-config -o yaml`
   prüfen, ob die eingetragenen Hashes tatsächlich ankamen.
 
-**`stream.pke-lab.de` zeigt 404/502:**
+**`stream.pkr-lab.de` zeigt 404/502:**
 
-Prüfen, ob `argocd/apps/tech/cloudflared/values.yaml` den `stream.pke-lab.de`-
+Prüfen, ob `argocd/apps/tech/cloudflared/values.yaml` den `stream.pkr-lab.de`-
 Eintrag enthält, auf `mediamtx.mediamtx.svc.cluster.local:8888` zeigt und
 der `cloudflared`-Pod die neue Config geladen hat (siehe [capulus-core/05000_Netzwerk/05009_CloudflareDeploy.md →
 ConfigMap-Änderung kommt nicht im Pod
 an](../../../05000_Netzwerk/05009_CloudflareDeploy.md#configmap-änderung-kommt-nicht-im-pod-an)).
 
-**`stream.pke-lab.de`/`stream.prod.homeserver` fragt gar nicht nach Login:**
+**`stream.pkr-lab.de`/`stream.prod.homeserver` fragt gar nicht nach Login:**
 
 - Der `viewer`-Eintrag in `authInternalUsers` fehlt `action: read` bzw.
   `action: playback` — ohne die entsprechende Permission behandelt mediamtx

@@ -16,7 +16,7 @@ Was beim Deployment entsteht, wo es im Repo liegt und in welcher Reihenfolge die
 | Deployment | `mdm-depsyncer` | NanoDEP-Syncer, wartet im Init-Container, bis ein DEP-Token hinterlegt ist |
 | Deployment, Service, PVC | `mdm-scep`, `mdm-scep-depot` | SCEP-Server, Depot (CA, Seriennummern, ausgestellte Zertifikate) auf `local-path` |
 | Deployment, Service, ConfigMap | `mdm-enroll`, `mdm-enroll-nginx` | liefert `/mdm/enroll`, entsteht erst, wenn das Enrollment-Profil versiegelt ist |
-| Ingress | `mdm` | Hosts `mdm-prod.pke-lab.de` und `mdm.prod.homeserver`, Pfade `/mdm` (exakt), `/mdm/enroll` (exakt), `/scep` |
+| Ingress | `mdm` | Hosts `mdm-prod.pkr-lab.de` und `mdm.prod.homeserver`, Pfade `/mdm` (exakt), `/mdm/enroll` (exakt), `/scep` |
 | CronJob, PVC | `mdm-backup`, `mdm-restic` | täglich 02:40, restic auf das NAS (`nas`, 5 Gi) |
 | NetworkPolicies | `default-deny` und je Pfad eine Freigabe | siehe [00005_Sicherheit](00005_Sicherheit.md#networkpolicies) |
 | SealedSecrets | `mdm-secrets`, `mdm-scep-ca`, `mdm-enrollment-profile` | alle Geheimnisse, nichts im Klartext im Repo |
@@ -108,7 +108,7 @@ Die Datenbank wird nur bei einem **leeren** Volume initialisiert (Rollen, Schema
 
 | Schlüssel | Bedeutung | Standard |
 |---|---|---|
-| `publicHost`, `internalHost` | Hostnamen des Ingress | `mdm-prod.pke-lab.de`, `mdm.prod.homeserver` |
+| `publicHost`, `internalHost` | Hostnamen des Ingress | `mdm-prod.pkr-lab.de`, `mdm.prod.homeserver` |
 | `image.tag` | Tag des SCEP-Images (Bump-PR) | `sha-…` |
 | `nanomdm.image.tag`, `nanodep.image.tag` | gepinnte Upstream-Versionen mit Digest | siehe Datei |
 | `nanodep.depName` | Name des DEP-Servers in NanoDEP (Teil der API-URLs) | `capulus` |

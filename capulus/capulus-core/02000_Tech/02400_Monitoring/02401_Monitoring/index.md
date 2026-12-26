@@ -2,7 +2,7 @@
 
 Der Monitoring-Stack sammelt Metriken aller drei Cluster, des NAS und der Kiosk-Geräte, wertet Regeln aus, zeigt sie in Grafana und schickt Alarme an ntfy und das Telefon. Die Begründungen zu Routing, Regeln und Scrapes stehen in [09006_MonitoringUndAlerting](../../../09000_Hintergruende/09006_MonitoringUndAlerting.md), die Logs in [Logging](../02402_Logging/index.md), die Hardware-Dashboards in [Hardware-Monitoring](../../../../capulus-ansible/00000_Hardware/00300_Server/00302_HardwareMonitoring/index.md). Diese Seite beschreibt Betrieb und Fehlersuche.
 
-> **Cluster:** TECH · Ordner `argocd/apps/tech/monitoring/` · Namespace `monitoring` · Grafana `https://grafana.tech.homeserver` (öffentlich über den Tunnel `grafana-tech.pke-lab.de`). `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
+> **Cluster:** TECH · Ordner `argocd/apps/tech/monitoring/` · Namespace `monitoring` · Grafana `https://grafana.tech.homeserver` (öffentlich über den Tunnel `grafana-tech.pkr-lab.de`). `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
 
 ---
 

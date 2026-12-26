@@ -17,7 +17,7 @@ Postgres/Redis/Services in fremden Namespaces zugreifen kann.
 pauschale Tier-Erlaubnis mehr). Verifiziert: ArgoCD weiterhin 35/36
 `Healthy` (`monitoring` unverändert `Progressing`, vorbestehend),
 HTTP-Stichproben lokal (`*.homeserver`) **und** extern über den
-Cloudflare-Tunnel (`*.pke-lab.de`) erfolgreich, `cloudflared`-Logs sauber.
+Cloudflare-Tunnel (`*.pkr-lab.de`) erfolgreich, `cloudflared`-Logs sauber.
 `argocd_apply_network_policies: true` ist dauerhafter Default in
 [capulus-ansible/roles/argocd/defaults/main.yml](https://github.com/pkr-lab/capulus-ansible/blob/main/roles/argocd/defaults/main.yml).
 
@@ -45,7 +45,7 @@ betroffenen Chart (ein PR), denn die PROD-Apps laufen mit `selfHeal`, eine von H
 nur aus demselben `security-tier` (+ `kube-system` + `monitoring`).
 Übersehen: der `cloudflared`-Pod (Namespace `cloudflared`, Tier
 `platform`) ruft die Origin-Services für den öffentlichen Tunnel
-(`*.pke-lab.de`) per ClusterIP **direkt** an — u. a. `wikijs`, `mealie`,
+(`*.pkr-lab.de`) per ClusterIP **direkt** an — u. a. `wikijs`, `mealie`,
 `vaultwarden`, `nextcloud`, `immich`, `paperless-ngx`, `zammad`
 (`argocd/apps/tech/cloudflared/values.yaml`). Das ist Cross-Tier
 (platform → workload) und wurde durch die grobe Policy sofort blockiert —
@@ -69,7 +69,7 @@ cloudflared-Logs um 17:05:12 Uhr, danach keine weiteren mehr.
 
 **Lektion:** Nach jedem Cross-Tier-Policy-Rollout nicht nur
 `*.homeserver` (lokal, über Traefik) testen, sondern auch mindestens
-einen externen Pfad über den Cloudflare-Tunnel (`*.pke-lab.de`) — beide
+einen externen Pfad über den Cloudflare-Tunnel (`*.pkr-lab.de`) — beide
 Ingress-Pfade sind unabhängig und ein Ausfall im einen ist im anderen
 unsichtbar.
 
@@ -185,7 +185,7 @@ Ingress auf **alle Pods, alle Ports** aus:
    Ziel-Namespace-Seite als Ingress erlaubt sein, sonst verschwinden
    Metriken für alle Apps.
 4. **`cloudflared`** — faktisch ein zweiter Ingress-Controller für den
-   öffentlichen `*.pke-lab.de`-Zugriff, ruft Origin-Services ebenfalls per
+   öffentlichen `*.pkr-lab.de`-Zugriff, ruft Origin-Services ebenfalls per
    ClusterIP direkt an. **Nachträglich ergänzt** nach einem Incident
    während des Rollouts (siehe [Incident-Abschnitt](#incident-während-des-rollouts-cloudflare-tunnel-ausfall)
    oben) — ursprünglich übersehen, weil es beim lokalen `*.homeserver`-Test
@@ -313,7 +313,7 @@ Grafana/Semaphore, mind. zwei Workload-Apps). Grafana-Dashboard auf
 lückenlose Metriken prüfen (ein plötzliches Metrik-Loch bei einer
 bestimmten App = deren `monitoring`-Ingress-Regel greift nicht).
 **Zusätzlich, seit dem Cloudflared-Incident (siehe oben) Pflicht:**
-mindestens einen `*.pke-lab.de`-Pfad extern über den Cloudflare-Tunnel
+mindestens einen `*.pkr-lab.de`-Pfad extern über den Cloudflare-Tunnel
 testen, nicht nur `*.homeserver` lokal über Traefik — beide Ingress-Pfade
 sind unabhängig.
 

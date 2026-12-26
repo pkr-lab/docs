@@ -108,7 +108,7 @@ Neuer Chart-Ordner `argocd/apps/tech/authelia/` (Struktur analog zu
 | Storage | SQLite (lokal, `local-path`-PVC, 1 Gi) — keine externe DB, kein Redis |
 | Nutzerverwaltung | File-basierter `users_database.yml`-Provider, Argon2id-Hashes, als `SealedSecret` committed (gleiches Muster wie bei Vaultwarden) |
 | 2FA | eingebautes TOTP, erzwungen nur für Admin-Tool-Regeln (siehe Baustein 4) |
-| Hostnamen | `auth.tech.homeserver` (intern) und `auth-tech.pke-lab.de` (extern, über bestehenden `*.pke-lab.de`-Wildcard, kein neuer `cloudflared`-Schritt nötig) |
+| Hostnamen | `auth.tech.homeserver` (intern) und `auth-tech.pkr-lab.de` (extern, über bestehenden `*.pkr-lab.de`-Wildcard, kein neuer `cloudflared`-Schritt nötig) |
 | TLS | `auth.tech.homeserver` als neuer Eintrag in `argocd/apps/tech/cert-manager/templates/certificate-homeserver-wildcard.yaml` → `dnsNames` |
 | NetworkPolicy | `authelia` als neuer Eintrag in `argocd_platform_apps` + `argocd_network_policy_refined_namespaces` (`capulus-ansible/roles/argocd/defaults/main.yml`) — Traefik (`kube-system`) ist dort standardmäßig als Ingress-Quelle erlaubt |
 | AppProject | `platform` (Identity-Layer, wie früher Authentik) |

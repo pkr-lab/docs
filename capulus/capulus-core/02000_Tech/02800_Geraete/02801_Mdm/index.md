@@ -2,7 +2,7 @@
 
 Eigener, rein quelloffener Mobile-Device-Management-Server für die Vereins-iPads. Die iPads melden sich per Automated Device Enrollment (Apple Business) automatisch an, werden beaufsichtigt (supervised) und bekommen als erste Konfiguration eine Nachricht auf dem Sperrbildschirm. Alles, was sich automatisieren lässt, übernimmt n8n; was Apple nur per Browser-Login erlaubt, steht als kurze Checkliste in [00002_AppleSetup](00002_AppleSetup.md).
 
-> **Cluster:** TECH · Ordner `argocd/apps/tech/mdm/` · Namespace `mdm` · URL `https://mdm-prod.pke-lab.de` (extern, nur die iPad-Pfade), `mdm.prod.homeserver` (intern, gleiche Pfade). `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
+> **Cluster:** TECH · Ordner `argocd/apps/tech/mdm/` · Namespace `mdm` · URL `https://mdm-prod.pkr-lab.de` (extern, nur die iPad-Pfade), `mdm.prod.homeserver` (intern, gleiche Pfade). `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
 
 | Doc | Inhalt |
 |---|---|
@@ -26,7 +26,7 @@ flowchart LR
     ID[identity.apple.com<br/>Push-Zertifikat]
   end
   IPAD[iPad]
-  CF[Cloudflare Tunnel<br/>mdm-prod.pke-lab.de]
+  CF[Cloudflare Tunnel<br/>mdm-prod.pkr-lab.de]
   TR[Traefik]
   subgraph ns_mdm [Namespace mdm]
     ENR[enroll<br/>nginx]
@@ -69,7 +69,7 @@ flowchart LR
 Der Ablauf bei einem neuen iPad:
 
 1. Die Seriennummer taucht in Apple Business auf, `depsyncer` synchronisiert sie (alle 10 Minuten) und weist ihr das DEP-Enrollment-Profil zu (Assigner). n8n prüft das Ergebnis.
-2. Beim Einrichten des iPads holt es von `https://mdm-prod.pke-lab.de/mdm/enroll` das Enrollment-Profil (`enroll`-Pod), bezieht per SCEP sein Geräte-Identitätszertifikat und meldet sich bei `/mdm` an.
+2. Beim Einrichten des iPads holt es von `https://mdm-prod.pkr-lab.de/mdm/enroll` das Enrollment-Profil (`enroll`-Pod), bezieht per SCEP sein Geräte-Identitätszertifikat und meldet sich bei `/mdm` an.
 3. NanoMDM schickt bei jedem Check-in einen Webhook an n8n. Beim ersten `TokenUpdate` reiht n8n alle aktiven Basisprofile (heute: die Sperrbildschirm-Nachricht) per `InstallProfile` ein. Wiederholte Check-ins senden nichts doppelt.
 4. Das iPad quittiert (`Acknowledged`), n8n vermerkt `installed` in der Datenbank.
 

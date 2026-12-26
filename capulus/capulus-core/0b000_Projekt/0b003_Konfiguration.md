@@ -95,7 +95,7 @@ Jeder Hostname trägt ein Tier-Label (`tech` = Infrastruktur/Admin, `prod` = App
 > Vaultwarden, Grafana, ntfy, Status-Seite), steht in der Tabelle unter
 > [Externe Erreichbarkeit](../05000_Netzwerk/05006_DomainTiers.md#externe-erreichbarkeit-wildcard-routing-über-traefik) —
 > bei Immich nötig für Handy-Auto-Backup unterwegs.
-> Der Live-Stream (`https://stream-prod.pke-lab.de`) ist per mediamtx-eigenem HTTP-Basic-Login
+> Der Live-Stream (`https://stream-prod.pkr-lab.de`) ist per mediamtx-eigenem HTTP-Basic-Login
 > abgesichert — kein externer Identity-Provider, kein Cloudflare-Zero-Trust-Konto nötig. Details:
 > **[capulus-core/02000_Tech/02600_Kommunikation/02603_Mediamtx/index.md](../02000_Tech/02600_Kommunikation/02603_Mediamtx/index.md)**.
 
@@ -109,7 +109,7 @@ Jeder Hostname trägt ein Tier-Label (`tech` = Infrastruktur/Admin, `prod` = App
 <tr><td>Keine öffentlichen Ports</td><td>Zugriff ausschließlich über LAN, Tailscale-VPN oder gezielt per Cloudflare Tunnel (ausgehende Verbindung, kein Port-Forwarding)</td></tr>
 <tr><td>Getrennte Cluster</td><td>TECH, PROD und ENTW haben eigene Pod-/Service-Netze und eigene SealedSecrets-Schlüssel; PROD und ENTW laufen als KVM-VMs, ENTW hat keine Route zu TECH/PROD und keinen ArgoCD-Zugriff vom Hub, siehe <a href="../0a000_Planung/0a008_MultiClusterEntwProdTech.md">40080</a></td></tr>
 <tr><td>UFW-Firewall</td><td>Erlaubt nur SSH, HTTP/HTTPS, k3s-API, ArgoCD-NodePort (HTTPS-only), Flannel, Tailscale-UDP</td></tr>
-<tr><td>Opt-in externe Erreichbarkeit</td><td>Nur Dienste mit einem eigenen <code>*-pke-lab.de</code>-Host in ihrer <code>ingress.hosts</code>-Liste sind öffentlich erreichbar, alles andere bleibt intern</td></tr>
+<tr><td>Opt-in externe Erreichbarkeit</td><td>Nur Dienste mit einem eigenen <code>*-pkr-lab.de</code>-Host in ihrer <code>ingress.hosts</code>-Liste sind öffentlich erreichbar, alles andere bleibt intern</td></tr>
 <tr><td>Brute-Force-Schutz</td><td>CrowdSec beobachtet SSH- und Traefik-Logs und lässt einen Firewall-Bouncer auffällige IPs sperren, siehe <a href="../../capulus-ansible/02000_Tech/02200_Sicherheit/02201_Crowdsec/index.md">capulus-ansible/02000_Tech/02200_Sicherheit/02201_Crowdsec/index.md</a></td></tr>
 <tr><td>NetworkPolicies</td><td>Default-Deny je Namespace im TECH-Cluster mit expliziten Ausnahmen, siehe <a href="../06000_Sicherheit/06003_NetworkPolicies.md">capulus-core/06000_Sicherheit/06003_NetworkPolicies.md</a></td></tr>
 <tr><td>Internes TLS</td><td>cert-manager mit eigener Root-CA (PROD: eigene Intermediate-CA), HTTP wird auf HTTPS umgeleitet, siehe <a href="../06000_Sicherheit/06004_InternalTls.md">capulus-core/06000_Sicherheit/06004_InternalTls.md</a></td></tr>

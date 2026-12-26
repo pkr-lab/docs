@@ -1,6 +1,6 @@
 # Vaultwarden — Passwort-Manager
 
-> **Cluster:** TECH · Ordner `argocd/apps/tech/vaultwarden/` · URL `https://vault.tech.homeserver` und `https://vault-tech.pke-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
+> **Cluster:** TECH · Ordner `argocd/apps/tech/vaultwarden/` · URL `https://vault.tech.homeserver` und `https://vault-tech.pkr-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
 
 [Vaultwarden](https://github.com/dani-garcia/vaultwarden) ist eine
 leichtgewichtige Rust-Implementierung der Bitwarden-Server-API. Alle
@@ -15,7 +15,7 @@ Microservices) betreiben zu müssen.
 
 ```
 vault.tech.homeserver        →  Traefik    → vaultwarden (Port 80)
-vault.pke-lab.de         →  Cloudflare Tunnel → vaultwarden (Port 80)
+vault.pkr-lab.de         →  Cloudflare Tunnel → vaultwarden (Port 80)
                                             └── PVC: data (2 Gi, local-path)
 ```
 
@@ -140,7 +140,7 @@ Erwartet:
    Login* 2FA aktivieren (TOTP-App oder WebAuthn/Passkey).
 4. **Danach `SIGNUPS_ALLOWED: "false"`** in `values.yaml` setzen und
    pushen, damit der Server nicht dauerhaft offen für neue Registrierungen
-   im Internet steht (der Tresor ist über `vault.pke-lab.de` extern
+   im Internet steht (der Tresor ist über `vault.pkr-lab.de` extern
    erreichbar, siehe Architektur oben).
 
 **Nutzer-Inventar:** Wer einen Account hat, wird zusätzlich (verschlüsselt,
@@ -156,21 +156,21 @@ für den Zweck (Dokumentation, kein Ersatz für die eigentliche DB).
 Alle offiziellen Bitwarden-Clients unterstützen einen "Self-hosted"-Server:
 
 - **Browser-Erweiterung**: Einstellungs-Zahnrad vor dem Login → *Self-hosted
-  Environment* → Server-URL: `https://vault.pke-lab.de`
+  Environment* → Server-URL: `https://vault.pkr-lab.de`
 - **Mobile-App (iOS/Android)**: Beim ersten Start unten *Settings* (Zahnrad)
   → gleiche Server-URL eintragen
 - **Desktop-App / CLI**: gleiches Prinzip (`bw config server
-  https://vault.pke-lab.de` für die CLI)
+  https://vault.pkr-lab.de` für die CLI)
 
 Intern im LAN funktioniert auch `https://vault.tech.homeserver` als Server-URL,
-aber nur die `pke-lab.de`-Domain ist von unterwegs erreichbar.
+aber nur die `pkr-lab.de`-Domain ist von unterwegs erreichbar.
 
 ---
 
 ## 4. Admin-Oberfläche
 
 Unter `https://vault.tech.homeserver/admin` (LAN oder Tailnet) mit dem Klartext-Passwort
-aus Schritt 1.1 einloggen. Auf dem öffentlichen Host `vault-tech.pke-lab.de` liefert
+aus Schritt 1.1 einloggen. Auf dem öffentlichen Host `vault-tech.pkr-lab.de` liefert
 `/admin` `403`: Ein zweiter Ingress mit einer Traefik-Middleware lässt dort nur
 LAN und Tailnet zu (`adminRestriction` in `values.yaml`), Anfragen über den
 Cloudflare-Tunnel kommen von der cloudflared-Pod-IP und werden abgewiesen. Alle
@@ -183,7 +183,7 @@ Dort lassen sich u. a. Nutzer verwalten und Diagnosen einsehen.
 |---|---|
 | Admin-Token als Argon2-PHC-Hash (Schritt 1.1) | umgesetzt |
 | 2FA für alle Konten | aktiv |
-| Cloudflare-WAF-Regel „URI Path starts with `/admin`“ für `vault-tech.pke-lab.de` auf Block | **bewusst nicht gesetzt**. Sie würde `/admin` schon am Cloudflare-Rand abweisen, bevor die Anfrage den Cluster erreicht. Die Traefik-Sperre (`adminRestriction`) deckt dasselbe ab. Die WAF-Regel ist eine optionale zweite Schicht, die im Cloudflare-Dashboard gesetzt wird (nicht im Repo), und gehört zur Zugangskontrolle des Tunnels ([05008_CloudflareTunnel](../../../05000_Netzwerk/05008_CloudflareTunnel.md)) |
+| Cloudflare-WAF-Regel „URI Path starts with `/admin`“ für `vault-tech.pkr-lab.de` auf Block | **bewusst nicht gesetzt**. Sie würde `/admin` schon am Cloudflare-Rand abweisen, bevor die Anfrage den Cluster erreicht. Die Traefik-Sperre (`adminRestriction`) deckt dasselbe ab. Die WAF-Regel ist eine optionale zweite Schicht, die im Cloudflare-Dashboard gesetzt wird (nicht im Repo), und gehört zur Zugangskontrolle des Tunnels ([05008_CloudflareTunnel](../../../05000_Netzwerk/05008_CloudflareTunnel.md)) |
 SMTP für E-Mail-Versand (Passwort-Reset, Organisations-Einladungen) ist
 seit dem netcup-Postfach-Setup fest in `values.yaml` hinterlegt (siehe
 Abschnitt 4a) und muss dort **nicht** zusätzlich in der `/admin`-UI
@@ -245,13 +245,13 @@ Port 465) schlägt der Verbindungsaufbau fehl und landet dort als Fehler.
 
 | Key | Bedeutung | Default |
 |---|---|---|
-| `env.DOMAIN` | Öffentliche Basis-URL (Links, WebAuthn-Origin-Check) | `https://vault.pke-lab.de` |
+| `env.DOMAIN` | Öffentliche Basis-URL (Links, WebAuthn-Origin-Check) | `https://vault.pkr-lab.de` |
 | `env.SIGNUPS_ALLOWED` | Neue Registrierungen erlauben | `true` (nach Account-Anlage auf `false` setzen) |
 | `env.WEBSOCKET_ENABLED` | Live-Sync zwischen Clients | `true` |
 | `env.SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURITY` | Mailserver für Einladungs-/Reset-Mails | `mxe9f8.netcup.net` / `465` / `force_tls` |
 | `env.SMTP_FROM` / `SMTP_USERNAME` | Absenderadresse = Postfach-Login | `info@edv-kretzer.de` |
 | `adminSecret.encryptedAdminToken` | Versiegelter Argon2-Hash für `/admin` | — (Schritt 1) |
-| `adminRestriction.enabled` / `hosts` / `sourceRange` | Sperrt `/admin` auf den öffentlichen Hosts für alle Quellen außerhalb von `sourceRange` | `true` / `vault-tech.pke-lab.de` / LAN und Tailnet |
+| `adminRestriction.enabled` / `hosts` / `sourceRange` | Sperrt `/admin` auf den öffentlichen Hosts für alle Quellen außerhalb von `sourceRange` | `true` / `vault-tech.pkr-lab.de` / LAN und Tailnet |
 | `smtpSecret.encryptedSmtpPassword` | Versiegeltes netcup-Postfach-Passwort | — (Abschnitt 4a) |
 | `persistence.size` | Datenspeicher (SQLite + Anhänge + Icon-Cache) | `2Gi` |
 
@@ -348,7 +348,7 @@ Pfad wird nicht automatisiert.
 | `vaultwarden-admin`-Secret fehlt | `kubectl -n vaultwarden describe sealedsecret vaultwarden-admin` — Ciphertext muss gegen den Public Key dieses Clusters erzeugt worden sein |
 | Browser-Erweiterung/App kann sich nicht verbinden | `env.DOMAIN` muss exakt zur benutzten Server-URL passen (Schema + Host), sonst schlägt der WebAuthn-Origin-Check fehl |
 | Kein Live-Sync zwischen Geräten | `env.WEBSOCKET_ENABLED` prüfen; Traefik/Cloudflare müssen Websocket-Upgrades durchreichen (Standard bei beiden, kein Extra-Konfig nötig) |
-| `/admin` auf `vault-tech.pke-lab.de` liefert `403` | Gewollt. Die Admin-Oberfläche nur über `https://vault.tech.homeserver/admin` aufrufen. Liefert auch der interne Host `403`, `kubectl -n vaultwarden get middleware,ingress` prüfen |
-| `/admin` ist über `vault-tech.pke-lab.de` trotzdem erreichbar (`200`) | Die Middleware fehlt oder der Name in der Annotation des Ingress `vaultwarden-admin` stimmt nicht: Traefik verwirft dann den Router stillschweigend, und `/admin` fällt auf den offenen `/`-Router zurück. `kubectl -n vaultwarden get middleware vaultwarden-admin-nur-intern` |
+| `/admin` auf `vault-tech.pkr-lab.de` liefert `403` | Gewollt. Die Admin-Oberfläche nur über `https://vault.tech.homeserver/admin` aufrufen. Liefert auch der interne Host `403`, `kubectl -n vaultwarden get middleware,ingress` prüfen |
+| `/admin` ist über `vault-tech.pkr-lab.de` trotzdem erreichbar (`200`) | Die Middleware fehlt oder der Name in der Annotation des Ingress `vaultwarden-admin` stimmt nicht: Traefik verwirft dann den Router stillschweigend, und `/admin` fällt auf den offenen `/`-Router zurück. `kubectl -n vaultwarden get middleware vaultwarden-admin-nur-intern` |
 | `/admin` liefert 404/Fehler trotz korrektem Token | `ADMIN_TOKEN` env im Pod prüfen (`kubectl -n vaultwarden exec deploy/vaultwarden -- env \| grep ADMIN_TOKEN`) — muss aus dem Secret injiziert worden sein |
 | Keine Einladungs-/Reset-Mail kommt an | `kubectl -n vaultwarden logs deploy/vaultwarden \| grep -i smtp` prüfen — häufigste Ursache: falsche `SMTP_SECURITY`/`SMTP_PORT`-Kombination (Port 465 braucht `force_tls`, Port 587 braucht `starttls`) oder `vaultwarden-smtp`-Secret fehlt (siehe Abschnitt 4a) |

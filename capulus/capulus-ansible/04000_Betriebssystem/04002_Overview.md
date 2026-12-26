@@ -365,7 +365,7 @@ flowchart TB
     WIKI --> WDS["wiki-docs-sync<br/>CronJob alle 15 Min."]
     ZAM --> GRW["github-release-watcher<br/>CronJob alle 2 h"]
     TR --> ALLE["alle *.homeserver-Adressen"]
-    CF --> OEFF["wiki · nextcloud · immich · xibo (PROD-Tunnel)<br/>grafana · ntfy · support · vault · stream (TECH-Tunnel)<br/>.pke-lab.de"]
+    CF --> OEFF["wiki · nextcloud · immich · xibo (PROD-Tunnel)<br/>grafana · ntfy · support · vault · stream (TECH-Tunnel)<br/>.pkr-lab.de"]
 ```
 
 ---

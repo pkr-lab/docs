@@ -23,10 +23,10 @@ Die Datenmigration von TECH nach PROD steht in [09003_ArgocdUndBootstrap](09003_
   fehlen `monitoring` (PROD hat keinen) und `cloudflared`: Der PROD-Tunnel ruft nur Traefik auf, nie einen App-Service direkt. In TECH war genau diese Annahme der Grund für den Tunnel-Ausfall vom
   13.08.2026 ([06003_NetworkPolicies](../06000_Sicherheit/06003_NetworkPolicies.md#incident-während-des-rollouts-cloudflare-tunnel-ausfall)). **Wer einen Pod hinzufügt, der einen anderen Namespace direkt aufruft** (wie
   `wiki-docs-sync` → `wikijs`), trägt dessen Namespace im Ziel-Chart unter `extraIngressNamespaces` ein, sonst kommt der Aufruf ohne Fehlermeldung nicht an (Timeout). Nach jeder Änderung beide Wege testen:
-  den internen Host (`*.prod.homeserver`) und den öffentlichen über den Tunnel (`*.pke-lab.de`). Ohne Policy bleiben bewusst `kube-system`, `cert-manager` (der API-Server ruft den Webhook auf),
+  den internen Host (`*.prod.homeserver`) und den öffentlichen über den Tunnel (`*.pkr-lab.de`). Ohne Policy bleiben bewusst `kube-system`, `cert-manager` (der API-Server ruft den Webhook auf),
   `sealed-secrets`, `cloudflared` und die beiden NFS-Provisioner.
 - **Externe Hosts** laufen über den eigenen PROD-Tunnel (`homeserver-prod`, [09004_HelmChartsTech](09004_HelmChartsTech.md#cloudflared)). Bei der PROD-Kopie von
-  `demo-app` fiel `demo-prod.pke-lab.de` vorerst weg, weil cloudflared `*.pke-lab.de` auf den Traefik in TECH routet und PROD (noch) nicht kannte.
+  `demo-app` fiel `demo-prod.pkr-lab.de` vorerst weg, weil cloudflared `*.pkr-lab.de` auf den Traefik in TECH routet und PROD (noch) nicht kannte.
 - PROD-Apps haben kein zentrales SSO, weder Authentik-Middleware noch -Outpost (beides im Oktober 2026 entfernt). Es schützt nur die eigene Anmeldung der App.
 
 ---

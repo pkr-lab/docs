@@ -65,7 +65,7 @@ Zeigt `base-url` auf einen LAN-only-Hostnamen oder auf `http://` statt
 Push-Benachrichtigung kommt zwar an (Sperrbildschirm zeigt einen
 Platzhalter), aber ohne Inhalt, und die Nachricht taucht auch beim
 Öffnen der App nicht auf. Passiert am 2026-09-15 real: `base-url` stand
-auf `http://ntfy.tech.homeserver`, obwohl `ntfy-tech.pke-lab.de` als
+auf `http://ntfy.tech.homeserver`, obwohl `ntfy-tech.pkr-lab.de` als
 öffentlicher Host bereits existierte.
 
 ---
@@ -125,8 +125,8 @@ und der CoreDNS-Forward im Cluster matchen bereits die komplette
 `homeserver`-Zone inkl. aller Subdomains, `ntfy.tech.homeserver` löst also
 automatisch mit auf, siehe
 [capulus-core/05000_Netzwerk/05006_DomainTiers.md](../../../05000_Netzwerk/05006_DomainTiers.md).
-Der externe Host `ntfy-tech.pke-lab.de` läuft über die
-Cloudflare-Tunnel-Wildcard-Regel für `*.pke-lab.de` — ebenfalls kein
+Der externe Host `ntfy-tech.pkr-lab.de` läuft über die
+Cloudflare-Tunnel-Wildcard-Regel für `*.pkr-lab.de` — ebenfalls kein
 App-spezifischer DNS-Eintrag nötig.
 
 ---

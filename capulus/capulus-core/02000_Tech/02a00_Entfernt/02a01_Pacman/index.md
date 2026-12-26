@@ -2,7 +2,7 @@
 
 > **⚠ Entfernt:** Die Pacman-Anwendung wurde am 2026-11-13 aus capulus-core gelöscht (Commit `95effd7d`, „Remove Pacman application and associated resources“). Der Chart `argocd/apps/tech/pacman` und der Namespace `pacman` existieren nicht mehr. Diese Seite beschreibt den letzten Stand vor der Entfernung und bleibt als Historie, die Abschnitte zu Betrieb und Fehlersuche gelten nicht mehr.
 
-> **Cluster:** TECH · Ordner `argocd/apps/tech/pacman/` · URL `https://pacman.prod.homeserver` und `https://pacman-prod.pke-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
+> **Cluster:** TECH · Ordner `argocd/apps/tech/pacman/` · URL `https://pacman.prod.homeserver` und `https://pacman-prod.pkr-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
 
 `argocd/apps/tech/pacman/` liefert neben dem eigentlichen Spiel
 (siehe [dessen README](00001_Komponente.md)) auch
@@ -101,7 +101,7 @@ ein Chart-Release aktiviert werden.
 
 **Wichtig für den Schuleinsatz:** Der Schalter wirkt serverseitig pro Host,
 nicht pro Person — solange `trainingMode.enabled: true` auf einem
-öffentlich erreichbaren Host (`pacman-prod.pke-lab.de`) steht, betrifft er
+öffentlich erreichbaren Host (`pacman-prod.pkr-lab.de`) steht, betrifft er
 jeden Besucher dieser URL in dem Zeitraum, nicht nur die informierte
 Klasse. Details, Risiko-Abwägung und Betriebsempfehlung (nur für das
 Zeitfenster der Stunde aktivieren) stehen im Chart-README unter "Training
