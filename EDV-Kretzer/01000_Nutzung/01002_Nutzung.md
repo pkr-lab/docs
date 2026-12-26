@@ -8,7 +8,7 @@
 | Neuigkeit veröffentlichen | entfällt, der Verlauf auf `updates.html` kommt automatisch aus den Releases aller capulus-Repos |
 | Text ändern | die jeweilige HTML-Datei bearbeiten; `<title>` und `<meta name="description">` mit anpassen |
 | Neue Seite anlegen | HTML-Datei nach dem Muster einer vorhandenen Seite erstellen, in Navigation und `sitemap.html` eintragen und in `scripts/build-seo.mjs` registrieren ([seo.md](../02000_Entwicklung/02004_Seo.md)). `sitemap.xml` entsteht automatisch |
-| Bild einfügen | nach `assets/images/` legen, mit `alt`-Text einbinden |
+| Bild einfügen | als WebP (Qualität etwa 82) nach `assets/images/` legen, mit `alt`, `width` und `height` einbinden. PNG/JPG nur für Vorschaubilder in `PAGES` von `scripts/build-seo.mjs` behalten |
 | Neues Projekt auf `capulus.html` | Eintrag in `data/projects.json`, die Version kommt automatisch |
 | Wartungs- oder Störungshinweis | Workflow „Status-Hinweis“ starten, siehe unten |
 

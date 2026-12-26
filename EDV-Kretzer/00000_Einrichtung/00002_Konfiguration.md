@@ -59,7 +59,7 @@ Die letzten zehn Releases aller capulus-Repos (jedes Repo aus `data/projects.jso
 
 | Einstellung | Wo | Bedeutung |
 |---|---|---|
-| `API_BASE` | `js/kontakt-verifizierung.js` (Base64) | Adresse von ticket-gate, aktuell `https://ticket-gate-tech.pke-lab.de` |
+| `API_BASE` | `js/kontakt-verifizierung.js` (Base64) | Adresse von ticket-gate, aktuell `https://ticket-gate-tech.pkr-lab.de` |
 | erlaubte Origins | `ALLOWED_ORIGINS` in ticket-gate | die Website-Hosts (`www.edv-kretzer.de`, `edv-kretzer.de`); lokale Tests von `localhost` aus brauchen einen Eintrag |
 | Gültigkeit und Limits | `config:` in ticket-gate | 10 min Code, 5 Versuche, 30 min Token, 1 Mail pro 60 s |
 
