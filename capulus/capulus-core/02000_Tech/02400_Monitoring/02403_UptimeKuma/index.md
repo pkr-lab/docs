@@ -123,6 +123,7 @@ zeigt weiterhin auf dieselbe App.
 |---|---|---|
 | `persistence.size` | Datenspeicher (SQLite + Config) | `2Gi` |
 | `resources.limits.memory` | RAM-Limit | `512Mi` |
+| `env.NODE_OPTIONS` | Zeit je Verbindungsversuch bei Adressen mit IPv4 und IPv6. Node-Standard sind 250 ms; der Pod hat kein IPv6, langsamere IPv4-Verbindungen gelten sonst als Ausfall | `--network-family-autoselection-attempt-timeout=2000` |
 
 ---
 
@@ -142,6 +143,7 @@ curl -sI -H 'Origin: https://www.edv-kretzer.de' https://status-prod.pkr-lab.de/
 | Status-Page der Website zeigt „Status gerade nicht abrufbar“ | CORS-Header fehlen oder falsche Ursprünge, falscher Slug, Status-Page ohne Monitore | Header per `curl` wie oben prüfen, `ingressPublic.corsOrigins`, Slug `homelab`, [EDV-Kretzer: Status-Widget](../../../../../EDV-Kretzer/02000_Entwicklung/02002_Komponenten.md#status-widget-jsupdatesjs) |
 | ntfy-Benachrichtigungen kommen nicht | Notification mit falscher URL/Token | Abschnitt „Notifications einrichten“, [ntfy](../../02300_Benachrichtigung/02301_Ntfy/index.md#authentifizierung-und-zugangsdaten) |
 | Monitor zeigt `down`, Dienst läuft | Monitor erreicht den Dienst nicht (NetworkPolicy, falsche URL, Zertifikat) | URL aus dem Pod testen, [Internes TLS](../../../06000_Sicherheit/06004_InternalTls.md) |
+| Monitor kurz `down` mit leerer Meldung, Dienst läuft | Node bricht jeden Verbindungsversuch nach der eingestellten Zeit ab (`AggregateError`: `ETIMEDOUT` für IPv4, `ENETUNREACH` für IPv6) | `env.NODE_OPTIONS` in `values.yaml` prüfen, Latenz nach außen messen |
 | carplay-api zeigt keine Monitore | Status-Page `homeserver`/Slug stimmt nicht mit `config.uptimeKuma.slug` überein oder Monitore nicht auf der Page | [carplay-api: Fehlerbehebung](../../02800_Geraete/02802_CarplayApi/index.md#fehlerbehebung) |
 | Anmeldung schlägt fehl | Passwort vergessen | Abschnitt „Anmeldung“ |
 | Datenverlust nach Pod-Neustart | PVC fehlt (emptyDir) oder nicht gebunden | `kubectl -n uptime-kuma get pvc`, Sicherungen: [NAS-Backup](../../../00000_Hardware/00002_NasBackup.md) |
