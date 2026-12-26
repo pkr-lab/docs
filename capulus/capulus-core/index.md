@@ -476,6 +476,7 @@ Pläne und Analysen. Jedes Doc trägt in seiner Statuszeile, wie weit es umgeset
 | [Zwei Control-Planes im TECH-Cluster](0a000_Planung/0a00a_ControlplaneHaZweiServer.md) | Umstellung auf embedded etcd mit ControlPlane-0 und -1, ControlPlane-2 vorbereitet, Namensschema, Runbooks |
 | [Zammad-Chart 20 und neues Postgres](0a000_Planung/0a00b_ZammadChart20PostgresMigration.md) | Upgrade 16.4 → 20.0.2, Dump/Restore von Bitnami-PG 17 nach PG 18, Auto-Sync-Pause, Rollback |
 | [Ideas to Deploy at a Later Point](0a000_Planung/0a00c_IdeasToDeploy.md) | Ideensammlung für spätere Apps und Vorhaben. |
+| [Node homeserver in controlplane-0 umbenennen](0a000_Planung/0a00d_ControlplaneNodeUmbenennen.md) | Plan und Runbook mit Sicherung und Rückweg, noch nicht ausgeführt. |
 
 ### 0b — Projekt (`0b000_Projekt/`)
 
