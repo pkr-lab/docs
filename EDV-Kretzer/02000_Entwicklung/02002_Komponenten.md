@@ -25,7 +25,7 @@ Die Seiten, die `js/apps.js` und `js/updates.js` einbinden, sind genau `anwendun
 ## Navigation und Seitenverhalten (`js/main.js`)
 
 - **Sticky Header:** setzt die Klasse `scrolled` ab 12 px Scrollhöhe.
-- **Mobile Navigation:** `.nav-toggle` schaltet `.mobile-menu` und sperrt das Scrollen des Hintergrunds. Escape und Klick auf einen Link schließen das Menü.
+- **Mobile Navigation:** `.nav-toggle` schaltet `.mobile-menu` und sperrt das Scrollen des Hintergrunds. Escape und Klick auf einen Link schließen das Menü. Bei offenem Menü blendet CSS den Status-Streifen aus, damit der Header nicht über den ersten Menüpunkten liegt.
 - **Aktiver Link:** vergleicht den Dateinamen der URL mit den `href`-Werten von Navigation, mobilem Menü und Footer und setzt `aria-current="page"`.
 - **Dropdown „Projekt“:** öffnet und schließt per Klick, Escape oder Klick daneben. Der Auslöser wird `active`, wenn ein Eintrag der aktuellen Seite im Menü steht.
 - **Scroll-Reveal:** Elemente mit Klasse `.reveal` erhalten per `IntersectionObserver` die Klasse `visible`. Nach 2,5 Sekunden werden alle übrigen als Sicherheitsnetz sichtbar. Ohne `IntersectionObserver` sind sie sofort sichtbar.
@@ -43,7 +43,7 @@ Die Datei kommt beim Deployment vom Branch `status-data`. Beim Laden jeder Seite
 2. `active` genau `true` ist und
 3. `until` leer oder ungültig ist oder in der Zukunft liegt.
 
-Er wird als erstes Element in den `<body>` eingefügt (`role="status"`, Klasse `status-banner status-<level>`).
+Er wird als erstes Element in den `<body>` eingefügt (`role="status"`, Klasse `status-banner status-<level>`). Zeigt eine Seite bei einer Wartung am gesamten Cluster den großen Block (`data-status-block`), entfällt dort der Streifen.
 
 | Feld | Bedeutung |
 |---|---|
