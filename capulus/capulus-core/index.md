@@ -259,6 +259,7 @@ Was ist der ISC? Das ISC ist das Online-Portal der DLRG (`https://dlrg.net`). Es
 | [ISC-Rechnungs-Bot](02000_Tech/02100_Isc/02105_IscRechnungsBot/index.md) | TECH | Meldet offene Rechnungen kommender ISC-Seminare nach Teams, legt sie im Modus `active` an (Playwright, n8n). Weitere Seiten: [isc-rechnungs-bot](02000_Tech/02100_Isc/02105_IscRechnungsBot/00001_Komponente.md). |
 | [ISC-Auskunft-Bot](02000_Tech/02100_Isc/02106_IscAuskunftBot/index.md) | TECH | Schlägt zu Statusfragen aus Zammad den Anmeldestand im ISC nach, nur lesend (Playwright, n8n) |
 | [ISC-Duplikate-Bot](02000_Tech/02100_Isc/02107_IscDuplikateBot/index.md) | TECH | Meldet doppelte Personen im ISC und führt sichere Paare monatlich zusammen (Playwright, n8n) |
+| [Nachweis-Erkennung](02000_Tech/02100_Isc/02108_NachweisErkennung/index.md) | TECH | Liest hochgeladene Kursnachweise (PDF, Foto) mit dem Ollama-PC und meldet sie nach Teams (n8n) |
 
 #### 02200 — Alarmierung
 
