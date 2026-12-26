@@ -37,7 +37,7 @@ Die Seiten, die `js/apps.js` und `js/updates.js` einbinden, sind genau `anwendun
 
 ## Status-Hinweis (Banner)
 
-Beim Laden jeder Seite ruft `main.js` `data/status.json` mit `cache: "no-store"` ab. Der Banner erscheint nur, wenn:
+Die Datei kommt beim Deployment vom Branch `status-data`. Beim Laden jeder Seite ruft `main.js` `data/status.json` mit `cache: "no-store"` ab. Der Banner erscheint nur, wenn:
 
 1. die Datei lesbar ist (HTTP 200, gültiges JSON),
 2. `active` genau `true` ist und

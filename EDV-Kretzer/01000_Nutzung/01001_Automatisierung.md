@@ -12,7 +12,7 @@ Code: [.github/workflows/](https://github.com/pkr-lab/EDV-Kretzer/tree/main/.git
 |---|---|---|---|
 | Deploy to netcup | `deploy.yml` | Push auf `main`, manuell, `workflow_call` | Spiegel aktualisieren und nach `httpdocs` auschecken |
 | Release-Verlauf | `releases.yml` | stündlich (Minute 17), manuell | `data/releases.json` erzeugen, bei Änderung committen und deployen |
-| Status-Hinweis | `status.yml` | nur manuell (`workflow_dispatch`) | `data/status.json` schreiben, committen, deployen |
+| Status-Hinweis | `status.yml` | nur manuell (`workflow_dispatch`) | `data/status.json` schreiben, auf `status-data` committen, deployen |
 | Release | `release.yml` | Push auf `main`, manuell | semantic-release (zentraler Workflow) |
 | Commitlint | `commitlint.yml` | Pull Request | Conventional Commits prüfen |
 
@@ -23,7 +23,7 @@ flowchart TD
     rel -->|data/releases.json geändert| commit1[Commit chore releases skip ci]
     commit1 --> deploy
     man[Manueller Start oder n8n-Formular] --> st[status.yml: data/status.json]
-    st --> commit2[Commit chore status skip ci]
+    st --> commit2[Commit auf Branch status-data]
     commit2 --> deploy
     deploy -->|SSH| nc[netcup: git fetch und checkout -f main]
     gh[GitHub-API capulus-core Releases] --> rel
@@ -42,7 +42,7 @@ git --git-dir="$HOME/git/EDV-Kretzer" --work-tree="<NETCUP_PATH>" checkout -f ma
 
 Das Docroot ist kein Klon, sondern ein Arbeitsverzeichnis des Git-Spiegels. Einrichtung, Secrets (`NETCUP_HOST`, `NETCUP_USER`, `NETCUP_SSH_KEY`, `NETCUP_PORT`, `NETCUP_PATH`) und Stolperstellen: [Installation](../00000_Einrichtung/00001_Installation.md#deployment-auf-netcup). Die Gruppe `deploy-netcup` verhindert parallele Deployments, ein laufendes wird nicht abgebrochen (`cancel-in-progress: false`).
 
-Die Commits aus `releases.yml` und `status.yml` tragen `[skip ci]` und werden mit dem `GITHUB_TOKEN` gepusht, ein Push-Lauf von `deploy.yml` entsteht daraus nicht. Deshalb rufen beide Workflows `deploy.yml` selbst auf (`uses: ./.github/workflows/deploy.yml`, `secrets: inherit`), `releases.yml` nur, wenn sich die Datei geändert hat.
+`deploy.yml` übernimmt vor dem Bauen `data/status.json` vom Branch `status-data`, falls es ihn gibt. Die Commits aus `releases.yml` und `status.yml` tragen `[skip ci]` und werden mit dem `GITHUB_TOKEN` gepusht, ein Push-Lauf von `deploy.yml` entsteht daraus nicht. Deshalb rufen beide Workflows `deploy.yml` selbst auf (`uses: ./.github/workflows/deploy.yml`, `secrets: inherit`), `releases.yml` nur, wenn sich die Datei geändert hat.
 
 ---
 
@@ -68,7 +68,7 @@ GITHUB_TOKEN=$(gh auth token) node scripts/build-releases.mjs && git diff data/r
 
 ## Status-Hinweis
 
-`status.yml` schreibt `data/status.json` mit `jq` aus den Eingaben, committet mit `chore(status): Status-Hinweis aktualisiert [skip ci]` und deployt.
+`status.yml` schreibt `data/status.json` mit `jq` aus den Eingaben, committet mit `chore(status): Status-Hinweis aktualisiert [skip ci]` auf den Branch `status-data` und deployt. Auf `main` schreibt er nicht, weil dort ein Ruleset Änderungen nur per Pull Request erlaubt. Die `data/status.json` auf `main` ist nur der Ausgangswert, solange es `status-data` nicht gibt.
 
 | Eingabe | Wirkung in `status.json` |
 |---|---|
@@ -88,9 +88,9 @@ Bei `aktiv=false` setzt der Workflow `areas`, `since` und `until` zurück. Hat s
 
 Beide Dateien liegen als JSON-Export in `automation/` und werden manuell in n8n importiert ([n8n](../../capulus/capulus-core/02000_Tech/02700_Automatisierung/02701_N8n/index.md)).
 
-### „EDV-Kretzer – Status-Hinweis schalten“
+### „website – Status-Hinweis schalten“
 
-`automation/n8n-status-schalten.json`: Formular-Trigger (Aktion, betroffene Bereiche, freie Bereiche, Text, Dauer) → Knoten „Eingaben aufbereiten“ (Code) → HTTP-Request `POST https://api.github.com/repos/pkr-lab/EDV-Kretzer/actions/workflows/status.yml/dispatches` mit dem Credential „GitHub PAT (Status-Schalter)“. Es stößt also nur `status.yml` an. Das Token (fine-grained, nur Repo EDV-Kretzer, Berechtigung Actions Lesen und Schreiben) steht im [Token-Register](https://github.com/pkr-lab/capulus-core/blob/main/ops/token-register.yaml) als `n8n-github-status-schalter` (Rotation siehe [Nutzung](01002_Nutzung.md#status-hinweis-wartung-störung) und [Tokens](../../cubi/01000_Nutzung/0100d_Tokens.md)).
+`automation/n8n-status-schalten.json`: Formular-Trigger (Aktion, betroffene Bereiche, freie Bereiche, Text, Dauer) → Knoten „Eingaben aufbereiten“ (Code) → HTTP-Request `POST https://api.github.com/repos/pkr-lab/website/actions/workflows/status.yml/dispatches` mit dem Credential „GitHub PAT (Status-Schalter)“. Es stößt also nur `status.yml` an. Das Token (fine-grained, nur Repo website, Berechtigung Actions Lesen und Schreiben) steht im [Token-Register](https://github.com/pkr-lab/capulus-core/blob/main/ops/token-register.yaml) als `n8n-github-status-schalter` (Rotation siehe [Nutzung](01002_Nutzung.md#status-hinweis-wartung-störung) und [Tokens](../../cubi/01000_Nutzung/0100d_Tokens.md)).
 
 ### „EDV-Kretzer – Update veröffentlichen“ (ohne Wirkung)
 
@@ -113,6 +113,7 @@ Logs: GitHub → Repo EDV-Kretzer → Actions → Lauf auswählen → Schritt au
 | Release-Verlauf bleibt leer oder alt | `releases.yml` ohne Änderung, oder neuer Release hat keine Abschnitte Features und Bug Fixes | Lauf prüfen; Fallback „Release veröffentlicht.“ ist normal |
 | `releases.yml` schlägt bei `git push` fehl | Branch-Schutz auf `main` verhindert Pushes durch die Action | Ausnahme für `github-actions[bot]` oder anderen Weg einrichten (00001_Todo: prüfen, ob `main` geschützt ist) |
 | Status-Workflow schlägt im Schritt „status.json schreiben“ fehl | `jq` meldet einen Fehler zu einer Eingabe (der Schritt gibt den Fehler aus) | Fehlertext im Lauf lesen, Eingaben prüfen (`bis` als ISO-8601-Zeitpunkt) |
+| n8n meldet „eingeschaltet“, Banner fehlt | Die Mail geht beim Absenden raus und sagt nichts über den GitHub-Lauf | Actions → „Status-Hinweis“ prüfen |
 | Banner erscheint nicht | Workflow nicht gelaufen, `until` in der Vergangenheit | Lauf prüfen, `data/status.json` ansehen |
 | n8n-Formular: 403 „Resource not accessible by personal access token“ | Token ohne Berechtigung Actions oder falsches Repo | Token neu erzeugen ([Nutzung](01002_Nutzung.md#status-hinweis-wartung-störung)) |
 | n8n-Formular: 401 | Token abgelaufen oder Credential falsch | Credential in n8n erneuern, Register aktualisieren |
