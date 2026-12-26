@@ -53,3 +53,22 @@ Der Workflow bringt einen eigenen Parser für die Kopfzeile mit (`parserPreset.p
 Geprüft werden alle Commits zwischen Basis und Kopf des Pull Requests; Merge-Commits ignoriert commitlint. Der Job läuft nur bei `pull_request` und wird bei anderen Ereignissen übersprungen.
 
 `hooks/commit-msg` prüft lokal dieselben Regeln: Typ, Scope (kleingeschrieben), Doppelpunkt, kein Punkt am Ende und höchstens 120 Zeichen. Merge-, Revert-, fixup- und squash-Zeilen lässt er durch. Der Job `commitlint-Regeln` in `ci.yml` schickt dieselben Nachrichten durch Hook und commitlint und schlägt fehl, wenn beide unterschiedlich urteilen.
+
+---
+
+## `docs-links.yml`
+
+| Eingabe | Standard | Bedeutung |
+|---|---|---|
+| `docs-ref` | `main` | Branch, Tag oder SHA von pkr-lab/docs, gegen den geprüft wird; für einen Umbau lässt sich so der Docs-Branch prüfen |
+| `exclude` | leer | zusätzliche Glob-Muster, eines je Zeile, für Dateien, die nicht geprüft werden (`*` greift auch über `/` hinweg) |
+
+Der Aufrufer braucht nur `contents: read`; pkr-lab/docs ist öffentlich.
+
+| Geprüft | Beispiel |
+|---|---|
+| URL auf eine Datei oder einen Ordner, auch mit dem alten Repo-Namen `pkr-lab-docs` | `https://github.com/pkr-lab/docs/blob/main/<pfad>` |
+| Eintrag im Token-Register (`ops/token-register.yaml` in capulus-core) | `pkr-lab-docs:<pfad>.md` |
+| Anker auf eine Überschrift oder `<a id>`; bei Ordnern gegen deren `README.md` | `<pfad>.md#<anker>` |
+
+Nicht geprüft werden: `CHANGELOG.md`, Dateien unter `test/`, `tests/`, `__tests__/`, `fixtures/` und `testdata/`, Binärdateien, nicht versionierte Dateien, Links auf andere Branches oder Commits, Adressen mit Platzhaltern (`{…}`, `$…`), Pfadangaben ohne URL (`capulus/capulus-core/…` im Fließtext) und Anker in Dateien, die kein Markdown sind.

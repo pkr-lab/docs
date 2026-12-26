@@ -53,6 +53,30 @@ jobs:
     uses: pkr-lab/.github/.github/workflows/commitlint.yml@<commit-sha> # vX.Y.Z
 ```
 
+`.github/workflows/docs-links.yml` (nur in Repos, die auf pkr-lab/docs verweisen):
+
+```yaml
+name: Docs-Links
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  docs-links:
+    uses: pkr-lab/.github/.github/workflows/docs-links.yml@<commit-sha> # vX.Y.Z
+```
+
+Der wöchentliche Lauf ist nötig, weil ein Umbau in pkr-lab/docs Links bricht, ohne dass sich im Code-Repo etwas ändert.
+
 Den SHA liefert `git rev-parse vX.Y.Z^{commit}` im Repo `.github`. Ein vorhandenes `.releaserc.json` im Code-Repo löschen, der Workflow erzeugt die Konfiguration selbst.
 
 ## Lokaler Hook
