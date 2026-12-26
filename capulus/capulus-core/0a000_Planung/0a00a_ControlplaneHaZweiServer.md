@@ -243,6 +243,8 @@ Muster und Begründung: [09004_HelmChartsTech](../09000_Hintergruende/09004_Helm
 
 **Stand 2026-12-26:** Docker und das System-`containerd` sind auf controlplane-1 gestoppt und deaktiviert, zuletzt lief dort nur noch `cadvisor` (nicht von vmagent abgefragt, die Kubelet-Metriken enthalten cAdvisor). Pakete, Container und Volume sind noch vorhanden. Die Apps der Wellen 1 und 2 lagen nach dem Wiederbeitritt des Nodes auf controlplane-0 und sind erst durch `kubectl rollout restart` zurückgezogen: Bevorzugte Affinity verschiebt keine laufenden Pods. `cloudflared` landete dabei mit beiden Replikaten auf controlplane-1, nach dem Löschen eines Pods lief je eines pro Server.
 
+**Monitoring (2026-12-26):** Nach dem Wiederbeitritt stand `controlPlane1.offline` noch auf `true`, controlplane-1 war damit ohne Alarme, Paging und etcd-/SMART-Scrape. Beim Zurückholen des Nodes gehört der Schalter auf `false`. Seit Zammad dort läuft, liegen die Memory-Requests bei 48 % der zuweisbaren Menge; skaliert der HPA `nginx` oder `railsserver` hoch, schlägt `ControlPlane1MemoryRequestsHigh` (Schwelle 50 %) an.
+
 **CoreDNS:** Das Deployment gehört dem k3s-Addon-Controller (`objectset.rio.cattle.io/owner-name: coredns`, Manifest `/var/lib/rancher/k3s/server/manifests/coredns.yaml`, `replicas: 1`). Eine manuelle Skalierung kann beim Neuanwenden des Addons zurückgesetzt werden. Das Deployment hat bereits `topologySpreadConstraints` auf `kubernetes.io/hostname` (`DoNotSchedule`), ein zweites Replikat läge deshalb automatisch auf dem anderen Server.
 
 | Welle | Apps | Stand |
