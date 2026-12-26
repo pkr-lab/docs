@@ -1,12 +1,12 @@
 # ticket-gate — E-Mail-Bestätigung vor dem Ticketformular
 
-> **Cluster:** TECH · Ordner `argocd/apps/tech/ticket-gate/` · URL `https://ticket-gate-tech.pke-lab.de` (extern), `ticket-gate.tech.homeserver` (intern). `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
+> **Cluster:** TECH · Ordner `argocd/apps/tech/ticket-gate/` · URL `https://ticket-gate-tech.pkr-lab.de` (extern), `ticket-gate.tech.homeserver` (intern). `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
 
 Kleiner Go-Dienst (nur Standardbibliothek, keine Abhängigkeiten) zwischen dem Kontaktformular auf `www.edv-kretzer.de` und [Zammad](../02501_Zammad/index.md). Ein Ticket entsteht erst, nachdem die Absenderin oder der Absender die E-Mail-Adresse mit einem 6-stelligen Code bestätigt hat. Der Dienst legt das Ticket selbst über die Zammad-API an, **die Adresse im Ticket stammt aus der Bestätigung, nicht aus dem Formular**.
 
 ## Warum ein eigener Dienst
 
-Das frühere Formular war das Zammad-Widget (`form.js`), das direkt an `support-tech.pke-lab.de/api/v1/form_submit` sendet. Dieser Endpunkt nimmt jede Adresse an, eine Prüfung im Browser wäre mit einem direkten Request zu umgehen. Eine Prüfung, die nicht umgehbar ist, geht nur serverseitig vor Zammad. Details und Entscheidungen: [60040, ticket-gate](../../../09000_Hintergruende/09004_HelmChartsTech.md#ticket-gate).
+Das frühere Formular war das Zammad-Widget (`form.js`), das direkt an `support-tech.pkr-lab.de/api/v1/form_submit` sendet. Dieser Endpunkt nimmt jede Adresse an, eine Prüfung im Browser wäre mit einem direkten Request zu umgehen. Eine Prüfung, die nicht umgehbar ist, geht nur serverseitig vor Zammad. Details und Entscheidungen: [60040, ticket-gate](../../../09000_Hintergruende/09004_HelmChartsTech.md#ticket-gate).
 
 ---
 
@@ -194,7 +194,7 @@ Ohne lokales Go: `docker run --rm -v "$PWD":/src -w /src golang:1.27-alpine go t
 | Symptom | Ursache | Lösung |
 |---|---|---|
 | Pod startet nicht, Log „invalid configuration“ | Pflichtvariable fehlt, `secrets.enabled: false` | Meldung im Log lesen, Secrets versiegeln |
-| Formular meldet „Keine Verbindung“ | Ingress/Tunnel, Pod nicht bereit | `kubectl -n ticket-gate get pods,ingress`, `curl -I https://ticket-gate-tech.pke-lab.de/healthz` |
+| Formular meldet „Keine Verbindung“ | Ingress/Tunnel, Pod nicht bereit | `kubectl -n ticket-gate get pods,ingress`, `curl -I https://ticket-gate-tech.pkr-lab.de/healthz` |
 | `origin_not_allowed` | Seite wird von einer Adresse außerhalb `ALLOWED_ORIGINS` geöffnet (z. B. `localhost`) | Origin ergänzen oder die echte Seite testen |
 | Code kommt nicht an | SMTP-Zugang, Spam-Ordner; der Dienst meldet Zustellfehler nur im Log | `kubectl -n ticket-gate logs deploy/ticket-gate`, Meldung „code mail failed“ |
 | `ticket_failed` | Zammad nicht erreichbar, Token ohne Rechte, Gruppe fehlt | Log, Token und `ZAMMAD_GROUP` prüfen, NetworkPolicy `zammad: [ticket-gate]` |

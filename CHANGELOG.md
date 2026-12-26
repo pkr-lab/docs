@@ -21,7 +21,7 @@
   versiegelt; TECH-SealedSecrets sind dort nicht lesbar.
 - Authentik-SSO ist fuer PROD-Apps vorerst nicht verfuegbar (Forward-Auth
   ueber den TECH-Traefik scheitert, Remote-Outpost fehlt noch);
-  mealie-prod.pke-lab.de bleibt offline.
+  mealie-prod.pkr-lab.de bleibt offline.
 - Datenverlust bei der Umstellung: uptime-kuma auf Stand 2026-07-23
   zurueckgesetzt, vaultwarden auf das Backup vom 2026-09-19 01:30.
 

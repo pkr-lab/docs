@@ -12,5 +12,7 @@ exclude = [
   '^https?://(www\.)?example\.',
   '^https://api\.github\.com',
   'shields\.io',
+  '^https://support\.hp\.com',
+  '^https://github\.com/pkr-lab/AP1-Vorbereitung-IHK-Fachinformatiker',
 ]
 exclude_path = ['.git']

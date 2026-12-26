@@ -1,6 +1,6 @@
 # Wiki.js
 
-> **Cluster:** PROD · Ordner `argocd/apps/prod/wikijs/` und `argocd/apps/prod/wiki-docs-sync/` · URL `https://wiki.prod.homeserver` und `https://wiki-prod.pke-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den PROD-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
+> **Cluster:** PROD · Ordner `argocd/apps/prod/wikijs/` und `argocd/apps/prod/wiki-docs-sync/` · URL `https://wiki.prod.homeserver` und `https://wiki-prod.pkr-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den PROD-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
 
 Wiki.js ist ein Open-Source-Wiki/Knowledge-Base-System mit Markdown-Editor,
 eingebauten Benutzergruppen und pfadbasierten Zugriffsregeln (Page Rules).

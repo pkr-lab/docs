@@ -63,7 +63,7 @@ Das frühere Argo-WorkflowTemplate `kaniko-build-push` ist entfernt, Builds lauf
 standardmäßig **privat** — der Pod scheitert dann mit
 `ImagePullBackOff`/"trying and failing to pull image", obwohl der Build
 selbst fehlerfrei durchlief. Da dieses Spiel ohnehin öffentlich unter
-`pacman-prod.pke-lab.de` erreichbar sein soll, ist der einfachste Fix, das
+`pacman-prod.pkr-lab.de` erreichbar sein soll, ist der einfachste Fix, das
 Package öffentlich zu stellen: GitHub → `pkr-lab` → Packages → `pacman` →
 Package settings → Change visibility → Public. Danach ggf.
 `kubectl -n pacman rollout restart deployment/pacman`, um den nächsten
@@ -82,7 +82,7 @@ docker run --rm --read-only --user 65532:65532 -p 8080:8080 pacman-local
 ## Extern erreichbar
 
 `values.yaml` trägt bereits einen zweiten Ingress-Host
-(`pacman-prod.pke-lab.de`) gemäß [capulus-core/05000_Netzwerk/05006_DomainTiers.md](../../../05000_Netzwerk/05006_DomainTiers.md)
+(`pacman-prod.pkr-lab.de`) gemäß [capulus-core/05000_Netzwerk/05006_DomainTiers.md](../../../05000_Netzwerk/05006_DomainTiers.md)
 — Tier **prod**, da Endnutzer-Content ohne eigenen Betriebs-/Admin-Zweck.
 `cloudflared/values.yaml` muss dafür **nicht** angepasst werden (siehe
 dortige Wildcard-Regel), Traefik matcht den Host direkt aus dieser
@@ -188,7 +188,7 @@ eigene Klasse als informierte, freiwillig teilnehmende Gruppe — nicht für
 den Hostnamen:
 
 > **Dieser Host ist öffentlich erreichbar (siehe `ingress.hosts` oben,
-> `pacman-prod.pke-lab.de`, kein Auth/IP-Allowlist).**
+> `pacman-prod.pkr-lab.de`, kein Auth/IP-Allowlist).**
 > `trainingMode.enabled: true` wirkt serverseitig für **jeden** Request auf
 > `/` — nicht nur für die eigene Klasse, sondern für jeden Besucher der URL
 > in diesem Zeitraum (Suchmaschinen-Crawler, alte Links/Lesezeichen,
@@ -254,7 +254,7 @@ curl -s localhost:8080/api/leaderboard
 | `429` auf `/api/*` | Rate-Limit je IP | kurz warten |
 | Fingerabdrücke fehlen im Log | Skript `fingerprint.js` nicht geladen, Adblocker | Browser-Konsole prüfen |
 | GeoIP fehlt | initContainer scheiterte | [pacman Besucher-Tracking: Fehlersuche](index.md#fehlersuche) |
-| Extern (`pacman-prod.pke-lab.de`) nicht erreichbar | Cloudflare Tunnel oder Ingress | [Cloudflare Tunnel](../../../05000_Netzwerk/05008_CloudflareTunnel.md#troubleshooting), Abschnitt „Extern erreichbar“ |
+| Extern (`pacman-prod.pkr-lab.de`) nicht erreichbar | Cloudflare Tunnel oder Ingress | [Cloudflare Tunnel](../../../05000_Netzwerk/05008_CloudflareTunnel.md#troubleshooting), Abschnitt „Extern erreichbar“ |
 | HPA zeigt `<unknown>` | CPU-Requests oder Metrics-Server | [HPA](../../../04000_Plattform/04004_HpaAutoscaling.md#fehlersuche) |
 
 Allgemeine Fehlersuche: [zentrale Fehlersuche](../../../00000_Hardware/00004_TroubleshootingZentral.md).

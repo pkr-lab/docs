@@ -34,11 +34,11 @@ Ein kompromittiertes TeamViewer-Konto oder ein schwaches Gerätepasswort gäbe D
 3. Optional (sudo, lesend): `sudo cat /etc/teamviewer/global.conf | sed 's/=.*/=<hidden>/'` zur Prüfung der Schlüsselnamen.
 
 ## Fix-Skript
-[`scripts/incident-fixes/INC-007-teamviewer-deaktivieren.sh`](https://github.com/pkr-lab/capulus-core/blob/main/scripts/incident-scripts/incident-fixes/INC-007-teamviewer-deaktivieren.sh), sichert `/etc/teamviewer` und den Dienstzustand.
+`scripts/incident-fixes/INC-007-teamviewer-deaktivieren.sh`, sichert `/etc/teamviewer` und den Dienstzustand.
 
 ## Rollback
 `sudo systemctl enable --now teamviewerd.service`; Konfiguration aus `~/.incident-backups/INC-007-*/teamviewer`.
 
 ## Quellen
 - https://www.teamviewer.com/en/trust-center/security/
-- https://www.cisa.gov/news-events/news/securing-remote-access-software
+- https://www.cisa.gov/resources-tools/resources/guide-securing-remote-access-software

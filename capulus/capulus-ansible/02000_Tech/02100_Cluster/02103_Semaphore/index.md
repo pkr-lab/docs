@@ -14,7 +14,7 @@ nie wieder eine YAML-Datei an, um eine neue Aktion auszulösen.
   hört auf der LAN-IP **und** auf `tailscale0`, also kommt jeder
   Tailscale-Client an die `*.homeserver`-Namen ran.
   ([Wichtiger Hintergrund zur DNS-Topologie und warum der Home-Server
-  *nicht* der LAN-DNS-Server sein sollte → capulus-core/05000_Netzwerk/05001_DnsArchitecture.md](../../capulus-core/c-netzwerk-dns/c0000-dns-architecture.md))
+  *nicht* der LAN-DNS-Server sein sollte → capulus-core/05000_Netzwerk/05001_DnsArchitecture.md](../../../../capulus-core/05000_Netzwerk/05001_DnsArchitecture.md))
 - Ein-Klick-Run von Playbooks aus beliebigen Git-Repos
   (z.B. `home-server`, `worker-1`, später beliebig viele mehr).
 - Geteilter SSH-Key, der von Ansible verwaltet und automatisch auf alle

@@ -63,7 +63,7 @@ Download trotzdem fehl, läuft der Server weiter und loggt nur die rohe IP.
 
 `trainingMode.enabled` koppelt das Namensfeld im Nickname-Overlay an dieselbe versteckte Autofill-Ernte (E-Mail, Telefon, Adresse, PLZ), die `fingerprint.js` für die eigene Ecke nutzt. Standard ist **aus**.
 
-- **Achtung:** Der Host ist über `ingress.hosts` **öffentlich ohne Auth und ohne IP-Allowlist** erreichbar (`pacman-prod.pke-lab.de`). `enabled: true` wirkt serverseitig für **jeden** Request auf `/`,
+- **Achtung:** Der Host ist über `ingress.hosts` **öffentlich ohne Auth und ohne IP-Allowlist** erreichbar (`pacman-prod.pkr-lab.de`). `enabled: true` wirkt serverseitig für **jeden** Request auf `/`,
   nicht nur für eine informierte, freiwillig teilnehmende Gruppe, sondern für jeden, der die URL in diesem Zeitraum aufruft (Suchmaschinen-Crawler, alte Links, zufällige Besucher eingeschlossen).
 - Deshalb **nur für die Dauer der jeweiligen Unterrichtsstunde aktivieren** und danach wieder auf `false` setzen (neues Chart-Release, siehe README). Der Serverstart loggt bei `enabled: true`
   zusätzlich eine Warnzeile („training mode ENABLED“) als Erinnerung.

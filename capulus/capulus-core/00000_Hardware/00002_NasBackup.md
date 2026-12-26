@@ -197,7 +197,7 @@ Alles, was auf `local-path` liegt (SSD des Nodes `homeserver`), sieht der NAS-Ta
 > (gefüllt vom nächtlichen `backup-cronjob.yaml`) aber noch da — gibt es
 > einen automatisierten Ansible-Weg, der nicht über restic/USB geht:
 > [capulus-core/02000_Tech/02900_Admin/02903_Vaultwarden/index.md → Restore nach Redeploy / Disaster
-> Recovery](../3-apps-workloads/300a0-vaultwarden.md#8-restore-nach-redeploy--disaster-recovery)
+> Recovery](../02000_Tech/02900_Admin/02903_Vaultwarden/index.md#8-restore-nach-redeploy--disaster-recovery)
 > (`make vaultwarden-restore FORCE_RESTORE=true`). Der restic-Restore hier
 > unten bleibt der Fallback, falls auch der NAS-Stand selbst verloren ist.
 

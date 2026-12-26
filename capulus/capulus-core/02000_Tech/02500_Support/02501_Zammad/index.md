@@ -1,6 +1,6 @@
 # Zammad Helpdesk / Ticket-System
 
-> **Cluster:** TECH · Ordner `argocd/apps/tech/zammad/` · URL `https://zammad.tech.homeserver` und `https://support-tech.pke-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
+> **Cluster:** TECH · Ordner `argocd/apps/tech/zammad/` · URL `https://zammad.tech.homeserver` und `https://support-tech.pkr-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
 
 Zammad ist ein Open-Source Helpdesk- und Ticketing-System.  
 Die Deployment-Konfiguration liegt unter `argocd/apps/tech/zammad/`.

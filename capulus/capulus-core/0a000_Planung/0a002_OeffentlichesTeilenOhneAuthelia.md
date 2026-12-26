@@ -87,7 +87,7 @@ schon durch die App selbst geschützt ist.
 Dieselbe Entscheidungslogik gilt für **jede** App mit einer öffentlichen
 oder gast-nutzbaren Teilfunktion, nicht nur für Fotos/Dateien-Teilen:
 
-- **Zammad** (`support-tech.pke-lab.de`, externe Ticket-Einreichung ohne
+- **Zammad** (`support-tech.pkr-lab.de`, externe Ticket-Einreichung ohne
   Account) — bereits bewusst ohne Authelia belassen. Rückblickend genau
   die richtige Entscheidung nach derselben Logik: ForwardAuth hätte die
   gesamte Domain gegated, inkl. der öffentlichen Ticket-Einreichung, die ja
@@ -96,7 +96,7 @@ oder gast-nutzbaren Teilfunktion, nicht nur für Fotos/Dateien-Teilen:
   (`zammad.tech.homeserver`) später doch zusätzliche Absicherung braucht,
   wäre OIDC (nicht ForwardAuth) auch hier der richtige Weg, aus genau
   denselben Gründen.
-- **Pacman** (`pacman-prod.pke-lab.de`, öffentliches Spiel ohne Login) —
+- **Pacman** (`pacman-prod.pkr-lab.de`, öffentliches Spiel ohne Login) —
   ebenfalls bereits korrekt ausgenommen. Hier gibt es nicht mal einen
   App-eigenen Login, den man per OIDC ergänzen könnte — ForwardAuth wäre
   hier ohnehin komplett unpassend, da die gesamte App öffentlich sein soll.

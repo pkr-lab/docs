@@ -30,7 +30,7 @@ Ransomware oder ein defektes Laufwerk vernichtet Arbeitsstand und lokale Konfigu
 ## Fix-Skript
 In Ansible: neue Rolle `restic_backup` (im Playbook `ollama-pc.yml`, Tag `restic-backup`). Sie ist **aus**, bis `restic_backup_enabled: true`, `restic_backup_repository` und `restic_backup_password` (als `!vault`-Wert) gesetzt sind. Das Skript unten bleibt als Alternative ohne Ansible.
 
-[`scripts/incident-fixes/INC-009-restic-user-backup.sh`](https://github.com/pkr-lab/capulus-core/blob/main/scripts/incident-scripts/incident-fixes/INC-009-restic-user-backup.sh) – richtet ein tägliches `restic backup ~/` (systemd-User-Timer) und eine wöchentliche Aufbewahrung plus `restic check` ein. **Ziel und Passwort bestimmst du** (Opt-in im Runner):
+`scripts/incident-fixes/INC-009-restic-user-backup.sh` – richtet ein tägliches `restic backup ~/` (systemd-User-Timer) und eine wöchentliche Aufbewahrung plus `restic check` ein. **Ziel und Passwort bestimmst du** (Opt-in im Runner):
 ```
 RESTIC_REPOSITORY=/media/pke/BACKUP/restic RESTIC_PASSWORD_FILE=$HOME/.config/restic/password \
   bash scripts/incident-fixes/INC-009-restic-user-backup.sh --dry-run

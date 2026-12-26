@@ -138,8 +138,8 @@ Eine freie Mitteilung auf den iPads läuft über ntfy ([00003_Automatisierung, W
    ```
    Das Passwort in den Passwortmanager legen. `publisher` darf schon auf `Home-Lab*` schreiben, dafür ist nichts weiter nötig. Zugangsdaten und Rotation allgemein: [02014_Ntfy](../../02300_Benachrichtigung/02301_Ntfy/index.md#authentifizierung-und-zugangsdaten).
 2. Auf jedem iPad die App **ntfy** aus dem App Store installieren.
-3. In der App: Einstellungen → Benutzer verwalten → Benutzer `ipad` mit dem Passwort für `https://ntfy-tech.pke-lab.de` hinzufügen.
-4. Thema abonnieren: Server `https://ntfy-tech.pke-lab.de`, Thema `Home-Lab-iPad`. Mitteilungen für die App erlauben.
+3. In der App: Einstellungen → Benutzer verwalten → Benutzer `ipad` mit dem Passwort für `https://ntfy-tech.pkr-lab.de` hinzufügen.
+4. Thema abonnieren: Server `https://ntfy-tech.pkr-lab.de`, Thema `Home-Lab-iPad`. Mitteilungen für die App erlauben.
 5. Mitteilungen testen: Formular `https://n8n.prod.homeserver/form/mdm-auftrag`, Feld Push-Nachricht.
 
 Die App muss auf dem iPad installiert und das Thema abonniert sein, damit eine Mitteilung ankommt. Eine Verteilung der App per MDM ist nicht eingerichtet (sie bräuchte Lizenzen über Apple Business).
@@ -329,7 +329,7 @@ Die CA ist 20 Jahre gültig, die Geräte-Identitätszertifikate 10 Jahre (`scep.
 | Symptom | Ursache und Abhilfe |
 |---|---|
 | iPad zeigt nach der Einrichtung keine Fernverwaltung | Seriennummer nicht in Apple Business dem Server `Capulus MDM` zugeordnet, oder kein DEP-Profil zugewiesen. Prüfen: `kubectl -n mdm logs deploy/mdm-depsyncer`, Workflow 5, `POST /proxy/capulus/devices` |
-| iPad meldet „Remote Management konnte nicht geladen werden“ | `curl -i https://mdm-prod.pke-lab.de/mdm/enroll` prüfen (200 und `application/x-apple-aspen-config`). `kubectl -n mdm logs deploy/mdm-enroll` |
+| iPad meldet „Remote Management konnte nicht geladen werden“ | `curl -i https://mdm-prod.pkr-lab.de/mdm/enroll` prüfen (200 und `application/x-apple-aspen-config`). `kubectl -n mdm logs deploy/mdm-enroll` |
 | SCEP-Fehler beim Enrollment | `kubectl -n mdm logs deploy/mdm-scep`. Challenge im Profil stimmt nicht mehr (nach Rotation Profil neu versiegeln), CA-Pfad `scep.caPem` |
 | Gerät meldet sich bei `/mdm`, NanoMDM lehnt ab | `kubectl -n mdm logs deploy/mdm-nanomdm`. Zertifikat nicht von der SCEP-CA (CA getauscht, Gerät muss neu enrollen) oder fehlender `Mdm-Signature`-Header (Cloudflare reicht ihn normalerweise durch, [0900d_Mdm](../../../09000_Hintergruende/0900d_Mdm.md#authentifizierung-der-geräte-hinter-cloudflare)) |
 | Push-Fehler `MissingProviderToken` oder 403 | Kein oder falsches Push-Zertifikat in NanoMDM. Formular erneut ausführen, `select topic from push_certs` |

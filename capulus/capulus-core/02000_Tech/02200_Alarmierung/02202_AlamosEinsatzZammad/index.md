@@ -76,7 +76,7 @@ ALAMOS AMweb (Cloud-Dienst)
    │  (AMweb-Seiteneinstellung ODER "Allgemeine Webhooks" im Alamos-Admin)
    │  Ziel-URL MUSS dort eingetragen sein, siehe Einrichtung Schritt 4-5
    ▼
-https://alamos-relay-prod.pke-lab.de/relay/<TOKEN>
+https://alamos-relay-prod.pkr-lab.de/relay/<TOKEN>
    │  alamos-relay (öffentlich erreichbarer Proxy, siehe 300i0) —
    │  Server-zu-Server-Forward, kein Browser/PNA mehr im Spiel
    ▼
@@ -179,7 +179,7 @@ Sekunden eintreffen, nicht nach einem Neustart).
 3. Workflow in n8n **aktivieren** (Import allein reicht nicht).
 4. [alamos-relay](../02203_AlamosRelay/index.md) ausrollen (eigener Chart, eigenes
    Token) und die öffentliche Relay-URL zusammensetzen:
-   `https://alamos-relay-prod.pke-lab.de/relay/<TOKEN>` — **nicht** mehr
+   `https://alamos-relay-prod.pkr-lab.de/relay/<TOKEN>` — **nicht** mehr
    `http://n8n.prod.homeserver/webhook/alamos-einsatz` direkt, siehe
    [Architektur](#architektur) oben.
 5. **Im Alamos-Account** (mit eurem bestehenden Login) — **dieser Schritt

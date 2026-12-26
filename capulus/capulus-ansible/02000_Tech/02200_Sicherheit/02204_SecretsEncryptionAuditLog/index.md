@@ -21,7 +21,7 @@ Dienst), zwei kontrollierte Neustarts, `rotate-keys` bis
   selbst wieder `Healthy` — ArgoCDs Health-Check konnte den API-Server für
   den Moment des Neustarts nicht erreichen, kein echter Fehler).
 - HTTP-Stichproben lokal (`*.homeserver`) und extern über den
-  Cloudflare-Tunnel (`*.pke-lab.de`) erfolgreich, `cloudflared`-Logs
+  Cloudflare-Tunnel (`*.pkr-lab.de`) erfolgreich, `cloudflared`-Logs
   sauber.
 
 ---
@@ -210,7 +210,7 @@ kubectl get applications -n argocd -o custom-columns='NAME:.metadata.name,SYNC:.
 ```
 
 Plus Stichproben lokal (`*.homeserver`) **und** extern über den
-Cloudflare-Tunnel (`*.pke-lab.de`) — gleiche Disziplin wie nach dem
+Cloudflare-Tunnel (`*.pkr-lab.de`) — gleiche Disziplin wie nach dem
 NetworkPolicy-Rollout (Phase 3), da ein API-Server-Neustart theoretisch
 auch Traefik/ArgoCD-Reconciliation kurz stören könnte.
 

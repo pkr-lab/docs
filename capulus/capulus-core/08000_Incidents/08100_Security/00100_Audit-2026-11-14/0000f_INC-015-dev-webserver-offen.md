@@ -28,7 +28,7 @@ Jeder, der Port 8000 erreicht, kann das gesamte Projektverzeichnis samt Git-Hist
 3. Statisches Build-Verzeichnis ausliefern, nicht das Repo-Wurzelverzeichnis: `python3 -m http.server -d dist --bind 127.0.0.1 8000`.
 
 ## Fix-Skript
-[`scripts/incident-fixes/INC-015-dev-webserver-stoppen.sh`](https://github.com/pkr-lab/capulus-core/blob/main/scripts/incident-scripts/incident-fixes/INC-015-dev-webserver-stoppen.sh) – beendet `python3 -m http.server 8000` unter deinem Benutzer, **nur wenn er auf allen Schnittstellen lauscht**, und sichert Verzeichnis und Kommandozeile. Es ist Opt-in im Runner, weil es einen Prozess beendet, den du eventuell gerade nutzt.
+`scripts/incident-fixes/INC-015-dev-webserver-stoppen.sh` – beendet `python3 -m http.server 8000` unter deinem Benutzer, **nur wenn er auf allen Schnittstellen lauscht**, und sichert Verzeichnis und Kommandozeile. Es ist Opt-in im Runner, weil es einen Prozess beendet, den du eventuell gerade nutzt.
 
 ## Rollback
 Neustart nur lokal: `cd <Verzeichnis aus ~/.incident-backups/INC-015-*/process.txt> && python3 -m http.server 8000 --bind 127.0.0.1`.

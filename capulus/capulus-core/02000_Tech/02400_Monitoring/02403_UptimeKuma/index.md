@@ -1,6 +1,6 @@
 # Uptime Kuma — Status-Seite und Service-Alerting
 
-> **Cluster:** TECH · Ordner `argocd/apps/tech/uptime-kuma/` · URL `https://uptime-kuma.prod.homeserver` und `https://status-prod.pke-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
+> **Cluster:** TECH · Ordner `argocd/apps/tech/uptime-kuma/` · URL `https://uptime-kuma.prod.homeserver` und `https://status-prod.pkr-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
 
 Uptime Kuma ist eine schlanke, selbst gehostete Status-Seite. Sie prüft
 regelmäßig ob Dienste erreichbar sind und schickt Alerts bei Ausfällen —
@@ -66,10 +66,10 @@ anlegen (erscheint beim ersten Besuch automatisch).
 ## Öffentliche Status-Page
 
 `argocd/apps/tech/uptime-kuma/values.yaml` legt zusätzlich zum
-internen Host einen externen Ingress-Host an (`status-prod.pke-lab.de` —
+internen Host einen externen Ingress-Host an (`status-prod.pkr-lab.de` —
 bewusst ohne "uptime-kuma" im Namen, damit die eingesetzte Software nicht
 schon aus der URL erkennbar ist), erreichbar über die bestehende
-`*.pke-lab.de`-Wildcard-Route von cloudflared — kein Änderung an
+`*.pkr-lab.de`-Wildcard-Route von cloudflared — kein Änderung an
 cloudflared nötig, siehe [capulus-core/05000_Netzwerk/05009_CloudflareDeploy.md](../../../05000_Netzwerk/05009_CloudflareDeploy.md#neuen-dienst-freigeben).
 
 Die eigentliche Status-Page ist ein manueller Einmal-Schritt in der
@@ -79,20 +79,20 @@ Kuma-UI (nicht Teil von Git/Helm):
 2. Nur die Monitore hinzufügen, die öffentlich sichtbar sein sollen (keine
    internen IPs/Ports, keine Klarnamen sensibler interner Dienste)
 3. Slug vergeben, z. B. `homelab` → Page liegt dann unter
-   `https://status-prod.pke-lab.de/status/homelab`
+   `https://status-prod.pkr-lab.de/status/homelab`
 4. Die "Updates"-Seite auf edv-kretzer.de fragt ausschließlich die
    Status-Page-JSON-API (`/api/status-page/<slug>` +
    `/api/status-page/heartbeat/<slug>`) per Hintergrund-Request ab und
    rendert die Daten im eigenen Design nach — es gibt dort **weder einen
-   Link noch ein iframe**, das direkt auf `status-prod.pke-lab.de` zeigt.
+   Link noch ein iframe**, das direkt auf `status-prod.pkr-lab.de` zeigt.
    Nutzer sehen nur die Zusammenfassung, nicht den echten Hostnamen.
 
-**Stand 2026-10-19:** Die Status-Page `homelab` existiert (Titel „Home-Lab“, Gruppe „Services“ mit n8n, Wiki, Immich). Prüfen: `curl https://status-prod.pke-lab.de/api/status-page/homelab` liefert JSON.
+**Stand 2026-10-19:** Die Status-Page `homelab` existiert (Titel „Home-Lab“, Gruppe „Services“ mit n8n, Wiki, Immich). Prüfen: `curl https://status-prod.pkr-lab.de/api/status-page/homelab` liefert JSON.
 
 **CORS:** Uptime Kuma sendet keine `Access-Control-Allow-Origin`-Header, ein Browser auf `edv-kretzer.de` darf die Antwort ohne sie nicht lesen. Das Chart legt deshalb die Traefik-Middleware `uptime-kuma-cors` an (`templates/middleware-cors.yaml`) und hängt sie per Annotation an den öffentlichen Ingress. Erlaubt sind GET, HEAD und OPTIONS für die Ursprünge aus `ingressPublic.corsOrigins` (`https://www.edv-kretzer.de`, `https://edv-kretzer.de`), ohne Zugangsdaten. Prüfen:
 
 ```bash
-curl -s -D - -o /dev/null -H "Origin: https://www.edv-kretzer.de" https://status-prod.pke-lab.de/api/status-page/homelab | grep -i access-control
+curl -s -D - -o /dev/null -H "Origin: https://www.edv-kretzer.de" https://status-prod.pkr-lab.de/api/status-page/homelab | grep -i access-control
 ```
 
 Die Middleware gilt für den ganzen Host, also auch für `/dashboard`. Dort schützt weiter der Login, CORS ersetzt keine Anmeldung.
@@ -111,7 +111,7 @@ Die Middleware gilt für den ganzen Host, also auch für `/dashboard`. Dort sch�
 
 Der interne Host (`uptime-kuma.prod.homeserver`) steht nicht mehr hinter
 Authentik-SSO (im Oktober 2026 entfernt), es gilt nur der eigene Login von
-Uptime Kuma. Der externe Status-Host (`status-prod.pke-lab.de`) war nie
+Uptime Kuma. Der externe Status-Host (`status-prod.pkr-lab.de`) war nie
 betroffen. Der frühere Bypass-Host `https://uptime-kuma-native.prod.homeserver`
 zeigt weiterhin auf dieselbe App.
 
@@ -132,7 +132,7 @@ zeigt weiterhin auf dieselbe App.
 kubectl -n uptime-kuma get pods,pvc,ingress
 kubectl -n uptime-kuma logs deploy/uptime-kuma --tail=100
 kubectl -n uptime-kuma get middleware uptime-kuma-cors -o yaml
-curl -sI -H 'Origin: https://www.edv-kretzer.de' https://status-prod.pke-lab.de/api/status-page/homelab | grep -i access-control
+curl -sI -H 'Origin: https://www.edv-kretzer.de' https://status-prod.pkr-lab.de/api/status-page/homelab | grep -i access-control
 ```
 
 | Symptom | Ursache | Lösung |

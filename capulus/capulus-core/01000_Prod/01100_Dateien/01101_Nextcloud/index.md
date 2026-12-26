@@ -1,6 +1,6 @@
 # Nextcloud
 
-> **Cluster:** PROD · Ordner `argocd/apps/prod/nextcloud/` · URL `https://nextcloud.prod.homeserver` und `https://nextcloud-prod.pke-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den PROD-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
+> **Cluster:** PROD · Ordner `argocd/apps/prod/nextcloud/` · URL `https://nextcloud.prod.homeserver` und `https://nextcloud-prod.pkr-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den PROD-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
 
 [Nextcloud](https://nextcloud.com) ist eine selbst gehostete
 Datei-Sync-, Kalender- und Kontakte-Plattform (Google-Drive-/-Workspace-
@@ -44,7 +44,7 @@ von der App-Installation wachsen können.
 - `kubeseal` CLI ist lokal installiert
 - `kubectl` ist mit dem Cluster verbunden
 - (Optional, für externen Zugriff) `argocd/apps/tech/cloudflared/` ist bereits
-  deployt — die Ingress-Regel für `nextcloud.pke-lab.de` ist schon
+  deployt — die Ingress-Regel für `nextcloud.pkr-lab.de` ist schon
   eingetragen (siehe [capulus-core/05000_Netzwerk/05009_CloudflareDeploy.md](../../../05000_Netzwerk/05009_CloudflareDeploy.md))
 
 ---
@@ -123,16 +123,16 @@ und [capulus-core/05000_Netzwerk/05001_DnsArchitecture.md](../../../05000_Netzwe
 
 ## Externe Erreichbarkeit (Cloudflare Tunnel)
 
-`nextcloud-prod.pke-lab.de` ist bereits in
+`nextcloud-prod.pkr-lab.de` ist bereits in
 `argocd/apps/tech/cloudflared/values.yaml` eingetragen (zeigt auf den
 internen `nextcloud.nextcloud.svc.cluster.local:80`-Service). Für
 Mobile-/Desktop-Sync-Clients außerhalb von LAN/Tailscale:
 
-- **Desktop-Client / Mobile-App**: Server-URL `https://nextcloud-prod.pke-lab.de`
+- **Desktop-Client / Mobile-App**: Server-URL `https://nextcloud-prod.pkr-lab.de`
 - Intern (LAN/Tailscale) funktioniert weiterhin `https://nextcloud.prod.homeserver`
 
 `trustedDomains` in `values.yaml` enthält bereits beide Hostnamen
-(`nextcloud.prod.homeserver nextcloud-prod.pke-lab.de`) — ohne diesen
+(`nextcloud.prod.homeserver nextcloud-prod.pkr-lab.de`) — ohne diesen
 Eintrag weist Nextcloud Requests mit "Access through untrusted domain" ab.
 **Achtung:** Das greift nur bei der Erstinstallation (siehe
 Troubleshooting-Abschnitt unten) — ändert sich der Hostname später (z. B.
@@ -146,7 +146,7 @@ dem Host, über den man gerade eingeloggt ist — meldet man sich intern über
 `nextcloud.prod.homeserver` an, sind erzeugte Links nur im LAN/Tailscale
 aufrufbar und lassen sich nicht nach außen teilen. `overwriteHost` /
 `overwriteProtocol` / `overwriteCliUrl` in `values.yaml` erzwingen deshalb
-`https://nextcloud-prod.pke-lab.de` als Basis für **alle** generierten
+`https://nextcloud-prod.pkr-lab.de` als Basis für **alle** generierten
 URLs, unabhängig vom Zugriffs-Host — gesetzt über denselben Repair-`Job`
 wie `trusted_domains` (siehe `templates/nextcloud-fix-config-job.yaml`,
 Troubleshooting-Abschnitt unten). Die interne Erreichbarkeit über

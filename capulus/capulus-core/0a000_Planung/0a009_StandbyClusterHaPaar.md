@@ -41,11 +41,11 @@ ArgoCD-Instanz als Vorbild), [06005_SecretsRotation](../06000_Sicherheit/06005_S
 
 | Dienst | Heute (TECH) | Daten | Externer Host |
 |---|---|---|---|
-| Vaultwarden | [values.yaml](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/vaultwarden/values.yaml) | SQLite auf `local-path` (2 Gi). Nachtbackup 01:30 per [CronJob](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/vaultwarden/templates/backup-cronjob.yaml) auf eine NAS-PVC. | `vault-tech.pke-lab.de` |
+| Vaultwarden | [values.yaml](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/vaultwarden/values.yaml) | SQLite auf `local-path` (2 Gi). Nachtbackup 01:30 per [CronJob](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/vaultwarden/templates/backup-cronjob.yaml) auf eine NAS-PVC. | `vault-tech.pkr-lab.de` |
 | n8n | [values.yaml](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/n8n/values.yaml), Custom-Image | SQLite auf **NFS** (`nas`, 5 Gi). `N8N_ENCRYPTION_KEY` ist nicht gesetzt, der Schlüssel liegt zufällig generiert in `/home/node/.n8n/config`. Zwei NFS-Volumes für Xibo. | keiner (nur `n8n.prod.homeserver`) |
-| ntfy | [values.yaml](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/ntfy/values.yaml) | SQLite (`cache.db`, `auth.db`) auf `local-path` (1 Gi). `upstream-base-url: https://ntfy.sh` für iOS-Push. | `ntfy-tech.pke-lab.de` |
+| ntfy | [values.yaml](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/ntfy/values.yaml) | SQLite (`cache.db`, `auth.db`) auf `local-path` (1 Gi). `upstream-base-url: https://ntfy.sh` für iOS-Push. | `ntfy-tech.pkr-lab.de` |
 | Gotify | `argocd/apps/tech/gotify/values.yaml` (entfernt) | SQLite auf `local-path` (1 Gi) | keiner (nur `gotify.tech.homeserver`, `gotify-api.tech.homeserver`) |
-| cloudflared | [values.yaml](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/cloudflared/values.yaml), zwei Tunnel: `homeserver` (TECH), `homeserver-prod` (PROD). Wildcard `*.pke-lab.de` → Traefik. | Credentials als SealedSecret | — |
+| cloudflared | [values.yaml](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/cloudflared/values.yaml), zwei Tunnel: `homeserver` (TECH), `homeserver-prod` (PROD). Wildcard `*.pkr-lab.de` → Traefik. | Credentials als SealedSecret | — |
 | Tailscale | Host-Ebene per [Ansible-Rolle](https://github.com/pkr-lab/capulus-ansible/blob/main/roles/tailscale/tasks/main.yml), Tags `tag:tech-node`, `tag:prod-node`, `tag:entw-node`. Split-DNS nur für `*.homeserver`. | Auth-Key als Ansible-Vault-Wert | — |
 
 Weitere Randbedingungen, die den Plan prägen:
@@ -54,7 +54,7 @@ Weitere Randbedingungen, die den Plan prägen:
   Uptime Kuma, Zammad. Fällt der Primary aus, schweigt alles. Der Standby braucht einen
   eigenen Alarmweg.
 - **Interne Namen (`*.homeserver`) löst Pi-hole/dnsmasq auf dem Primary auf** und sind im
-  Ausfall nicht verfügbar. Für eine Übernahme taugen nur Hostnamen unter `pke-lab.de`
+  Ausfall nicht verfügbar. Für eine Übernahme taugen nur Hostnamen unter `pkr-lab.de`
   (Cloudflare).
 - **SealedSecrets sind pro Cluster verschlüsselt** (aktuell 25 Dateien, 18 TECH und 7
   PROD). Der Standby braucht eigene Ciphertexte, Vorbild ist
@@ -104,7 +104,7 @@ Grundsätze:
 2. **Der Standby ist autark.** Er hängt nur von GitHub (Repo, ghcr), Cloudflare, Tailscale
    und Healthchecks ab, nie vom Primary: eigenes ArgoCD, eigene Sealed-Secrets-Schlüssel,
    eigener Alarmweg, eigene DNS-Auflösung.
-3. **Der Zustand ist ein DNS-Eintrag.** Der TXT-Record `_active.pke-lab.de` (`primary` oder
+3. **Der Zustand ist ein DNS-Eintrag.** Der TXT-Record `_active.pkr-lab.de` (`primary` oder
    `standby`) ist Lease und einzige Wahrheit. Jede Seite startet die zustandsbehafteten
    Dienste nur, wenn dort ihr eigener Name steht.
 4. **Fencing vor Übernahme.** Der Primary stoppt sich selbst, wenn er die Lease nicht
@@ -185,7 +185,7 @@ Takt auf 5 Minuten verkürzen (die Last ist gering, die DB klein).
 
 ### Zustand und Lease
 
-`_active.pke-lab.de` (TXT, TTL 60 s) enthält `primary` oder `standby`. Gelesen wird es
+`_active.pkr-lab.de` (TXT, TTL 60 s) enthält `primary` oder `standby`. Gelesen wird es
 öffentlich per DNS-over-HTTPS (zwei unabhängige Resolver), **geschrieben nur vom
 Standby-Watchdog** mit dem Cloudflare-Token. Startwert ist `primary`.
 
@@ -200,7 +200,7 @@ Primary aus Git oder einem versehentlichen Hochskalieren ein zweites aktives Sys
 |---|---|---|
 | S0 | Selbsttest des Standby | Cloudflare-API (`tokens/verify`), Tailscale `Running` oder die Healthchecks-API nicht erreichbar sind. Dann gibt es **kein Urteil**. |
 | S1 | Tailnet-Pfad | `GET https://<primary-tailnet>/alive` mit Host-Header `vault.tech.homeserver` scheitert (Node oder App weg) |
-| S2 | Öffentlicher Pfad | `https://vault-tech.pke-lab.de/alive` liefert nicht 200. Das ist der Weg der Nutzer: Tunnel, Cloudflare, Traefik, App. Nur gültig solange `_active=primary`. |
+| S2 | Öffentlicher Pfad | `https://vault-tech.pkr-lab.de/alive` liefert nicht 200. Das ist der Weg der Nutzer: Tunnel, Cloudflare, Traefik, App. Nur gültig solange `_active=primary`. |
 | S3 | Herzschlag des Primary | letzter Ping bei Healthchecks älter als 300 s. Der Primary pingt nur, wenn Vaultwarden `/alive` liefert **und** `_active=primary` bestätigt ist. |
 
 **Übernahme-Regel:** S0 in Ordnung **und** S1, S2 und S3 gleichzeitig „down“ für
@@ -306,9 +306,9 @@ um 03:00 Uhr) ist als [Phase 6](#phasen-und-abnahme) vorgesehen.
 
 | Dienst | Host beim Primary | Beim Standby |
 |---|---|---|
-| Vaultwarden | `vault-tech.pke-lab.de` | DNS-Umschaltung, identische `DOMAIN` (WebAuthn-Origin), Clients merken nichts |
-| ntfy | `ntfy-tech.pke-lab.de` | DNS-Umschaltung, identische `base-url`, damit der iOS-Push über `ntfy.sh` weiter passt |
-| Gotify | nur intern | **neuer externer Host `gotify-tech.pke-lab.de`**, sonst kein nahtloser Wechsel möglich (`*.tech.homeserver` löst nur der Primary-Pi-hole auf). Gotify hat eine eigene Anmeldung, die Cloudflare-Access-Option aus [05008_CloudflareTunnel](../05000_Netzwerk/05008_CloudflareTunnel.md) bleibt möglich. |
+| Vaultwarden | `vault-tech.pkr-lab.de` | DNS-Umschaltung, identische `DOMAIN` (WebAuthn-Origin), Clients merken nichts |
+| ntfy | `ntfy-tech.pkr-lab.de` | DNS-Umschaltung, identische `base-url`, damit der iOS-Push über `ntfy.sh` weiter passt |
+| Gotify | nur intern | **neuer externer Host `gotify-tech.pkr-lab.de`**, sonst kein nahtloser Wechsel möglich (`*.tech.homeserver` löst nur der Primary-Pi-hole auf). Gotify hat eine eigene Anmeldung, die Cloudflare-Access-Option aus [05008_CloudflareTunnel](../05000_Netzwerk/05008_CloudflareTunnel.md) bleibt möglich. |
 | n8n | nur intern | kein externer Host nötig. Im Ausfall per Tailscale erreichbar (NodePort auf dem Standby, nur für Admin-Geräte per ACL). |
 
 Der Tunnel `standby` bekommt nur diese Hostnamen als Ingress-Regeln, alles andere liefert
@@ -419,7 +419,7 @@ Eine Datei `ops/token-register.yaml` im Repo, **ohne Werte**. Ein Eintrag je Tok
     runbook: capulus-core/06000_Sicherheit/06005_SecretsRotation.md
     overlap: true
   owner: peter
-  blast_radius: "DNS-Umschaltung, TXT _active, CNAMEs in pke-lab.de"
+  blast_radius: "DNS-Umschaltung, TXT _active, CNAMEs in pkr-lab.de"
 ```
 
 Ein CI-Check `scripts/check-token-register.py` (läuft im vorhandenen
@@ -464,7 +464,7 @@ Vier Regeln:
 
 | Token | Ablage | Ablauf | Strategie |
 |---|---|---|---|
-| Cloudflare-API-Token `dns-failover` | Standby-Host (Ansible-Vault) | frei wählbar, **180 Tage setzen** | nur `Zone:DNS:Edit` auf `pke-lab.de`, optional IP-Filter auf den Standby. Rotation über „Roll“ im Dashboard oder per API, dann `make standby`. |
+| Cloudflare-API-Token `dns-failover` | Standby-Host (Ansible-Vault) | frei wählbar, **180 Tage setzen** | nur `Zone:DNS:Edit` auf `pkr-lab.de`, optional IP-Filter auf den Standby. Rotation über „Roll“ im Dashboard oder per API, dann `make standby`. |
 | Cloudflare-Tunnel-Credentials (3×: `homeserver`, `homeserver-prod`, `standby`) | SealedSecret je Cluster | keiner | jährlich oder bei Verdacht nach [05009_CloudflareDeploy](../05000_Netzwerk/05009_CloudflareDeploy.md#credentials-rotieren). Beim `standby`-Tunnel wird der neue Tunnel parallel aufgebaut. |
 | Tailscale-Auth-Key / OAuth-Client (Ansible, GitHub `TAILSCALE_AUTHKEY`) | Ansible-Vault, GitHub-Secret | Auth-Key max. 90 Tage | auf OAuth-Client mit Tags umstellen, Kurzzeit-Key nur beim Beitritt |
 | Tailscale-Node-Keys | im Tailnet | 180 Tage bei Nutzergeräten, getaggt: aus | alle Server getaggt und Expiry deaktiviert, wird von `token-watch` geprüft |
@@ -508,7 +508,7 @@ Passwort-Manager, wird bei der Umsetzung entsprechend korrigiert.
 | Charts unter `tech/` | Wert `replication` (CronJob-Push, Gate auf `_active`), Wert `activeGate` (initContainer), NetworkPolicy für den Push-Egress, neuer externer Host für Gotify, n8n: `N8N_ENCRYPTION_KEY` aus SealedSecret. |
 | Skripte | `scripts/reseal-for-standby.sh`, `scripts/check-token-register.py`, `standby-ctl` (Failback, Status, Dry-Run). |
 | GitHub | `.github/workflows/token-watch.yml`, `ops/token-register.yaml`, Anpassung des CI-Checks. |
-| Cloudflare / Tailscale | Tunnel `standby`, TXT `_active.pke-lab.de`, API-Token, ACL-Grants und `tag:standby-node`. |
+| Cloudflare / Tailscale | Tunnel `standby`, TXT `_active.pkr-lab.de`, API-Token, ACL-Grants und `tag:standby-node`. |
 | Doku | nach Umsetzung: Ist-Zustand-Docs, [06005_SecretsRotation](../06000_Sicherheit/06005_SecretsRotation.md) auf das Register umstellen, [05002_Tailscale](../05000_Netzwerk/05002_Tailscale.md) und [05008_CloudflareTunnel](../05000_Netzwerk/05008_CloudflareTunnel.md) ergänzen. |
 
 ---
@@ -532,7 +532,7 @@ Passwort-Manager, wird bei der Umsetzung entsprechend korrigiert.
 | Primary-Tunnel trennen (nur S2 down) | keine Übernahme, Alarm |
 | Standby verliert Internet | **keine** Übernahme (S0 schlägt fehl), Alarm über Healthchecks |
 | Primary verliert Internet, läuft weiter | nach 3 Minuten stoppt Vaultwarden dort selbst, nach 8 Minuten übernimmt der Standby, nach Rückkehr bleibt der Primary gestoppt |
-| Homeserver ausschalten | Übernahme nach ca. 8 Minuten, RTO ≤ 12 Minuten, Vaultwarden-Login über `vault-tech.pke-lab.de` möglich, Daten ≤ 15 Minuten alt |
+| Homeserver ausschalten | Übernahme nach ca. 8 Minuten, RTO ≤ 12 Minuten, Vaultwarden-Login über `vault-tech.pkr-lab.de` möglich, Daten ≤ 15 Minuten alt |
 | Primary kommt nach Übernahme zurück | bleibt gestoppt (Gate), Standby bleibt aktiv, Failback nur über `standby-ctl` |
 | Kaputte oder fehlende neueste Replik | Rückfall auf die nächstältere Generation, Warnung |
 | Cloudflare-Token abgelaufen (simuliert) | Selbsttest S0 schlägt an, Warnung schon Wochen vorher, **keine** Übernahme mit ungültigem Token |
@@ -565,7 +565,7 @@ Passwort-Manager, wird bei der Umsetzung entsprechend korrigiert.
 
 ## Offene Punkte
 
-1. **Gotify extern:** Bestätigung, dass `gotify-tech.pke-lab.de` angelegt werden darf (Alternative:
+1. **Gotify extern:** Bestätigung, dass `gotify-tech.pkr-lab.de` angelegt werden darf (Alternative:
    Gotify nur über Tailscale-IP des Standby erreichbar, dann ohne nahtlose Übernahme).
 2. **Failback:** manuell per `standby-ctl` (Standard) oder in Phase 6 automatisch.
 3. **Herzschlag-Dienst:** Healthchecks.io (gehostet) ist der Vorschlag. Ersetzbar durch

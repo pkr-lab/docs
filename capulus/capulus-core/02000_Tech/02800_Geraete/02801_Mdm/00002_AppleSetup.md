@@ -59,7 +59,7 @@ Das Skript liest das Topic (`com.apple.mgmt.External.…`) aus dem Zertifikat, s
 
 Prüfen von außen:
 ```bash
-curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://mdm-prod.pke-lab.de/mdm/enroll
+curl -s -o /dev/null -w '%{http_code} %{content_type}\n' https://mdm-prod.pkr-lab.de/mdm/enroll
 ```
 Erwartet: `200 application/x-apple-aspen-config`.
 
@@ -136,6 +136,6 @@ Diesen Test führst du selbst durch. Er prüft die gesamte Kette: Apple Business
 8. Text ändern: Formular `https://n8n.prod.homeserver/form/mdm-lockscreen`. Nach wenigen Sekunden zeigt das iPad den neuen Text.
 9. Wiederholter Check-in (iPad kurz aus- und einschalten) darf **kein** zweites Profil senden: `automation.device_profile` bleibt bei `version = 1` bzw. der aktuellen Version, in der ntfy-App kommt keine Meldung.
 
-Vorher einmal prüfen, ob Cloudflare für die MDM-Pfade nichts blockt (WAF-Regel „Skip“ für `mdm-prod.pke-lab.de` auf `/mdm`, `/mdm/enroll`, `/scep`, Begründung und Hinweise: [0900d_Mdm](../../../09000_Hintergruende/0900d_Mdm.md#authentifizierung-der-geräte-hinter-cloudflare)). Während des Tests Cloudflare → Sicherheit → Ereignisse beobachten.
+Vorher einmal prüfen, ob Cloudflare für die MDM-Pfade nichts blockt (WAF-Regel „Skip“ für `mdm-prod.pkr-lab.de` auf `/mdm`, `/mdm/enroll`, `/scep`, Begründung und Hinweise: [0900d_Mdm](../../../09000_Hintergruende/0900d_Mdm.md#authentifizierung-der-geräte-hinter-cloudflare)). Während des Tests Cloudflare → Sicherheit → Ereignisse beobachten.
 
 Wenn etwas hängt: [00004_Betrieb, Troubleshooting](00004_Betrieb.md#troubleshooting). Offen bis zu diesem ersten echten Test ist, ob Apple das unsignierte Enrollment-Profil beim DEP-Abruf akzeptiert und ob die Authentifizierung über den `Mdm-Signature`-Header durch den Cloudflare-Tunnel hindurch funktioniert (Begründung: [0900d_Mdm](../../../09000_Hintergruende/0900d_Mdm.md)).

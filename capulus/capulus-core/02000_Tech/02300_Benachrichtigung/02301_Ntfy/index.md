@@ -1,6 +1,6 @@
 # ntfy — Self-hosted Push-Notifications mit iOS-Support
 
-> **Cluster:** TECH · Ordner `argocd/apps/tech/ntfy/` · URL `https://ntfy.tech.homeserver` und `https://ntfy-tech.pke-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
+> **Cluster:** TECH · Ordner `argocd/apps/tech/ntfy/` · URL `https://ntfy.tech.homeserver` und `https://ntfy-tech.pkr-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den TECH-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
 
 ntfy ist ein einfacher, selbst gehosteter Pub/Sub-Notification-Dienst. Er unterstützt **echte iOS-Push-Nachrichten** über Apple Push Notification Service (APNs), indem es Nachrichten über das ntfy.sh-Relay weiterleitet.
 
@@ -12,7 +12,7 @@ ntfy ist ein einfacher, selbst gehosteter Pub/Sub-Notification-Dienst. Er unters
 Alertmanager / beliebiger curl-Sender
         │
         ▼
-ntfy-Server (https://ntfy-tech.pke-lab.de / https://ntfy.tech.homeserver)
+ntfy-Server (https://ntfy-tech.pkr-lab.de / https://ntfy.tech.homeserver)
         │
         ├── Android-App (direkt via WebSocket)
         │
@@ -43,14 +43,14 @@ argocd/apps/tech/ntfy/
 URL nach dem Deployment (Domain-Tier `tech`, siehe
 [capulus-core/05000_Netzwerk/05006_DomainTiers.md](../../../05000_Netzwerk/05006_DomainTiers.md)):
 - Intern (LAN/Tailscale): **https://ntfy.tech.homeserver**
-- Extern (Cloudflare-Tunnel): **https://ntfy-tech.pke-lab.de**
+- Extern (Cloudflare-Tunnel): **https://ntfy-tech.pkr-lab.de**
 
 ---
 
 ## `base-url` — Pflicht für iOS-Push-Inhalte
 
 `config.base-url` (in `argocd/apps/tech/ntfy/values.yaml`) muss auf den
-**extern erreichbaren HTTPS-Host** (`https://ntfy-tech.pke-lab.de`) zeigen,
+**extern erreichbaren HTTPS-Host** (`https://ntfy-tech.pkr-lab.de`) zeigen,
 nicht auf den internen `.tech.homeserver`-Host.
 
 Grund: ntfy.sh liefert dem iPhone per APNs nur einen stillen "Wach
@@ -65,7 +65,7 @@ Zeigt `base-url` auf einen LAN-only-Hostnamen oder auf `http://` statt
 Push-Benachrichtigung kommt zwar an (Sperrbildschirm zeigt einen
 Platzhalter), aber ohne Inhalt, und die Nachricht taucht auch beim
 Öffnen der App nicht auf. Passiert am 2026-09-15 real: `base-url` stand
-auf `http://ntfy.tech.homeserver`, obwohl `ntfy-tech.pke-lab.de` als
+auf `http://ntfy.tech.homeserver`, obwohl `ntfy-tech.pkr-lab.de` als
 öffentlicher Host bereits existierte.
 
 ---
@@ -73,7 +73,7 @@ auf `http://ntfy.tech.homeserver`, obwohl `ntfy-tech.pke-lab.de` als
 ## iOS einrichten
 
 1. **ntfy-App** aus dem [App Store](https://apps.apple.com/app/ntfy/id1625396347) installieren
-2. App öffnen → **+** → Server-URL eintragen: `https://ntfy-tech.pke-lab.de`
+2. App öffnen → **+** → Server-URL eintragen: `https://ntfy-tech.pkr-lab.de`
 3. Topic abonnieren, z.B. `Home-Lab`
 4. Benachrichtigungen in den iOS-Einstellungen für ntfy erlauben
 
@@ -85,7 +85,7 @@ auf `http://ntfy.tech.homeserver`, obwohl `ntfy-tech.pke-lab.de` als
 
 ### Einfachste Form
 ```bash
-curl -d "Hallo Welt" https://ntfy-tech.pke-lab.de/Home-Lab
+curl -d "Hallo Welt" https://ntfy-tech.pkr-lab.de/Home-Lab
 ```
 
 ### Mit Titel und Priorität
@@ -95,7 +95,7 @@ curl \
   -H "Priority: high" \
   -H "Tags: warning" \
   -d "Festplatte > 90% voll" \
-  https://ntfy-tech.pke-lab.de/Home-Lab
+  https://ntfy-tech.pkr-lab.de/Home-Lab
 ```
 
 ### Prioritäten
@@ -125,8 +125,8 @@ und der CoreDNS-Forward im Cluster matchen bereits die komplette
 `homeserver`-Zone inkl. aller Subdomains, `ntfy.tech.homeserver` löst also
 automatisch mit auf, siehe
 [capulus-core/05000_Netzwerk/05006_DomainTiers.md](../../../05000_Netzwerk/05006_DomainTiers.md).
-Der externe Host `ntfy-tech.pke-lab.de` läuft über die
-Cloudflare-Tunnel-Wildcard-Regel für `*.pke-lab.de` — ebenfalls kein
+Der externe Host `ntfy-tech.pkr-lab.de` läuft über die
+Cloudflare-Tunnel-Wildcard-Regel für `*.pkr-lab.de` — ebenfalls kein
 App-spezifischer DNS-Eintrag nötig.
 
 ---
@@ -179,15 +179,15 @@ Ist `auth.db` verloren (PVC-Verlust), sind alle Nutzer und Tokens weg und mit `d
 
 ### iOS-App und Uptime Kuma
 
-- **iOS-ntfy-App:** Einstellungen → Benutzer verwalten → Benutzer `reader` mit Passwort für `https://ntfy-tech.pke-lab.de` eintragen. Abos auf `Home-Lab`, `Home-Lab-System`, `Alarmmonitor` und die Workflow-Topics bleiben.
+- **iOS-ntfy-App:** Einstellungen → Benutzer verwalten → Benutzer `reader` mit Passwort für `https://ntfy-tech.pkr-lab.de` eintragen. Abos auf `Home-Lab`, `Home-Lab-System`, `Alarmmonitor` und die Workflow-Topics bleiben.
 - **Uptime Kuma:** Benachrichtigung „ntfy“ bearbeiten, Authentifizierung auf Benutzername und Passwort (`publisher`) stellen. Für den Test „Test“ in der Benachrichtigung drücken.
 
 ### Prüfen
 
 ```bash
-curl -s -o /dev/null -w '%{http_code}\n' -d 'audit-test' https://ntfy-tech.pke-lab.de/audit-test
-curl -s -o /dev/null -w '%{http_code}\n' 'https://ntfy-tech.pke-lab.de/Home-Lab/json?poll=1'
-curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $PUBLISHER_TOKEN" -d 'test' https://ntfy-tech.pke-lab.de/Home-Lab
+curl -s -o /dev/null -w '%{http_code}\n' -d 'audit-test' https://ntfy-tech.pkr-lab.de/audit-test
+curl -s -o /dev/null -w '%{http_code}\n' 'https://ntfy-tech.pkr-lab.de/Home-Lab/json?poll=1'
+curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $PUBLISHER_TOKEN" -d 'test' https://ntfy-tech.pkr-lab.de/Home-Lab
 ```
 Ohne Token müssen die ersten beiden `401` oder `403` liefern, mit dem Publisher-Token muss das Senden `200` ergeben. Ein Test-Alarm (`kubectl -n monitoring exec … amtool alert add`) muss bis zur iOS-App durchlaufen.
 
@@ -199,7 +199,7 @@ Wenn Nachrichten über ntfy.sh-Relay nicht im Klartext weitergeleitet werden sol
 
 ```bash
 # Lokal verschlüsseln (ntfy CLI)
-ntfy publish --password "geheim" https://ntfy-tech.pke-lab.de/Home-Lab "Meine Nachricht"
+ntfy publish --password "geheim" https://ntfy-tech.pkr-lab.de/Home-Lab "Meine Nachricht"
 ```
 
 In der iOS-App: Topic-Einstellungen → Passwort eintragen.
@@ -221,7 +221,7 @@ oben. Prüfen:
 ```bash
 kubectl -n ntfy get configmap ntfy-config -o jsonpath='{.data.server\.yml}'
 ```
-Muss `base-url: "https://ntfy-tech.pke-lab.de"` enthalten — jede andere URL
+Muss `base-url: "https://ntfy-tech.pkr-lab.de"` enthalten — jede andere URL
 (intern, http://) bricht das Nachladen der Nachricht durch die iOS-App.
 Nach einer Korrektur: `kubectl -n ntfy rollout restart deploy/ntfy`.
 

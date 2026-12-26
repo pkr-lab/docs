@@ -208,7 +208,7 @@ Die PRs ergeben sich aus dem Vergleich vorheriger Tag ... neuer Tag (`Merge pull
 | Fehler 401 oder 403 bei GitHub | PAT abgelaufen oder Rate-Limit | Credential `GitHub PAT (Status-Schalter)` erneuern ([Token-Register](../../../07000_CiCd/0700b_SkripteUndWorkflowsReferenz.md#token-register)) |
 | Ausfall-Mail kommt bei jedem Lauf | statische Daten werden nicht gespeichert (Lauf manuell gestartet) | Workflow aktivieren, nicht manuell ausführen |
 | Teams-Karte sieht aus wie früher (Text aus der Mail statt PR-Kästen) | Flow ohne Abzweig `Fertige_Karte` oder Mail ohne `[[teams-karte:` | Flow-Version prüfen, in der Mail-Quelle nach der Marke suchen |
-| Teams zeigt „Die Teams-Karte konnte nicht gepostet werden“ | Teams hat die Karte abgelehnt (zu groß, ungültiges Element) | Karte aus der Mail dekodieren und im [Adaptive Cards Designer](https://adaptivecards.io/designer/) prüfen |
+| Teams zeigt „Die Teams-Karte konnte nicht gepostet werden“ | Teams hat die Karte abgelehnt (zu groß, ungültiges Element) | Karte aus der Mail dekodieren und im [Adaptive Cards Designer](https://adaptivecards.microsoft.com/designer) prüfen |
 
 **Doku im Wiki.** Jede Release-Karte und -Mail verweist auf die Wiki-Seiten (`https://wiki-prod.pkr-lab.de/docs/…`), in denen die geänderten Teile stehen. Der Node `Mails bauen` lädt dazu bei jedem Lauf den Dateibaum von `pkr-lab/docs`, `PRs bestimmen` liefert die geänderten Dateien des Vergleichs. Zugeordnet wird nach dem Ordnernamen: `argocd/apps/<cluster>/<app>/…` und `roles/<rolle>/…` gehen auf die Seite mit gleichem Namen ohne Hex-Präfix (`isc-abzeichen-bot` → `02101_IscAbzeichenBot`), Workflow-Dateien auf die Seite, deren Name ihr Anfang ist (`isc-news-veroeffentlichen.json` → `IscNewsBot`, `mdm-*.json` → `Mdm`), sonst auf `N8n`. Bis zu drei Seiten stehen als Liste „Doku im Wiki“ in Karte und Mail, die wichtigste zusätzlich als Button `Doku`. Findet sich keine Seite (oder ist das erste Release ohne Vergleich), geht der Link auf die Startseite des Repos im Wiki. Ist GitHub nicht erreichbar, entfällt der Abschnitt, die Karte kommt trotzdem. Der Sammelrelease verweist auf `https://wiki-prod.pkr-lab.de/docs/releases/<Datum>`, die Seite gibt es erst nach dem Merge und dem nächsten Wiki-Sync.
 
@@ -1005,7 +1005,7 @@ im Chart des Dienstes (`allow-ingress-n8n`).
 Fertiger, importierbarer Workflow unter
 `argocd/apps/tech/n8n/workflows/instagram-post-per-mail.json`: Eine Mail mit Betreff `INSTAGRAM` im Ordner `Instagram` (JSON-Anhang plus Bilder) wird zu einem Instagram-Beitrag, ein Bild als Einzelpost, mehrere als Karussell. Der Workflow wandelt die Bilder in JPEG um, schneidet sie bei Bedarf auf das erlaubte Seitenverhältnis zu und veröffentlicht über die offizielle Instagram Graph API. Erfolg und Fehler kommen per ntfy (Topic `instagram`), optional mit Freigabe-Button vorher.
 
-Meta lädt Bilder nur per öffentlicher URL. Ein zweiter Zweig im selben Workflow liefert die kurz abgelegten JPEGs deshalb unter `https://instagram-bilder-prod.pke-lab.de/webhook/instagram-bild` aus; nur dieser Pfad ist nach außen geroutet, der Rest von n8n bleibt intern. Das erfordert Chart-Änderungen (`instagram.*` in der `values.yaml`, ein `emptyDir`, ein zweiter Ingress). Einrichtung, Meta-Token, Mail-Format, Sicherheit und Fehlerbehebung: **[capulus-core/02000_Tech/02600_Kommunikation/02602_InstagramPostPerMail/index.md](../../02600_Kommunikation/02602_InstagramPostPerMail/index.md)**.
+Meta lädt Bilder nur per öffentlicher URL. Ein zweiter Zweig im selben Workflow liefert die kurz abgelegten JPEGs deshalb unter `https://instagram-bilder-prod.pkr-lab.de/webhook/instagram-bild` aus; nur dieser Pfad ist nach außen geroutet, der Rest von n8n bleibt intern. Das erfordert Chart-Änderungen (`instagram.*` in der `values.yaml`, ein `emptyDir`, ein zweiter Ingress). Einrichtung, Meta-Token, Mail-Format, Sicherheit und Fehlerbehebung: **[capulus-core/02000_Tech/02600_Kommunikation/02602_InstagramPostPerMail/index.md](../../02600_Kommunikation/02602_InstagramPostPerMail/index.md)**.
 
 ---
 
@@ -1094,7 +1094,7 @@ Die Daten liegen auf `local-path` und damit nur auf der SSD des Nodes `homeserve
 | `persistence.size` | Datenspeicher (Workflows + SQLite) | `5Gi` |
 | `env.NODE_FUNCTION_ALLOW_BUILTIN` | Node.js-Builtins für Code-Nodes (WhatsApp-Sendeprozess, MDM-Workflows: `crypto`, `tls`) | `child_process,crypto,tls` |
 | `env.N8N_RESTRICT_FILE_ACCESS_TO` | Ordner, die die Nodes zum Lesen und Schreiben von Dateien betreten dürfen | `/data/xibosignage-inbox;/data/xibosignage-display;/data/instagram-bilder` |
-| `instagram.enabled` | Ablage der Instagram-Bilder (`emptyDir`) und öffentlicher Ingress `instagram-bilder-prod.pke-lab.de` für den Bild-Abruf durch Meta | `true` |
+| `instagram.enabled` | Ablage der Instagram-Bilder (`emptyDir`) und öffentlicher Ingress `instagram-bilder-prod.pkr-lab.de` für den Bild-Abruf durch Meta | `true` |
 | `xibosignage.enabled` | xibosignage-Inbox/Display-NFS-Mounts aktivieren | `true` |
 | `resticBackup.enabled` | verschlüsselter restic-Backup-Job (`n8n-restic-backup`), braucht `resticBackup.encryptedPassword` aus `scripts/seal-restic-password.sh n8n` | `false` |
 | `resticBackup.schedule` | Zeitplan des Backup-Jobs (Zeitzone `resticBackup.timezone`) | `20 2 * * *` |

@@ -4,7 +4,7 @@ Vier Grafana-Dashboards zeigen den Zustand der gesamten Hardware: CPU, RAM,
 Netzwerk, Datenträger (Füllstand, I/O, S.M.A.R.T.), Temperaturen und
 Stromversorgung — für **control-plane-0 (Hostname `homeserver`), controlplane-1, worker-1, das UGREEN NAS, die
 beiden KVM-VMs (prod-vm, entw-vm)** und die Raspberry Pis. Sie liegen im
-Grafana-Ordner **Hardware** (`https://grafana-tech.pke-lab.de`) und lösen das
+Grafana-Ordner **Hardware** (`https://grafana-tech.pkr-lab.de`) und lösen das
 frühere Dashboard "Home Server Auslastung" ab.
 
 Quellen im Repo: [argocd/apps/tech/monitoring/dashboards/hardware/](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/monitoring/dashboards/hardware),

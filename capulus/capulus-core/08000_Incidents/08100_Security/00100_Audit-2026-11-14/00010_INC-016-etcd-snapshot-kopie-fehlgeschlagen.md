@@ -33,7 +33,7 @@ Fällt ein Control-Plane aus oder verschlüsselt Ransomware den Knoten, fehlt f�
 4. Empfehlung: Snapshots auf dem NAS per Synology-Snapshot-Replikation oder Immutability (WORM) schützen und den Kopierdienst per Monitoring-Alarm überwachen.
 
 ## Fix-Skript
-[`scripts/incident-fixes/INC-016-etcd-snapshot-nfs-mount.sh`](https://github.com/pkr-lab/capulus-core/blob/main/scripts/incident-scripts/incident-fixes/INC-016-etcd-snapshot-nfs-mount.sh) – idempotent, Backup von `/etc/fstab` und Drop-in unter `/var/backups/incident-INC-016-*`.
+`scripts/incident-fixes/INC-016-etcd-snapshot-nfs-mount.sh` – idempotent, Backup von `/etc/fstab` und Drop-in unter `/var/backups/incident-INC-016-*`.
 
 ## Rollback
 `sudo rm -r /etc/systemd/system/<mount-unit>.d && sudo systemctl daemon-reload` (Original aus dem Backup), `sudo umount /mnt/k3s-etcd-snapshots`.

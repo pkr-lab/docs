@@ -1,6 +1,6 @@
 # Immich
 
-> **Cluster:** PROD · Ordner `argocd/apps/prod/immich/` · URL `https://immich.prod.homeserver` und `https://immich-prod.pke-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den PROD-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
+> **Cluster:** PROD · Ordner `argocd/apps/prod/immich/` · URL `https://immich.prod.homeserver` und `https://immich-prod.pkr-lab.de`. `kubectl`-Befehle in diesem Doc gelten für den PROD-Cluster ([Zugriff je Cluster](../../../../capulus-ansible/04000_Betriebssystem/04002_Overview.md#kubectl-zugriff-je-cluster)).
 
 [Immich](https://immich.app) ist ein selbst gehostetes Foto-/Video-Backup
 (Google-Photos-Ersatz) mit automatischem Handy-Upload, Gesichtserkennung
@@ -158,7 +158,7 @@ danach ist der Cache persistent und Neustarts sind schnell.
    Admin-Account an (kein separates Admin-Passwort in `values.yaml` nötig
    — Immich fragt das im Browser ab)
 2. **Handy-App** (iOS/Android, "Immich"): Server-URL
-   `https://immich.pke-lab.de` eintragen (siehe
+   `https://immich.pkr-lab.de` eintragen (siehe
    [Externe Erreichbarkeit](#externe-erreichbarkeit-cloudflare-tunnel)
    unten) — nötig, damit Auto-Backup auch unterwegs (nicht im
    LAN/Tailnet) funktioniert, analog zu Vaultwarden.
@@ -246,7 +246,7 @@ schreibt keine Metadaten in den externen Ordner zurück.
 
 ## Externe Erreichbarkeit (Cloudflare Tunnel)
 
-`immich.pke-lab.de` ist bereits in
+`immich.pkr-lab.de` ist bereits in
 `argocd/apps/tech/cloudflared/values.yaml` eingetragen (zeigt auf
 `immich-server.immich.svc.cluster.local:80`). Das ist hier **kein
 optionales Extra**, sondern für den Kernanwendungsfall

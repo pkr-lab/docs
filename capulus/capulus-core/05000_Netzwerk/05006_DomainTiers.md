@@ -11,7 +11,7 @@ nachher:  grafana.tech.homeserver     zammad.tech.homeserver     (intern)
           grafana-tech.pkr-lab.de     support-tech.pkr-lab.de    (extern)
 ```
 
-Vorher lief alles flach unter `<app>.homeserver` bzw. `<app>.pke-lab.de` —
+Vorher lief alles flach unter `<app>.homeserver` bzw. `<app>.pkr-lab.de` —
 ohne erkennbar, ob dahinter Infrastruktur oder eine Familien-/Vereins-App
 steckt.
 
@@ -181,15 +181,15 @@ der **App selbst** ergänzen bzw. löschen, nicht in `cloudflared/values.yaml`. 
 Ursprünglich war extern genau wie intern ein Punkt geplant
 (`grafana.tech.pke-lab.de`, damals noch unter der alten Domain, für `pkr-lab.de` gilt dasselbe) — das scheiterte live an Cloudflares
 kostenlosem "Universal SSL"-Zertifikat: das deckt für eine Zone nur
-`pke-lab.de` + `*.pke-lab.de` ab, also genau **eine** Label-Ebene. Ein
+`pkr-lab.de` + `*.pkr-lab.de` ab, also genau **eine** Label-Ebene. Ein
 zweites Label vor der Domain fällt aus diesem Wildcard-Zertifikat raus —
 der TLS-Handshake schlägt schon an der Cloudflare-Edge fehl, bevor die
 Anfrage überhaupt beim Tunnel ankommt (empirisch bestätigt:
-`curl https://grafana.tech.pke-lab.de` lieferte `SSL routines:ST_CONNECT:
+`curl https://grafana.tech.pkr-lab.de` lieferte `SSL routines:ST_CONNECT:
 sslv3 alert handshake failure`, DNS löste dabei ganz normal auf — das
 Problem lag rein am fehlenden Zertifikat, nicht an DNS oder Traefik).
 
-Mit Bindestrich (`grafana-tech.pke-lab.de`) bleibt der externe Hostname
+Mit Bindestrich (`grafana-tech.pkr-lab.de`) bleibt der externe Hostname
 eine einzige Label-Ebene und ist vom bestehenden kostenlosen Zertifikat
 abgedeckt — keine Cloudflare-Plan-Änderung nötig. Intern bleibt der Punkt
 (`grafana.tech.homeserver`), weil dort die eigene, selbst erzeugte CA
