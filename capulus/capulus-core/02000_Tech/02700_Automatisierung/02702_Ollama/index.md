@@ -280,6 +280,20 @@ Das Modell darf Preise, Links, Kontaktdaten, Zeiten und Regeln nur von dort übe
 - **Wirkung ohne Neustart:** Das Skript liest die Dateien bei jedem Aufruf neu. Im Cluster liegen sie als ConfigMap im n8n-Pod, nach einer Änderung im Repo und dem ArgoCD-Sync dauert es rund eine Minute, ein Neustart ist nicht nötig. Auf dem Rechner (Benchmark, Test) wirkt eine Änderung sofort. Anderer Ordner: `OLLAMA_KNOWLEDGE_DIR`.
 - **Prüfen:** `cli.js chat` und der Benchmark schreiben bei jedem Aufruf `Firmenwissen: <n> Datei(en), ca. <x> Token (<y>% von num_ctx)` ins Log und die Warnungen ins Feld `warnings`.
 
+### Auswahl nach Thema
+
+`knowledge-refs/themen.json` ordnet je Mandant einer Wissensdatei ein Suchmuster zu (regulärer Ausdruck, ohne Groß-/Kleinschreibung). Gesucht wird in Betreff, Mailtext, Zusatzkontext, den letzten zwei Verlaufsmails und, bei Anhängen, im Wort „Anhänge“.
+
+| Fall | Geladen wird |
+|---|---|
+| Datei steht nicht in `themen.json` (z. B. alles unter `alle/`) | immer |
+| Datei steht drin und das Muster passt | ja |
+| Datei steht drin und das Muster passt nicht | nein |
+| Kein einziges Muster passt | alle Dateien |
+| Instagram-DMs, Mandant ohne Eintrag | alle Dateien |
+
+Eine neue Datei unter `knowledge/dlrg/ausbildung/` braucht einen Eintrag, ein Test prüft das. Anderer Pfad: `OLLAMA_THEMEN_FILE`.
+
 ### Größenlimit
 
 Das Firmenwissen belegt Platz im Kontext (`num_ctx`, Standard 16384 Token) und fehlt dann dem Mail-Verlauf. Das Skript schätzt die Größe (3 Zeichen je Token) und **warnt, wenn es mehr als 40 % von `num_ctx` belegt** (`OLLAMA_KNOWLEDGE_WARN_RATIO`, Standard `0.4`). Bei 16384 Token sind das rund 6500 Token, etwa 20 000 Zeichen oder 8–10 Seiten Text. Die Warnung ist nur ein Hinweis, der Aufruf läuft weiter. Passen Systemprompt, Firmenwissen, Kontext und Mail zusammen nicht mehr ins Budget, bricht er mit `PROMPT_TOO_LARGE` ab. Der Verlauf wird zuerst gekürzt.
