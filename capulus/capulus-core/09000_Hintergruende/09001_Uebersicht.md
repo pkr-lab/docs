@@ -51,6 +51,7 @@ siehe [TEMPLATE](../0b000_Projekt/0b001_TEMPLATE.md)).
 | `capulus-ansible/roles/*` (übrige Rollen) | [09001_AnsibleRollen](../../capulus-ansible/09000_Hintergruende/09001_AnsibleRollen.md) |
 | `capulus-ansible/roles/argocd`, `argocd/bootstrap/`, `argocd/bootstrap-prod/`, `argocd/promotion.yaml`, SealedSecrets | [09003_ArgocdUndBootstrap](09003_ArgocdUndBootstrap.md) |
 | `argocd/apps/tech/*` (ohne monitoring, lldap, carplay-api, pacman, capulus-operator, mdm) | [09004_HelmChartsTech](09004_HelmChartsTech.md) |
+| `libs/isc-common`, `libs/isc-chart` | [09004_HelmChartsTech](09004_HelmChartsTech.md#isc-bots-gemeinsame-basis) |
 | `argocd/apps/prod/*`, `argocd/apps/entw/*` | [09005_HelmChartsProd](09005_HelmChartsProd.md) |
 | `argocd/apps/tech/monitoring`, `argocd/apps/tech/logging` | [09006_MonitoringUndAlerting](09006_MonitoringUndAlerting.md) |
 | `argocd/apps/tech/lldap` | [09007_Lldap](09007_Lldap.md) |

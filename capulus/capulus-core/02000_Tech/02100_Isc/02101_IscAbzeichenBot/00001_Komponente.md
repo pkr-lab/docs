@@ -8,11 +8,11 @@ Vollständige Doku: [capulus-core/02000_Tech/02100_Isc/02101_IscAbzeichenBot/ind
 
 | Pfad | Inhalt |
 |---|---|
-| `src/basis.ts` | Importe aus `../isc-news-bot/src` |
+| `src/basis.ts` | Importe aus der [gemeinsamen Basis](../02109_GemeinsameBasis/index.md) |
 | `src/abfrage.ts` | Query-Prüfung und Filter nach Prüfungstag |
 | `src/runner.ts`, `src/server.ts`, `src/main.ts` | Lauf, HTTP-API (`GET /abnahmen`), Start |
 | `test/` | Unit- und Mock-Tests |
-| `templates/` | Helm-Chart |
+| `templates/` | Helm-Chart: ConfigMap und SealedSecret, der Rest kommt aus `libs/isc-chart` |
 
 ## Entwicklung
 

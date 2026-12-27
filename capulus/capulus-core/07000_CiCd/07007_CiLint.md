@@ -23,7 +23,7 @@ Branch `entw` auf, bevor ein PR nach `main` entsteht.
 |---|---|
 | `geänderte Pfade` | immer, ermittelt die betroffenen Go-Module und Bots |
 | `go build, vet, test, tidy` | nur bei Änderungen in einem Go-Modul (Verzeichnis mit `go.mod`) |
-| `<bot> (typecheck, unit und Mock-Tests)` | Matrix, je ISC-Bot nur bei Änderungen in `argocd/apps/tech/<bot>/` |
+| `<bot> (typecheck, unit und Mock-Tests)` | Matrix, je ISC-Bot bei Änderungen in `argocd/apps/tech/<bot>/`, alle bei Änderungen in `libs/isc-common/` |
 | alle übrigen | immer |
 
 Alles läuft bei Änderungen an `ci.yml` oder `images/playwright-chromium/`, bei Push auf `main`, manuell und beim Aufruf per `workflow_call`. Neue Bots werden über `argocd/apps/tech/isc-*-bot/package.json` gefunden. Ein übersprungener Job zählt für GitHub als bestanden. Schlägt `geänderte Pfade` fehl, läuft der Go-Job trotzdem.

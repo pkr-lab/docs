@@ -165,7 +165,7 @@ Liest die Urkunden der Gliederung über die Aktion `ladeUrkundenListe` der Urkun
 | `disallowResizeImage` | `input#disallowResizeImage` | |
 | `firstAssetOnlyTeaser` | `input#firstAssetOnlyTeaser` | |
 
-Alle Selektoren und URLs stehen zentral in [`src/isc/selectors.ts`](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/isc-news-bot/src/isc/selectors.ts).
+Alle Selektoren und URLs stehen zentral in [`src/isc/selectors.ts`](https://github.com/pkr-lab/capulus-core/blob/main/argocd/apps/tech/isc-news-bot/src/isc/selectors.ts). Login und Gliederungswechsel kommen aus der [gemeinsamen Basis](../02109_GemeinsameBasis/index.md).
 
 ---
 
@@ -288,7 +288,7 @@ Wenn das ISC die Oberfläche ändert, meldet der Dienst `FORM_CHANGED` oder `LOG
 
 1. `step` und Screenshot in der Antwort oder im n8n-Fehler-Ping prüfen.
 2. Den betroffenen Selektor in `src/isc/selectors.ts` anpassen. Die Logik liegt in `src/isc/*.ts`.
-3. Mock-Fixture `test/fixtures/mock-isc.ts` an die neue Struktur angleichen und `npm test` lokal laufen lassen.
+3. Mock-Fixture `libs/isc-common/test/mock-isc.ts` an die neue Struktur angleichen und `npm test` lokal laufen lassen.
 4. Vor dem Merge einen Probelauf mit `dryRun` gegen das echte ISC machen (siehe unten).
 
 ### Lokal testen

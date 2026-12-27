@@ -2,8 +2,9 @@
 
 [`.github/workflows/build-images.yml`](https://github.com/pkr-lab/capulus-core/blob/main/.github/workflows/build-images.yml)
 baut und pusht die selbst gebauten Workload-Images —
-[`carplay-api`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/carplay-api), [`ticket-gate`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/ticket-gate), [`isc-news-bot`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/isc-news-bot), [`isc-rechnungs-bot`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/isc-rechnungs-bot), [`isc-abzeichen-bot`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/isc-abzeichen-bot) (Build-Kontext `argocd/apps/tech`, löst auch bei Änderungen an `isc-news-bot/src` und `test` aus), [`isc-anwesenheit-bot`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/isc-anwesenheit-bot) (gleicher Aufbau wie der Abzeichen-Bot),
+[`carplay-api`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/carplay-api), [`ticket-gate`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/ticket-gate), [`isc-news-bot`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/isc-news-bot), [`isc-rechnungs-bot`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/isc-rechnungs-bot), [`isc-abzeichen-bot`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/isc-abzeichen-bot), [`isc-anwesenheit-bot`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/isc-anwesenheit-bot),
 [`alert-caller`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/alert-caller) (nur `Dockerfile`, das Skript kommt per ConfigMap) und [`n8n`](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/tech/n8n) (dessen `image/Dockerfile`) —
+Die ISC-Bots bauen mit der Repo-Wurzel als Kontext und lösen auch bei Änderungen an `libs/isc-common/` aus ([gemeinsame Basis](../02000_Tech/02100_Isc/02109_GemeinsameBasis/index.md)). Alle werden
 automatisch nach GHCR, sobald der jeweilige Build-Kontext auf `main`
 geändert wird. Vorher musste dafür manuell ein Kaniko-Build in Argo Workflows
 angestoßen werden, das bei jeder Code-Änderung leicht vergessen wurde; dieser
@@ -54,12 +55,12 @@ Ein Matrix-Job pro App:
 | Versionen | `ARG PLAYWRIGHT_VERSION` muss zur npm-Version von `playwright` in den Bots passen (Renovate-Regex in `renovate.json`) |
 | Bump-PR | keiner, den Tag zeigt das Job-Summary |
 
-Alle sieben ISC-Bots bauen in beiden `FROM`-Zeilen auf diesem Image, mit Tag und Digest. Am Ende prüft jedes Bot-Dockerfile, ob der Chromium-Build zur npm-Version von `playwright` vorhanden ist, und bricht sonst den Build ab.
+Alle acht ISC-Bots bauen in beiden `FROM`-Zeilen auf diesem Image, mit Tag und Digest. Am Ende prüft jedes Bot-Dockerfile, ob der Chromium-Build zur npm-Version von `playwright` vorhanden ist, und bricht sonst den Build ab.
 
 Neue Playwright-Version:
 
 1. `ARG PLAYWRIGHT_VERSION` im Basis-Image anheben, nach `main` mergen und Tag samt Digest aus dem Lauf von `build-base-images.yml` nehmen.
-2. In den sieben Bot-Dockerfiles beide `FROM`-Zeilen und in deren `package.json`/`package-lock.json` die Version von `playwright` gemeinsam anheben.
+2. In den acht Bot-Dockerfiles beide `FROM`-Zeilen und in deren `package.json`/`package-lock.json` die Version von `playwright` gemeinsam anheben.
 
 Testbau vom 2026-12-25: 567 MB komprimiert statt 1002 MB je Bot-Image (gemessen am Basis-Image), alle sieben Bots gebaut, ihre Unit- und E2E-Tests ohne Fehler, Chromium-Start mit schreibgeschütztem Dateisystem als uid 1000 erfolgreich.
 
