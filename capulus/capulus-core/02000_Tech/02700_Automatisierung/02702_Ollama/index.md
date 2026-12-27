@@ -435,7 +435,7 @@ Nach der Antwort:
 
 ## Testsatz
 
-`testdata/faelle/*.json` enthält 15 Fälle: 7 nach echten Tickets, vollständig anonymisiert, 8 erfunden. Jeder Fall nennt, ob der Upload-Link erwartet wird (`link`), was vorkommen muss (`muss`) und was nicht vorkommen darf (`darf_nicht`). Keine echten Namen oder Adressen eintragen.
+`testdata/faelle/*.json` enthält 18 Fälle: 7 nach echten Tickets, vollständig anonymisiert, 11 erfunden. Die Kursdaten werden dabei live von der Website geholt, Erwartungen zu Plätzen und Gebühren können deshalb veralten. Jeder Fall nennt, ob der Upload-Link erwartet wird (`link`), was vorkommen muss (`muss`) und was nicht vorkommen darf (`darf_nicht`). Keine echten Namen oder Adressen eintragen.
 
 `npm test` prüft ohne Modell, ob der Link genau bei den erwarteten Fällen verlangt wird. Gegen das Modell:
 
