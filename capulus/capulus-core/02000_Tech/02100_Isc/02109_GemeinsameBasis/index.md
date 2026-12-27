@@ -98,6 +98,8 @@ Teilfehler stehen in der Antwort beim betroffenen Eintrag:
 | Nachweis | `ergebnisse[].errorCode`, `step`; `ok: false`, wenn keine Anmeldung geprüft werden konnte |
 | Rechnungs | `grund` am Seminar nennt den Schritt |
 
+Meldet ein Bot `Voraussetzungen nicht erkannt`, steht dahinter für beide Abfragen der Teilnehmerseite (`restNachweise`, `restVoraussetzungen`) entweder der HTTP-Status mit `Liste`, `keine Liste` oder `kein JSON`, oder `ohne Antwort`.
+
 ---
 
 ## Screenshots bei Fehlern
