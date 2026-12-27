@@ -981,7 +981,7 @@ echte Mail zu verbrauchen.
 Ziel: sehen, was das Team an den Entwürfen ändert.
 
 1. `zammad-tickets-verarbeiten` legt jeden Entwurf in der n8n-Datentabelle `dlrg_ki_rueckmeldung` ab (Node „Entwurf für Rückmeldung merken“; Fehler halten den Lauf nicht auf).
-2. `dlrg-ki-rueckmeldung` (täglich 05:30) holt zu offenen Zeilen die erste Team-Mail nach dem Entwurf und speichert `gesendet`, `gesendet_am`, `aehnlichkeit` (0–100), `entfernt` und `ergaenzt` (Sätze).
+2. `dlrg-ki-rueckmeldung` (täglich 05:30) holt zu offenen Zeilen die erste Team-Mail nach dem Entwurf und speichert `gesendet`, `gesendet_am`, `aehnlichkeit` (0–100), `entfernt` und `ergaenzt` (Sätze). Gab es zu einem Ticket mehrere Entwürfe vor der Antwort, zählt nur der neueste; ältere Zeilen bekommen `aehnlichkeit = -1` und bleiben beim Auswerten außen vor.
 
 Einmalig vor dem Import die Datentabelle anlegen (n8n → Data tables):
 

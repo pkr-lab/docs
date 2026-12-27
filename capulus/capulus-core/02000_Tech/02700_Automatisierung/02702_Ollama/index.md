@@ -322,6 +322,19 @@ Weitere Grenzen:
 - **Geschwindigkeit:** Jedes Token Firmenwissen muss bei jeder Anfrage ausgewertet werden (`prompt_eval`). Bei einem Modell, das zum Teil im RAM liegt, kostet das spürbar Zeit. Die Prompt-Auswertung steht im Benchmark (`prompt_eval (s)`, Prompt-Token).
 - **Qualität:** Je mehr Text im Prompt steht, desto eher überliest das Modell Details. Wenige, klare Fakten wirken besser als ein ganzes Handbuch.
 
+### Zwei Wartelisten (DLRG)
+
+Im DLRG-Wissen sind zwei Wartelisten zu unterscheiden. Bei Änderungen an den Wissensdateien nie zusammenfassen.
+
+| | Kurs-Warteliste | Warteliste Schwimmtraining |
+|---|---|---|
+| Wofür | Kurse und Seminare mit Anmeldung (Kraulkurs, Crashkurs u. a.) | nur Schwimmkinder im Donnerstag-Training |
+| Zugang | Kursanmeldung, Status „Warteliste“ im ISC | Formular auf der Website |
+| Kontakt | `ausbildung@andernach.dlrg.de` | `andernach.warteliste@dlrg.org` |
+| Upload-Link | wird gesetzt, sobald es um Nachweise geht (kein Platz zugesagt) | entfällt |
+
+Die Kurzregel steht in `alle/00_hinweise_fuer_die_ki.md` (immer geladen), die Einzelheiten in `ausbildung/13_warteliste_und_nachruecken.md` (nach Thema geladen).
+
 ### Ab wann RAG sinnvoll ist
 
 RAG (Retrieval-Augmented Generation) legt das Wissen in einen Index und gibt dem Modell je Mail nur die passenden Abschnitte. Es lohnt sich, wenn eines davon zutrifft:
@@ -398,6 +411,39 @@ Bis dahin ist die Datei-Lösung einfacher, nachvollziehbar (alles steht im Git) 
 | `ollama_pc_ufw_allowed_sources` | Homeserver-IP | erlaubte Quellen für Port 11434 |
 
 ---
+
+## Fall-Fakten und Prüfung (DLRG)
+
+`lib/fakten.js` bestimmt vor jeder E-Mail-Antwort im Code, was für den Fall gilt, und stellt es als Block „Fall-Fakten“ direkt vor den Schreibauftrag. Instagram ist nicht betroffen.
+
+| Fakt | Auslöser |
+|---|---|
+| Upload-Link setzen | Profil `ausbildung`, Kurs erkennbar, kein Schwimmtraining und entweder Nachweise/Unterlagen/Link/„anbei“ in der Mail oder laut ISC offene Voraussetzungen (nicht bei Absagen) |
+| Kurs-Warteliste | ISC-Status „Warteliste“ oder die Mail nennt die Warteliste eines Kurses. Der ISC-Status lädt zusätzlich `13_warteliste_und_nachruecken.md` |
+| Formular Selbsterklärung | Mail fragt nach Vordruck oder eigenem Text |
+| Anhänge | Eingang nicht bestätigen |
+| Anmeldung oder Zahlung erwähnt | Weder Eingang noch Anmeldung, Zahlung oder Mitgliedschaft bestätigen, außer was der ISC-Stand nennt |
+| Upload-Frist (nur mit Link, nicht auf der Warteliste) | Crashkurs: „7 Tage vor Kursbeginn (Samstag bis 12 Uhr)“ wörtlich, ohne berechnetes Datum. Prüfungskurs: Mail der Seminarverwaltung. Erwachsenenschwimmkurs: Selbsterklärung bis zum Tag vor Kursbeginn |
+| Anrede | Name aus dem Absender, wenn die Person ihn in der Mail selbst nennt. „Herr“, „Frau“ und „Damen und Herren“ in der Anredezeile ersetzt der Code danach |
+
+Nach der Antwort:
+
+- Fehlt der verlangte Link, hängt der Code ihn als `[KURSLINK: …]` an. Regel: lieber einmal zu oft als einmal zu wenig.
+- Fehlt bei Crash- oder Prüfungskurs die Frist, hängt der Code den passenden Satz an. „zeitnah“ und „Anmeldebestätigung“ als Fristangabe werden gemeldet.
+- Ein Datum hinter „bis“, das weder in Mail, Verlauf noch Anmeldestand steht, ersetzt der Code durch die Fristregel (sonst `[BITTE PRÜFEN: Frist]`) und meldet es. Im Test erfand das Modell beim Prüfungskurs in allen Läufen ein Datum.
+- Verstöße (Eingang bestätigt, „Herr/Frau“, Warteliste nicht genannt, Warteliste Schwimmtraining bei Kursfrage, fehlender Anhang, fremde Adresse) stehen als `[INTERN: …]` über dem Entwurf und damit in der internen Notiz. Es wird nicht neu erzeugt.
+
+## Testsatz
+
+`testdata/faelle/*.json` enthält 15 Fälle: 7 nach echten Tickets, vollständig anonymisiert, 8 erfunden. Jeder Fall nennt, ob der Upload-Link erwartet wird (`link`), was vorkommen muss (`muss`) und was nicht vorkommen darf (`darf_nicht`). Keine echten Namen oder Adressen eintragen.
+
+`npm test` prüft ohne Modell, ob der Link genau bei den erwarteten Fällen verlangt wird. Gegen das Modell:
+
+```bash
+OLLAMA_URL=http://192.168.178.66:11434 node eval.js
+```
+
+`--nur 01,08` begrenzt auf einzelne Fälle, `--code <Ordner>` bewertet einen anderen Stand (z. B. `main`) mit demselben Testsatz. Ein Lauf dauert rund 20 Minuten.
 
 ## Benchmark
 
