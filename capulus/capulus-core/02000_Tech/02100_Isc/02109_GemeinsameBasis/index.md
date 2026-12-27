@@ -43,7 +43,7 @@ Jeder Bot hat `GET /pruefung` (mit API-Token). Er meldet sich mit seinem eigenen
 | Auskunft, Nachweis | `seminarliste`, `teilnehmerliste`, `teilnehmerseite` |
 | Duplikate | `duplikatliste`, `vergleichsmaske` |
 | Manager | `personenliste`, `personenformular`, `neuanlage`, `training` |
-| News | `newsformular`, `urkundenliste`, `urkunde` |
+| News | `newsformular`, `bearbeitungsseite`, `urkundenliste`, `urkunde` |
 | Rechnungs | `seminarliste`, `teilnehmerliste`, `gebuehrenregeln`, `zahlungsziel`, `teilnehmerfinanzen` |
 
 Die Antwort nennt je Schritt `ok`, `fehler` oder `uebersprungen` (keine passenden Daten, zum Beispiel kein Seminar mit Anmeldungen). `blockiert` listet Zugriffe, die der Schreibschutz abgebrochen hat.
@@ -70,6 +70,8 @@ curl -s -H "Authorization: Bearer <TOKEN>" http://127.0.0.1:8080/pruefung
 
 - Speichern, Hochladen, Veröffentlichen und Rechnungen anlegen laufen nicht. Ändert sich nur das Verhalten nach dem Klick, fällt das erst im echten Lauf auf.
 - SEWOBE (Manager-Bot) wird nicht geprüft.
+- Die Upload-Felder für News gibt es erst an einer gespeicherten News. `bearbeitungsseite` sucht dafür über die Titelsuche nach einer vorhandenen News und öffnet sie lesend. Findet sie keine, steht der Schritt auf `uebersprungen`.
+- Der Social-Media-Tab wird nicht geprüft.
 - Meldet ein Schritt `fehler` und stehen Einträge in `blockiert`, kann auch der Schreibschutz zu streng sein (`nurLesend` in `libs/isc-common/src/pruefung.ts`).
 
 ---
