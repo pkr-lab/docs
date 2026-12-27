@@ -9,7 +9,7 @@ z. B.:
 - Neues Dokument in Paperless → ntfy-Push
 - Neuer GitHub-Release → Zammad-Ticket
 - Wetterwarnung DWD → ntfy-Alert
-- Neues Ticket in externem Zammad → KI-Antwortentwurf (täglich, lokales LLM)
+- Neues Ticket in externem Zammad → KI-Antwortentwurf (alle 30 Minuten, lokales LLM)
 - Neue Mail von einer bestimmten Adresse → Nachricht in einen WhatsApp-Kanal
 - Neue Mail mit JSON und Bildern → Beitrag auf Instagram
 
@@ -441,11 +441,11 @@ in B bei Bedarf per Wake-on-LAN geweckt ([02016_Ollama](../02702_Ollama/index.md
 
 ### A) `zammad-externer-ki-lauf-taeglich.json` (Auslöser)
 
-**Schedule Trigger** (**1× täglich**, Default 07:00 Uhr) und ein manueller
+**Schedule Trigger** (**alle 30 Minuten**) und ein manueller
 Trigger rufen per **Execute Workflow** Sub-Workflow B auf. Mehr passiert hier
 nicht: Das Hochfahren und Herunterskalieren eines Ollama-Pods und das feste
 Warten entfallen, weil der PC erst dann geweckt wird, wenn B ein Ticket
-tatsächlich bearbeitet. An Tagen ohne Tickets bleibt der PC aus.
+tatsächlich bearbeitet. Ohne Tickets ohne Entwurf bleibt der PC aus.
 
 ### B) `zammad-tickets-verarbeiten.json` (Sub-Workflow)
 
@@ -975,6 +975,23 @@ echte Mail zu verbrauchen.
 | Nichts passiert bei neuen Mails | Workflow aktiv? Execution-Liste ansehen. Wird die Mail vom Filter gefunden (Adresse exakt wie im `From`, IMAP-Suche ist ein Teilstring-Vergleich)? Bei „Trigger lieferte N Mail(s), aber keine passt zu SENDER“ stimmen Trigger-Filter und `SENDER` nicht überein |
 
 ---
+
+## Rückmeldung zu den DLRG-KI-Entwürfen
+
+Ziel: sehen, was das Team an den Entwürfen ändert.
+
+1. `zammad-tickets-verarbeiten` legt jeden Entwurf in der n8n-Datentabelle `dlrg_ki_rueckmeldung` ab (Node „Entwurf für Rückmeldung merken“; Fehler halten den Lauf nicht auf).
+2. `dlrg-ki-rueckmeldung` (täglich 05:30) holt zu offenen Zeilen die erste Team-Mail nach dem Entwurf und speichert `gesendet`, `gesendet_am`, `aehnlichkeit` (0–100), `entfernt` und `ergaenzt` (Sätze).
+
+Einmalig vor dem Import die Datentabelle anlegen (n8n → Data tables):
+
+| Spalte | Typ |
+|---|---|
+| `ticket_id`, `aehnlichkeit` | Number |
+| `ticket_nummer`, `entwurf`, `gesendet`, `entfernt`, `ergaenzt` | String |
+| `erstellt`, `gesendet_am` | Date |
+
+Die Tabelle enthält Mailtexte mit personenbezogenen Daten und bleibt in der n8n-Datenbank im Cluster. Sie wird nicht automatisch geleert.
 
 ## Beispiel-Workflow: ISC-News veröffentlichen
 

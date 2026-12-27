@@ -183,6 +183,21 @@ Interne Notizen ohne `Kontext:` und System-Nachrichten fließen **nicht** ein, d
 
 ---
 
+## Buchungsstand vor dem Schreiben
+
+Bei Mails der Gruppe Ausbildung fragt der Workflow den `isc-auskunft-bot` (nur lesend) ab, **bevor** die KI schreibt. Status der Anmeldung, Zahlung und offene Voraussetzungen gehen als „Geprüfter Anmeldestand aus dem System“ in den Zusatzkontext.
+
+**Schalter:** `OLLAMA_ISC_VORAB` in `argocd/apps/tech/n8n/values.yaml` unter `ollamaPc.env`. `"true"` = an, jeder andere Wert = aus. Umschalten per Commit, ArgoCD startet n8n mit dem neuen Wert.
+
+| Fall | Verhalten |
+|---|---|
+| Voller Absendername und fremde Adresse | Abfrage |
+| Nur Vorname, `no-reply`, Adresse `@andernach.dlrg.de`, andere Gruppe | keine Abfrage |
+| Treffer mit passender E-Mail-Adresse | Stand geht in den Entwurf, interner Hinweis „bitte gegenprüfen“ |
+| Nur der Name passt, kein Treffer, Bot nicht erreichbar | Entwurf wie ohne Abfrage |
+
+Gesucht wird nur nach der absendenden Person, nicht nach im Text genannten Kindern. Dafür bleibt die ISC-Auskunft als interne Notiz nach dem Schreiben.
+
 ## Request an Ollama
 
 | Schritt | Detail |
@@ -279,6 +294,20 @@ Das Modell darf Preise, Links, Kontaktdaten, Zeiten und Regeln nur von dort übe
 - **Platzhalter:** Zeilen mit `[PLATZHALTER…]` werden **nicht** an das Modell gegeben (und mit einer Warnung gemeldet). So stehen unausgefüllte Beispielzeilen nie als „Fakten“ im Prompt. Eine Zeile ist erst gültig, wenn der Platzhalter ersetzt ist. Das gilt je Zeile, eine teilweise ausgefüllte Datei wirkt also sofort mit den fertigen Zeilen.
 - **Wirkung ohne Neustart:** Das Skript liest die Dateien bei jedem Aufruf neu. Im Cluster liegen sie als ConfigMap im n8n-Pod, nach einer Änderung im Repo und dem ArgoCD-Sync dauert es rund eine Minute, ein Neustart ist nicht nötig. Auf dem Rechner (Benchmark, Test) wirkt eine Änderung sofort. Anderer Ordner: `OLLAMA_KNOWLEDGE_DIR`.
 - **Prüfen:** `cli.js chat` und der Benchmark schreiben bei jedem Aufruf `Firmenwissen: <n> Datei(en), ca. <x> Token (<y>% von num_ctx)` ins Log und die Warnungen ins Feld `warnings`.
+
+### Auswahl nach Thema
+
+`knowledge-refs/themen.json` ordnet je Mandant einer Wissensdatei ein Suchmuster zu (regulärer Ausdruck, ohne Groß-/Kleinschreibung). Gesucht wird in Betreff, Mailtext, Zusatzkontext, den letzten zwei Verlaufsmails und, bei Anhängen, im Wort „Anhänge“.
+
+| Fall | Geladen wird |
+|---|---|
+| Datei steht nicht in `themen.json` (z. B. alles unter `alle/`) | immer |
+| Datei steht drin und das Muster passt | ja |
+| Datei steht drin und das Muster passt nicht | nein |
+| Kein einziges Muster passt | alle Dateien |
+| Instagram-DMs, Mandant ohne Eintrag | alle Dateien |
+
+Eine neue Datei unter `knowledge/dlrg/ausbildung/` braucht einen Eintrag, ein Test prüft das. Anderer Pfad: `OLLAMA_THEMEN_FILE`.
 
 ### Größenlimit
 
