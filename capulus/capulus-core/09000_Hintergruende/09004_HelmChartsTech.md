@@ -697,7 +697,7 @@ Update-Strategie und Readiness (seit dem Vorfall [08003_PiholeUpdateDnsDeadlock]
 | Chart | Hinweis |
 |---|---|
 | headlamp | Eigene HPA, siehe „HPA und `replicas: null`“. Anmeldung und Rechte: Abschnitt „headlamp“ oben. |
-| kubeseal-webgui | `autoFetchCert` lässt die App den Public Key beim Start selbst holen, statt ein statisches Zertifikat einzubetten. `apiUrl` ist die URL, die der **Browser** für das API-Backend nutzt und muss zum Ingress-Hostnamen passen, sonst funktioniert die UI nicht. Alle Keys liegen unter `kubeseal-webgui:`, weil das der Dependency-Name ist. |
+| kubeseal-webgui | `autoFetchCert` lässt die App den Public Key beim Start selbst holen, statt ein statisches Zertifikat einzubetten. `apiUrl` ist die URL, die der **Browser** für das API-Backend nutzt und muss zum Ingress-Hostnamen passen, sonst funktioniert die UI nicht. Alle Keys liegen unter `kubeseal-webgui:`, weil das der Dependency-Name ist. Der Memory-Request liegt bei 96Mi je Container (`api` und `ui` teilen sich `resources`): gemessen höchstens 65Mi bzw. 19Mi (30 Tage, Stand 2026-12-27), mit 256Mi belegte die App rund 14 % des zuweisbaren Speichers von controlplane-1. Das Limit bleibt bei 256Mi. |
 | sealed-secrets | Vorhersagbarer Service-Name, damit die `kubeseal`-CLI und kubeseal-webgui den Controller ohne zusätzliche Flags finden. |
 | logging | Der Grafana-Sidecar im Namespace `monitoring` sucht nach ConfigMaps mit dem Datasource-Label (ohne `searchNamespace` nur im eigenen Namespace `monitoring`), darüber findet er die VictoriaLogs-Datasource. Der Collector hängt bei einer URL ohne Pfad automatisch `/insert/native` an. |
 | immich-storage, nas-storage | Siehe „Speicher“ oben. |
