@@ -26,8 +26,9 @@ Ein Commit-Hook prüft Conventional Commits (`.githooks/commit-msg`, aktivieren 
 
 - Reines SwiftUI, keine Drittbibliotheken, kein Swift Package.
 - **MVVM light:** Ansichten beobachten `DashboardViewModel.shared` und `PowerViewModel.shared` (Singleton, `@MainActor`, `ObservableObject`). Ansichten des Alltag-Modus halten ihren Zustand selbst in `@State` und rufen die Clients direkt.
-- **Clients** sind einfache Klassen mit `async/await` und je einer geteilten Instanz (`.shared`). Die gemeinsame Netzwerk-Basis steht in `Utilities/HTTPSupport.swift` (`HomeserverHTTP`): `session` mit `MTLSDelegate` für `carplay-api` und den WoL-Agent, `publicSession` für Wetter, Pegel, Tankerkönig und News (beide mit `Constants.requestTimeout`), der Continuation-Wrapper um `dataTask`, die Statusprüfung (200 bis 299) und das Token aus dem Keychain (fehlt es: `APIError.missingToken`).
+- **Clients** sind einfache Klassen mit `async/await` und je einer geteilten Instanz (`.shared`). Die gemeinsame Netzwerk-Basis steht in `Utilities/HTTPSupport.swift` (`HomeserverHTTP`): `session` mit `MTLSDelegate` für `carplay-api` und den WoL-Agent, `publicSession` für Wetter, Pegel, Tankerkönig und News (beide mit `Constants.requestTimeout`), `data(for:)` über `URLSession.data(for:)` (ohne Weitergabe des Task-Abbruchs), `publicData`/`publicJSON` für die öffentlichen Dienste, die Statusprüfung (200 bis 299) und das Token aus dem Keychain (fehlt es: `APIError.missingToken`).
 - **Modelle** sind `Codable` und decodieren tolerant (Standardwerte für fehlende Listen, Rückfallwerte für unbekannte Enum-Strings).
+- Gemeinsame Ansichten stehen in `Views/SharedViews.swift` (`OnlineStatusRow`, `settingsButton()`).
 - Adressen und feste Werte stehen zentral in `Utilities/Constants.swift`.
 
 ### Neuen Tab oder neue Datenquelle ergänzen
@@ -44,7 +45,14 @@ Ein Commit-Hook prüft Conventional Commits (`.githooks/commit-msg`, aktivieren 
 
 ## Tests
 
-Es gibt keine Tests. In `project.yml` ist `scheme.testTargets` leer. Am meisten würde ein Test-Target mit Codable-Tests der Modelle gegen echte Antworten von `carplay-api`, Open-Meteo, Pegelonline und Tankerkönig bringen (Pflichtfelder, tolerante Fallbacks). Der Build in der CI (siehe unten) ist die einzige automatische Prüfung der Übersetzbarkeit.
+`HomeserverDashboardTests` enthält Decoder-Tests:
+
+```bash
+xcodegen generate
+xcodebuild test -scheme HomeserverDashboard -destination 'platform=iOS Simulator,name=<Gerät>'
+```
+
+Die CI führt sie noch nicht aus. Der Build in der CI (siehe unten) ist die einzige automatische Prüfung.
 
 ---
 

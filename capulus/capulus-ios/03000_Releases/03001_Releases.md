@@ -6,7 +6,7 @@ Releases entstehen automatisch aus den Commit-Nachrichten. Der Prozess ist in al
 
 1. Änderungen kommen per Pull Request nach `main`. Der Check **commitlint** prüft, dass alle Commits des Pull Requests dem Format [Conventional Commits](https://www.conventionalcommits.org/) folgen.
 2. Jeder Push auf `main` startet `.github/workflows/release.yml`. Der Workflow ruft den zentralen Release-Workflow auf (semantic-release).
-3. semantic-release bestimmt aus den Commits seit dem letzten Tag die nächste Version nach [SemVer](https://semver.org/), schreibt `CHANGELOG.md` fort (Commit `chore(release): X.Y.Z [skip ci]`), setzt den Git-Tag `vX.Y.Z` und veröffentlicht ein GitHub-Release mit Release Notes.
+3. semantic-release bestimmt aus den Commits seit dem letzten Tag die nächste Version nach [SemVer](https://semver.org/), setzt den Git-Tag `vX.Y.Z` und veröffentlicht ein GitHub-Release mit Release Notes.
 
 | Commit | Wirkung |
 |---|---|
@@ -27,4 +27,4 @@ Keine Dateien am Release. Eine signierte App-Datei (`.ipa`) entsteht nicht in de
 
 ## Änderungsprotokoll
 
-[CHANGELOG.md](https://github.com/pkr-lab/capulus-ios/blob/main/CHANGELOG.md) im Repo und die [GitHub Releases](https://github.com/pkr-lab/capulus-ios/releases).
+Die [GitHub Releases](https://github.com/pkr-lab/capulus-ios/releases). `CHANGELOG.md` wird nicht mehr fortgeschrieben (`changelog: false`).

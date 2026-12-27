@@ -62,7 +62,7 @@ Beides in den Passwortmanager legen und sichern (ohne `ca.key` müssen alle iPad
 3. **Pull Requests in dieser Reihenfolge mergen:**
    1. `capulus-ansible`: Namespace `mdm` in `argocd_workloads_apps`, `argocd_network_policy_refined_namespaces` und der Freigabe `n8n` ↔ `mdm` in `argocd_network_policy_extra_ingress`.
    2. `capulus-core`: Chart, Workflows, `argocd/bootstrap/projects.yaml` (erlaubt den Namespace im AppProject `tech`, von `make render-bootstrap` erzeugt), `build-images.yml`, Token-Register, n8n-Umgebung.
-   3. `pkr-lab-docs`: diese Docs.
+   3. `pkr-lab/docs`: diese Docs.
 4. **Ansible anwenden, zweimal.** Der AppProject `tech` und die `tier-default-ingress`-Policies kommen **nicht** von ArgoCD, sondern aus der Rolle `argocd` in `capulus-ansible` (fragt das Vault-Passwort):
    ```bash
    make argocd

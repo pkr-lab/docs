@@ -34,7 +34,7 @@ Ebenso braucht es die Gruppe `ollama_pcs`: `power_agent` liest IP und MAC des Ol
 
 Das Inventar `controlplane_1_only` führt beide Server unter `k3s_servers`: `worker_apt_update` gibt einen Neustart nur frei, wenn die Rolle dort einen zweiten Server findet. Bei zwei etcd-Mitgliedern ist die Cluster-API während des Neustarts von controlplane-1 nicht erreichbar.
 
-`xibo_displays` ist absichtlich leer, die Displays werden mit `make xibo-kiosks` von der Workstation provisioniert. Der Vereinsheim-Alarmmonitor ist nur über Tailscale erreichbar; `Deploy Banana-Pi Alarmmonitore` lief am 2026-12-26 aus Semaphore erfolgreich durch.
+`xibo_displays` enthält die Infotafel (Tailscale-Adresse, Werte wörtlich wie beim Alarmmonitor); `make xibo-kiosks` von der Workstation geht weiterhin. Der Vereinsheim-Alarmmonitor ist nur über Tailscale erreichbar; `Deploy Banana-Pi Alarmmonitore` lief am 2026-12-26 aus Semaphore erfolgreich durch.
 
 Die Semaphore-Inventare sind eine Kopie in der Semaphore-Datenbank. Ändern sich Hosts, Gruppen oder Playbook-Namen, aktualisiert sie erst ein Bootstrap-Lauf. Kann `Deploy controlplane-0` wegen eines veralteten Inventars keine Hosts mehr finden, meldet der Lauf trotzdem `success` (`skipping: no hosts matched`), und der Bootstrap muss einmal von der Workstation laufen: `make semaphore-bootstrap`.
 

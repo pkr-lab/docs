@@ -1,6 +1,6 @@
 # Wiki-Sync (wiki-docs-sync)
 
-Der Wiki-Sync spiegelt dieses Docs-Repo (`pkr-lab-docs`) nach Wiki.js im PROD-Cluster. Er läuft als CronJob alle 15 Minuten. Der Code liegt im Repo [capulus-wiki-sync](https://github.com/pkr-lab/capulus-wiki-sync), das Helm-Chart in [capulus-core](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/prod/wiki-docs-sync).
+Der Wiki-Sync spiegelt dieses Docs-Repo (`pkr-lab/docs`) nach Wiki.js im PROD-Cluster. Er läuft als CronJob alle 15 Minuten. Der Code liegt im Repo [capulus-wiki-sync](https://github.com/pkr-lab/capulus-wiki-sync), das Helm-Chart in [capulus-core](https://github.com/pkr-lab/capulus-core/tree/main/argocd/apps/prod/wiki-docs-sync).
 
 ---
 
@@ -8,7 +8,7 @@ Der Wiki-Sync spiegelt dieses Docs-Repo (`pkr-lab-docs`) nach Wiki.js im PROD-Cl
 
 ```mermaid
 flowchart LR
-  docs["pkr-lab-docs (GitHub)"] -->|"1 Aufruf: Tarball"| job["CronJob wiki-docs-sync<br/>Image ghcr.io/pkr-lab/capulus-wiki-sync"]
+  docs["pkr-lab/docs (GitHub)"] -->|"1 Aufruf: Tarball"| job["CronJob wiki-docs-sync<br/>Image ghcr.io/pkr-lab/capulus-wiki-sync"]
   job -->|"REST-API, interner Service"| wiki["Wiki.js 3 (wikijs-Namespace)"]
   sec1["SealedSecret github-api-token"] -.-> job
   sec2["SealedSecret wiki-docs-sync-wikijs-token"] -.-> job
@@ -18,7 +18,7 @@ flowchart LR
 
 | Frage | Antwort |
 |---|---|
-| Quelle | GitHub-Repo `pkr-lab/pkr-lab-docs`, Branch `main`, geladen als Tarball über die GitHub-API (ein API-Aufruf pro Lauf) |
+| Quelle | GitHub-Repo `pkr-lab/docs`, Branch `main`, geladen als Tarball über die GitHub-API (ein API-Aufruf pro Lauf) |
 | Ziel | Wiki.js 3 im Namespace `wikijs` (REST-API unter `/_api`), Locale `en`, Pfad-Präfix `docs` |
 | Auslöser | CronJob `*/15 * * * *` (Zeitzone Europe/Berlin), `concurrencyPolicy: Forbid` |
 | Authentifizierung | GitHub-Token aus dem SealedSecret `github-api-token` (optional, hebt das Rate-Limit), Wiki.js-API-Key aus `wiki-docs-sync-wikijs-token` |
@@ -33,7 +33,7 @@ flowchart LR
 - **Übersichtsseiten:** Für jeden Ordner ohne `index.md` erzeugt der Sync eine Seite mit Links auf Unterordner und Seiten. Diese Seiten ersetzen die `_Sidebar.md` und `Home.md` des GitHub-Wikis. In Wiki.js unter Administration → Navigation den Modus „Site Tree“ wählen, dann zeigt die Seitenleiste denselben Baum.
 - **Titel:** erste `# `-Überschrift; bei Dateinamen mit fünfstelliger Hex-ID (`a0000-…`) wird die ID vorangestellt (`04001_UbuntuServerInstall - Ubuntu-Server-Installation`).
 - **Links:** Relative Links werden auf Wiki-Pfade umgeschrieben (`/en/docs/…`, Anker bleiben erhalten). Bilder und Dateien, die nicht im Wiki liegen, zeigen auf `raw.githubusercontent.com` bzw. `github.com/…/blob/main/…`. Links in Code-Blöcken und Inline-Code bleiben unverändert.
-- **Beschreibung:** Jede Seite trägt „Quelle: pkr-lab/pkr-lab-docs/<Pfad>“, damit man im Wiki sieht, wo man sie ändert. Änderungen im Wiki werden beim nächsten Lauf überschrieben.
+- **Beschreibung:** Jede Seite trägt „Quelle: pkr-lab/docs/<Pfad>“, damit man im Wiki sieht, wo man sie ändert. Änderungen im Wiki werden beim nächsten Lauf überschrieben.
 - **Ausgeschlossen:** `.github/**`, `scripts/**`, `CLAUDE.md`, `LICENSE`, `CHANGELOG.md` und `capulus/capulus-core/0c000_Archiv/**` (Variable `EXCLUDE`).
 
 ---
@@ -42,7 +42,7 @@ flowchart LR
 
 - Der Sync liest jede vorhandene Seite und schreibt sie nur, wenn Inhalt, Titel oder Beschreibung abweichen. Ein Lauf ohne Änderung im Repo ändert nichts und erzeugt keine neuen Wiki.js-Versionen.
 - Seiten unter dem Präfix, zu denen es keine Quelle mehr gibt, werden gelöscht. Das gilt für **alle** Seiten unter `docs/`, auch wenn jemand sie im Wiki von Hand angelegt hat.
-- Schutz: Liefert die Quelle weniger als `MIN_PAGES` (20) Seiten oder schlägt das Laden fehl, bricht der Lauf ab und ändert nichts. Gleichnamige Zielpfade zweier Quelldateien führen ebenfalls zum Abbruch.
+- Schutz: Liefert die Quelle weniger als `MIN_PAGES` (20) Seiten oder schlägt das Laden fehl, bricht der Lauf ab und ändert nichts, ebenso bei einem defekten Archiv. Gleichnamige Zielpfade zweier Quelldateien führen ebenfalls zum Abbruch.
 - Schlägt eine Seite fehl, laufen die übrigen weiter; der Job endet dann mit Exit-Code 1 und erscheint als fehlgeschlagen.
 
 ---
@@ -52,7 +52,7 @@ flowchart LR
 - **Render-Budget:** Wiki.js 3 rendert Seiten in einer Warteschlange und begrenzt die Zahl der Aufträge. Ein Lauf reiht höchstens `RENDER_BATCH` (8) Render-Aufträge ein. Geänderte Seiten über dem Budget werden zurückgestellt (`zurückgestellt=N` im Log) und im nächsten Lauf geschrieben, neue Seiten werden immer angelegt.
 - **Nachrendern:** Seiten ohne gerenderten Inhalt werden erneut eingereiht, solange Budget frei ist.
 - **HTTP 429:** gilt als Render-Limit, nicht als Fehler. Der Lauf reiht nichts mehr ein und meldet `[WARN] Render-Limit erreicht`; die Seite folgt im nächsten Lauf.
-- **Wiederholungen:** Bei HTTP 5xx, Timeouts und Verbindungsfehlern wiederholt der Client jede Anfrage bis zu zweimal, mit 2 s und 4 s Pause. Nach dem letzten Versuch wartet er nicht mehr. HTTP 4xx (außer 429) wird nicht wiederholt.
+- **Wiederholungen:** GET, PATCH und DELETE werden bei HTTP 5xx, Verbindungsfehlern, Abbrüchen und ungültiger Antwort bis zu zweimal wiederholt (2 s und 4 s Pause), POST nie; der nächste Lauf holt das nach. HTTP 4xx (außer 429) wird nicht wiederholt.
 - **Site-ID:** Ohne `WIKIJS_SITE_ID` ermittelt der Sync die Site über `/_api/bootstrap`.
 
 ---
@@ -64,13 +64,13 @@ Alle Werte stehen in `argocd/apps/prod/wiki-docs-sync/values.yaml` und kommen al
 | Wert in `values.yaml` | Variable | Standard | Bedeutung |
 |---|---|---|---|
 | `image.repository`, `image.tag` | – | `ghcr.io/pkr-lab/capulus-wiki-sync`, `vX.Y.Z` | Image; der Tag wird von Renovate angehoben |
-| `github.owner`, `repo`, `branch` | `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_BRANCH` | `pkr-lab`, `pkr-lab-docs`, `main` | Quelle |
+| `github.owner`, `repo`, `branch` | `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_BRANCH` | `pkr-lab`, `docs`, `main` | Quelle |
 | `github.exclude` | `EXCLUDE` | siehe oben | Glob-Muster (kommagetrennt) |
 | `github.tokenSecretName`, `tokenSecretKey` | `GITHUB_TOKEN` | `github-api-token`, `token` | GitHub-Token; leer = anonym |
 | `wikijs.url` | `WIKIJS_API_URL` | `http://wikijs.wikijs.svc.cluster.local` | interner Service, nicht die öffentliche URL |
 | `wikijs.locale` | `WIKIJS_LOCALE` | `en` | Locale; gehört **nicht** in den Pfad, Wiki.js setzt es selbst davor |
 | `wikijs.pathPrefix` | `WIKIJS_PATH_PREFIX` | `docs` | Wurzel der gespiegelten Seiten |
-| `wikijs.legacyPrefixes` | `WIKIJS_LEGACY_PREFIXES` | leer | Präfixe, deren Seiten einmalig gelöscht werden (siehe Umstellung) |
+| `wikijs.legacyPrefixes` | `WIKIJS_LEGACY_PREFIXES` | leer | Zusätzliche Präfixe zum Aufräumen; gelöscht werden nur Seiten ohne aktuelle Quelle (siehe Umstellung) |
 | `wikijs.dryRun` | `DRY_RUN` | `false` | `true` = nur protokollieren, nichts ändern; vor größeren Änderungen an Quelle oder Präfix einschalten |
 | `wikijs.minPages` | `MIN_PAGES` | `20` | Mindestzahl an Seiten, sonst Abbruch |
 | `wikijs.tokenSecretName`, `tokenSecretKey` | `WIKIJS_API_TOKEN` | `wiki-docs-sync-wikijs-token`, `token` | Wiki.js-API-Key |
@@ -79,7 +79,7 @@ Alle Werte stehen in `argocd/apps/prod/wiki-docs-sync/values.yaml` und kommen al
 
 Ungültige Zahlen in `MIN_PAGES` oder `RENDER_BATCH` und fehlende Pflichtvariablen (`WIKIJS_API_URL`, `WIKIJS_API_TOKEN`) beenden den Container mit Exit-Code 2.
 
-Der GitHub-Token braucht für das öffentliche Docs-Repo nur Lesezugriff auf öffentliche Repos. Wird das Docs-Repo privat, braucht er Leserecht auf `pkr-lab-docs`.
+Der GitHub-Token braucht für das öffentliche Docs-Repo nur Lesezugriff auf öffentliche Repos. Wird das Docs-Repo privat, braucht er Leserecht auf `pkr-lab/docs`.
 
 ---
 

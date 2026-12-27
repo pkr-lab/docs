@@ -66,5 +66,5 @@ siehe [TEMPLATE](../0b000_Projekt/0b001_TEMPLATE.md)).
 
 ## Sync ins Wiki
 
-Die Docs werden von `wiki-docs-sync` nach Wiki.js gespiegelt, die ganze Ordnerstruktur von pkr-lab-docs bleibt als Seitenbaum erhalten. Aufbau und Betrieb: [wiki-sync](../0b000_Projekt/0b006_WikiSync.md), Hintergründe in
+Die Docs werden von `wiki-docs-sync` nach Wiki.js gespiegelt, die ganze Ordnerstruktur von pkr-lab/docs bleibt als Seitenbaum erhalten. Aufbau und Betrieb: [wiki-sync](../0b000_Projekt/0b006_WikiSync.md), Hintergründe in
 [09005_HelmChartsProd](09005_HelmChartsProd.md#wikijs-und-wiki-docs-sync).
