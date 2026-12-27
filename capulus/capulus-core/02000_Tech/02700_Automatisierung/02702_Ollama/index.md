@@ -297,15 +297,18 @@ Das Modell darf Preise, Links, Kontaktdaten, Zeiten und Regeln nur von dort übe
 
 ### Auswahl nach Thema
 
-`knowledge-refs/themen.json` ordnet je Mandant einer Wissensdatei ein Suchmuster zu (regulärer Ausdruck, ohne Groß-/Kleinschreibung). Gesucht wird in Betreff, Mailtext, Zusatzkontext, den letzten zwei Verlaufsmails und, bei Anhängen, im Wort „Anhänge“.
+`knowledge-refs/themen.json` ordnet je Mandant einer Wissensdatei ein Suchmuster zu (regulärer Ausdruck, ohne Groß-/Kleinschreibung). Gesucht wird in Betreff, Mailtext, Zusatzkontext, den letzten zwei Verlaufsmails und, bei Anhängen, im Wort „Anhänge“. Vom ISC-Anmeldestand zählt nur der Kursname, das Modell bekommt den Stand trotzdem vollständig.
 
 | Fall | Geladen wird |
 |---|---|
 | Datei steht nicht in `themen.json` (z. B. alles unter `alle/`) | immer |
 | Datei steht drin und das Muster passt | ja |
 | Datei steht drin und das Muster passt nicht | nein |
-| Kein einziges Muster passt | alle Dateien |
+| Datei mit `"nurBeiTreffer": true` | nur, wenn ihr Muster passt |
+| Kein Muster der übrigen Dateien passt | alle Dateien ohne `nurBeiTreffer`, dazu die passenden mit |
 | Instagram-DMs, Mandant ohne Eintrag | alle Dateien |
+
+Ein Eintrag ist entweder das Muster als Text oder `{ "muster": "…", "nurBeiTreffer": true }`. Mit `nurBeiTreffer` stehen `15_erste_hilfe_und_anfahrt.md` und `16_einstieg_kinderschwimmen.md` drin.
 
 Eine neue Datei unter `knowledge/dlrg/ausbildung/` braucht einen Eintrag, ein Test prüft das. Anderer Pfad: `OLLAMA_THEMEN_FILE`.
 
