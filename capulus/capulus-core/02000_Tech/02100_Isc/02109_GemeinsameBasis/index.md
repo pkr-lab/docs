@@ -28,7 +28,49 @@ Die Basis liegt außerhalb von `argocd/apps/`, weil ArgoCD jeden Ordner dort als
 | Aufruf über `dlrg_DoPost` | `libs/isc-common/src/isc/seiten.ts` |
 | Seiten, die nur ein Bot nutzt | `src/isc/` des Bots |
 
-Danach den Mock in `libs/isc-common/test/mock-isc.ts` angleichen und die Tests aller Bots laufen lassen. Die Tests laufen gegen den Mock: Eine Änderung am echten ISC fällt erst im Betrieb auf.
+Danach den Mock in `libs/isc-common/test/mock-isc.ts` angleichen und die Tests aller Bots laufen lassen. Die Tests laufen gegen den Mock. Änderungen am echten ISC meldet der [Selbsttest](#selbsttest-gegen-das-echte-isc).
+
+---
+
+## Selbsttest gegen das echte ISC
+
+Jeder Bot hat `GET /pruefung` (mit API-Token). Er meldet sich mit seinem eigenen Konto am ISC an, ruft seine eigenen Lesefunktionen auf und prüft, ob die Elemente der Schreibformulare noch da sind. Gespeichert, angelegt oder versendet wird nichts.
+
+| Bot | Prüfschritte |
+|---|---|
+| Abzeichen | `urkundenliste`, `urkunde` |
+| Anwesenheit | `training`, `seminarliste`, `seminartermine`, `kontaktformular` |
+| Auskunft, Nachweis | `seminarliste`, `teilnehmerliste`, `teilnehmerseite` |
+| Duplikate | `duplikatliste`, `vergleichsmaske` |
+| Manager | `personenliste`, `personenformular`, `neuanlage`, `training` |
+| News | `newsformular`, `urkundenliste`, `urkunde` |
+| Rechnungs | `seminarliste`, `teilnehmerliste`, `gebuehrenregeln`, `zahlungsziel`, `teilnehmerfinanzen` |
+
+Die Antwort nennt je Schritt `ok`, `fehler` oder `uebersprungen` (keine passenden Daten, zum Beispiel kein Seminar mit Anmeldungen). `blockiert` listet Zugriffe, die der Schreibschutz abgebrochen hat.
+
+### Täglicher Lauf
+
+Der n8n-Workflow `isc-selbsttest.json` fragt alle acht Bots um 05:30 nacheinander ab und meldet nur Fehler (ntfy-Thema `isc-urkunden`, Teams-Chat `abzeichen`).
+
+1. In n8n importieren (Workflows → Import from File).
+2. In jedem HTTP-Knoten das Header-Auth-Credential des Bots wählen. Für News und Rechnungs vorher anlegen, falls es fehlt (`Authorization: Bearer <TOKEN>`).
+3. Einmal über „Manuell testen“ ausführen, dann aktivieren.
+
+### Von Hand
+
+```bash
+kubectl -n isc-<name>-bot port-forward svc/isc-<name>-bot 8080:8080
+```
+
+```bash
+curl -s -H "Authorization: Bearer <TOKEN>" http://127.0.0.1:8080/pruefung
+```
+
+### Grenzen
+
+- Speichern, Hochladen, Veröffentlichen und Rechnungen anlegen laufen nicht. Ändert sich nur das Verhalten nach dem Klick, fällt das erst im echten Lauf auf.
+- SEWOBE (Manager-Bot) wird nicht geprüft.
+- Meldet ein Schritt `fehler` und stehen Einträge in `blockiert`, kann auch der Schreibschutz zu streng sein (`nurLesend` in `libs/isc-common/src/pruefung.ts`).
 
 ---
 
