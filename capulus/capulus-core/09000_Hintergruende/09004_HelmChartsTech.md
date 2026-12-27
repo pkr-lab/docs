@@ -523,6 +523,8 @@ Gilt für `libs/isc-common`, `libs/isc-chart` und alle `argocd/apps/tech/isc-*-b
 - **`sealedsecret.yaml` bleibt je Bot.** `scripts/reseal-for-prod.sh` überschreibt genau diese Datei und `ops/token-register.yaml` verweist auf ihren Pfad.
 - **Library statt kopierter Templates.** Die Renderings waren beim Umbau bis auf `SCREENSHOT_BEI_FEHLER` und die Config-Prüfsumme gleich. Selector-Labels sind in Kubernetes unveränderlich, Namen und Labels in `libs/isc-chart` deshalb nicht umbauen.
 - **Screenshots sind aus.** Die Seiten zeigen Personendaten, auch Minderjähriger. Die Schwärzung erfasst Felder und Tabellen, keine Überschriften.
+- **Selbsttest im Bot, nicht in der CI.** Ein Test gegen das echte ISC braucht Zugangsdaten und sieht Personendaten. Beides bleibt so im Cluster. Jeder Bot prüft mit seinem eigenen Konto, weil sich die Berechtigungen unterscheiden.
+- **Selbsttest schreibt nicht.** Er ruft nur Lesefunktionen auf, nach der Anmeldung bricht der Browser alle anderen Zugriffe ab.
 - **„gesperrt“ im Seitentext.** Der News-Bot erkennt die Sperre nach dem Veröffentlichen am Schloss-Symbol und am Wort „gesperrt“. Titel, Untertitel und Editoren zählen nicht mit, sonst scheitert jede News über eine Sperrung.
 
 ### isc-rechnungs-bot
