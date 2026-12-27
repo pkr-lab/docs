@@ -144,8 +144,9 @@ Kiosk-Modus per `file://`. Ablauf und Betrieb: [00004_InfotafelKiosk](../00000_H
   `nightly_worker_wake_max_runtime_seconds` abwartet, ein eigener Schritt im Orchestrator-Skript ist nicht nötig. `cordon`+`drain`
   laufen **vor** dem Reboot, damit Pods sauber evakuiert werden statt beim harten Neustart abzureißen. Scheitert der Drain (z. B. an
   einem PodDisruptionBudget), gibt die Rolle den Node wieder frei und lässt den Neustart aus; `reboot-required` bleibt stehen und
-  der nächste Lauf versucht es erneut. Nur „not found“ (Node nicht im Cluster) gilt als Erfolg. Das Uncordon übernimmt die
-  Play „Uncordon nach Provisioning“ am Ende von `controlplane-1.yml`/`worker-1.yml`, die immer läuft.
+  der nächste Lauf versucht es erneut. Nur „not found“ (Node nicht im Cluster) gilt als Erfolg. Das Uncordon übernimmt `uncordon-node.yml`,
+  das `controlplane-1.yml` und `worker-1.yml` am Ende importieren (Play „Uncordon nach Provisioning“, läuft immer).
+- `community.general.yaml` wurde in 12.0.0 entfernt, deshalb setzt `ansible.cfg` `callback_result_format = yaml` am Default-Callback.
   `worker_apt_update_reboot_timeout_seconds` (300) gilt für den Neustart samt erneuter Erreichbarkeit und für die Wartezeit danach, bis
   sich k3s-Agent und Netzwerk gesetzt haben.
 - `dns-fallback.yaml.j2` ergänzt nur `nameservers` für `worker_apt_update_dns_fallback_interface`. Netplan führt das mit der bestehenden Subiquity-Konfiguration zusammen, Adresse und Route bleiben dort unverändert ([00006_NightlyWorkerUpdate](../00000_Hardware/00100_Energie/00103_NightlyWorkerUpdate/index.md)).

@@ -79,7 +79,7 @@ Release-Commit `chore(release): X [skip ci]` kann direkt auf `main` landen.
 Das Ruleset `entw-2` aus früheren Ständen existiert nicht mehr.
 
 **Wiedereinschalten:** Das gespeicherte Ruleset `main: PR + CI` verlangt `make lint (yamllint, ansible-lint, helm lint)` und `docs links`. Beide Jobs
-gibt es nicht mehr (der Job heißt `make lint (yamllint, helm lint)`, die Link-Prüfung läuft in pkr-lab-docs), `isc-news-bot (typecheck, unit und
+gibt es nicht mehr (der Job heißt `make lint (yamllint, helm lint)`, die Link-Prüfung läuft in pkr-lab/docs), `isc-news-bot (typecheck, unit und
 Mock-Tests)` fehlt. Ein aktiviertes Ruleset würde jeden PR auf „pending“ halten. Zuerst `scripts/setup-main-ruleset.sh` ausführen, das die aktuelle Liste
 enthält. Es legt das Ruleset als `active` an.
 

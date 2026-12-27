@@ -140,7 +140,7 @@ flowchart LR
     ansible["capulus-ansible<br/>Hosts, k3s, Kiosks"]
     core["capulus-core<br/>ArgoCD-Apps, Promotion"]
     ios["capulus-ios<br/>SwiftUI-App"]
-    docs["pkr-lab-docs<br/>Dokumentation"]
+    docs["pkr-lab/docs<br/>Dokumentation"]
     sync["capulus-wiki-sync<br/>Docs → Wiki.js"]
   end
   docs -->|"Tarball"| sync
@@ -159,7 +159,7 @@ flowchart LR
 | [capulus-core](https://github.com/pkr-lab/capulus-core) | ArgoCD-Apps, Bootstrap, Promotion, Skripte, Token-Register, Root-CA unter `pki/` | – |
 | [capulus-ansible](https://github.com/pkr-lab/capulus-ansible) | Playbooks und Rollen für Hosts, k3s, Kiosks | rendert `argocd/bootstrap/` (`make render-bootstrap CORE_DIR=…`), lädt alert-caller-Quellen aus einem core-Tag |
 | [capulus-ios](https://github.com/pkr-lab/capulus-ios) | SwiftUI-App „Homeserver Dashboard“ | spricht die API von `carplay-api` an, trägt eine Kopie der Root-CA |
-| [pkr-lab-docs](https://github.com/pkr-lab/pkr-lab-docs) | diese Dokumentation | – |
+| [docs](https://github.com/pkr-lab/docs) | diese Dokumentation | – |
 | [capulus-wiki-sync](https://github.com/pkr-lab/capulus-wiki-sync) | Code des Wiki-Syncs (Docs → Wiki.js) | läuft als Image im Chart `argocd/apps/prod/wiki-docs-sync`, siehe [wiki-sync](0b000_Projekt/0b006_WikiSync.md) |
 
 ---
@@ -488,7 +488,7 @@ Pläne und Analysen. Jedes Doc trägt in seiner Statuszeile, wie weit es umgeset
 | [Konfiguration](0b000_Projekt/0b003_Konfiguration.md) | Wo was konfiguriert wird, aufgeteilt nach Repo. Die Hostkonfiguration (Inventory, Variablen, Rollen) liegt in capulus-ansible, die Cluster-Konfiguration hier. |
 | [Nutzung](0b000_Projekt/0b004_Nutzung.md) | Typische Abläufe im Betrieb. Befehle für Hosts (Playbooks, `make …`) laufen im Verzeichnis von capulus-ansible. |
 | [Releases](0b000_Projekt/0b005_Releases.md) | Releases entstehen automatisch aus den Commit-Nachrichten. Der Prozess ist in allen Repos von pkr-lab gleich und läuft über die wiederverwendbaren Workflows im Repo pkr-lab/.github, beschrieben unter github-workflows. |
-| [Wiki-Sync (wiki-docs-sync)](0b000_Projekt/0b006_WikiSync.md) | Der Wiki-Sync spiegelt dieses Docs-Repo (`pkr-lab-docs`) nach Wiki.js im PROD-Cluster. Er läuft als CronJob alle 15 Minuten. Der Code liegt im Repo capulus-wiki-sync, das Helm-Chart in capulus-core. |
+| [Wiki-Sync (wiki-docs-sync)](0b000_Projekt/0b006_WikiSync.md) | Der Wiki-Sync spiegelt dieses Docs-Repo (`pkr-lab/docs`) nach Wiki.js im PROD-Cluster. Er läuft als CronJob alle 15 Minuten. Der Code liegt im Repo capulus-wiki-sync, das Helm-Chart in capulus-core. |
 
 ### Host-Provisionierung (`../capulus-ansible/`)
 

@@ -1,4 +1,4 @@
-# pkr-lab-docs
+# pkr-lab/docs
 
 Zentrale Dokumentation aller Projekte von pkr-lab. Jedes Projekt hat einen eigenen Ordner, dessen Name dem Repo entspricht. Die Code-Repos selbst enthalten nur eine kurze README mit Zweck, Quickstart und einem Link hierher.
 
@@ -37,7 +37,7 @@ Einstieg bei Störungen: **[Zentrale Fehlersuche](capulus/capulus-core/00000_Har
 ## Aufbau
 
 ```
-pkr-lab-docs/
+docs/
 ├── README.md
 ├── capulus-core/            Bereiche 00000_Hardware, 01000_Prod, 02000_Tech, 03000_Entw, 04000_Plattform … 0d000_Assets
 ├── capulus-ansible/         Bereiche 00000_Hardware, 02000_Tech (je Rolle ein Ordner), 04000_Betriebssystem, 0b000_Projekt

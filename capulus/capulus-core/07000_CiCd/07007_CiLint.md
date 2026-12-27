@@ -24,6 +24,7 @@ Branch `entw` auf, bevor ein PR nach `main` entsteht.
 | `geänderte Pfade` | immer, ermittelt die betroffenen Go-Module und Bots |
 | `go build, vet, test, tidy` | nur bei Änderungen in einem Go-Modul (Verzeichnis mit `go.mod`) |
 | `<bot> (typecheck, unit und Mock-Tests)` | Matrix, je ISC-Bot bei Änderungen in `argocd/apps/tech/<bot>/`, alle bei Änderungen in `libs/isc-common/` |
+| `ollama-pc (Node-Tests)` | nur bei Änderungen unter `argocd/apps/tech/n8n/` |
 | alle übrigen | immer |
 
 Alles läuft bei Änderungen an `ci.yml` oder `images/playwright-chromium/`, bei Push auf `main`, manuell und beim Aufruf per `workflow_call`. Neue Bots werden über `argocd/apps/tech/isc-*-bot/package.json` gefunden. Ein übersprungener Job zählt für GitHub als bestanden. Schlägt `geänderte Pfade` fehl, läuft der Go-Job trotzdem.
@@ -37,7 +38,8 @@ Alles läuft bei Änderungen an `ci.yml` oder `images/playwright-chromium/`, bei
 | `make lint (yamllint, ansible-lint, helm lint)` | YAML-Syntax (`ansible/`, `argocd/`), Ansible-Best-Practices, `helm lint` je Chart | ruft schlicht `make lint` auf — dieselbe Prüfung wie lokal |
 | `helm template \| kubeconform` | rendert jeden Chart und validiert die entstandenen Ressourcen gegen echte API-Schemas; prüft zusätzlich **reine Manifest-Ordner** (ohne `Chart.yaml`) und `argocd/bootstrap*` | [kubeconform](https://github.com/yannh/kubeconform) mit CRD-Katalog |
 | `go build, vet, test, tidy` | jedes Go-Modul im Repo: `go mod tidy -diff`, `go build`, `go vet`, `go test` | Go (`stable`); Module per `git ls-files` gefunden |
-| `docs links` | läuft seit der Verlagerung der Doku nicht mehr in capulus-core, sondern im Repo pkr-lab-docs (zusätzlich mit lychee): relative Links und Überschriften-Anker in allen `*.md` (Slug-Regeln wie auf GitHub) | [`scripts/check-doc-links.py`](https://github.com/pkr-lab/pkr-lab-docs/blob/main/scripts/check-doc-links.py) |
+| `docs links` | läuft seit der Verlagerung der Doku nicht mehr in capulus-core, sondern im Repo pkr-lab/docs (zusätzlich mit lychee): relative Links und Überschriften-Anker in allen `*.md` (Slug-Regeln wie auf GitHub) | [`scripts/check-doc-links.py`](https://github.com/pkr-lab/docs/blob/main/scripts/check-doc-links.py) |
+| `ollama-pc (Node-Tests)` | Unit- und Workflow-Tests in `argocd/apps/tech/n8n/ollama-pc/` (`npm test`) | Node 22 |
 | `token register` | Pflichtfelder, Datumsformat und `max_age_days` in [`ops/token-register.yaml`](https://github.com/pkr-lab/capulus-core/blob/main/ops/token-register.yaml), überfällige Rotation (`issued` plus `max_age_days` in der Vergangenheit), abgelaufene `expires`, und dass jede `SealedSecret`-Datei im Repo dort auftaucht | [`scripts/check-token-register.py`](https://github.com/pkr-lab/capulus-core/blob/main/scripts/check-token-register.py), siehe [0a009_StandbyClusterHaPaar](../0a000_Planung/0a009_StandbyClusterHaPaar.md#token-management) |
 | `gitleaks` | Plaintext-Secrets in PRs, bevor sie versiegelt werden | [gitleaks](https://github.com/gitleaks/gitleaks), Konfiguration siehe unten |
 
@@ -126,8 +128,8 @@ Lokal: `python3 scripts/check-doc-links.py`.
 - **Kein Deploy, kein Zugriff auf den Cluster** — reine Statik-Prüfung,
   `permissions: contents: read`.
 - **Kein Ersatz für `helm dependency update`** bei vendorisierten
-  Subcharts — `Chart.lock`/`charts/*.tgz` werden weiterhin manuell
-  gepflegt (siehe `renovate.json`, dieselbe Ausnahme gilt hier).
+  Subcharts — `Chart.lock`/`charts/*.tgz` kommen aus dem Renovate-PR
+  ([07002_Renovate](07002_Renovate.md)) oder von Hand.
 - **Kein Ansible-Lauf gegen echte Hosts** — `ansible-lint` prüft nur
   Syntax/Best-Practices der Playbooks/Rollen selbst.
 - **Kein Bau der Container-Images** — das macht
@@ -186,7 +188,7 @@ Die Jobs lassen sich lokal nachstellen:
 make lint                                                       # yamllint und helm lint
 helm template argocd/apps/<cluster>/<app> | kubeconform -strict -ignore-missing-schemas -summary
 python3 scripts/check-token-register.py
-python3 scripts/check-doc-links.py                              # Links in pkr-lab-docs
+python3 scripts/check-doc-links.py                              # Links in pkr-lab/docs
 (cd argocd/apps/tech/carplay-api/src && go build ./... && go vet ./... && go test ./...)
 ```
 

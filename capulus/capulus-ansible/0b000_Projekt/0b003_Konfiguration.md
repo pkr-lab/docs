@@ -14,7 +14,7 @@
 | `files/homeserver-root-ca.pem` | Kopie der Root-CA aus capulus-core (`pki/`) |
 | `.yamllint`, `.ansible-lint` | Lint-Konfiguration |
 | `.gitleaks.toml` | Secret-Scan; erlaubt die öffentlichen APT-Key-Fingerprints |
-| `renovate.json` | Renovate: GitHub-Actions-Digests und die Helm-Version der Rolle `k3s` |
+| `renovate.json` | Renovate: Actions-Digests, Helm, Ollama, vmagent, baresip, Piper, qpdl-Commit, Alpine. Bei Ollama und vmagent die Prüfsumme im selben PR nachziehen, bei baresip die Patches prüfen |
 
 ## Wichtige Variablen in `group_vars/all.yml`
 

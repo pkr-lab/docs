@@ -18,7 +18,7 @@ Das Backend dazu: [carplay-api](../../capulus-core/02000_Tech/02800_Geraete/0280
 | **Homeserver** | *Homeserver herunterfahren* | Öffnet ein Warn-Sheet mit Code-Eingabe. Kein Wake-on-LAN möglich. Das Sheet warnt: ohne ControlPlane-0 ist die Kubernetes-API nicht schreibbar, auch wenn ControlPlane-1 läuft |
 | **Windows-PC (Vereinsheim)** | *Aufwecken* | Sendet ein Magic Packet über den Banana Pi am Standort. Kein Online-Status, keine Rückfrage |
 
-Der Online-Status der Karten kommt aus den Host-Metriken der Übersicht (`hosts[]`, Kennung `controlplane-1`, `worker-1`, `homeserver`). Ist ein Host dort nicht aufgeführt, gilt er auf den Worker-Karten und auf der ControlPlane-1-Karte als offline, auf der Homeserver-Karte als online.
+Der Online-Status der Karten kommt aus den Host-Metriken der Übersicht (`hosts[]`, Kennung `controlplane-1`, `worker-1`, `homeserver`). Ist ein Host dort nicht aufgeführt, gilt er auf den Worker-Karten und auf der ControlPlane-1-Karte als offline. Ohne Daten zeigt die Homeserver-Karte „Status unbekannt“.
 
 ---
 
@@ -72,7 +72,7 @@ Nach jeder Wake- oder Shutdown-Aktion lädt die App das Dashboard neu (`Dashboar
 
 - Die Helligkeit wird beim Loslassen des Sliders gesendet (nicht während des Ziehens). Der Slider springt optimistisch auf den Wert und danach auf die Antwort des Backends.
 - Es gibt **kein** Feedback über den Fortschritt eines Shutdowns und kein Rückgängigmachen.
-- Fehlertexte der drei Aufrufgruppen stehen als rote Zeile unten auf der Seite (`actionError`, `remoteWolError`) bzw. in der Helligkeitskarte (`brightnessError`). Der Erfolg eines Wake/Shutdown wird nur beim Vereinsheim-PC angezeigt („Magic Packet gesendet.“).
+- Fehlertexte der drei Aufrufgruppen stehen als rote Zeile unten auf der Seite (`actionError`, `remoteWolError`) bzw. in der Helligkeitskarte (`brightnessError`), beim Homeserver-Shutdown zusätzlich im Warn-Sheet (`homeserverShutdownError`). Der Erfolg eines Wake/Shutdown wird nur beim Vereinsheim-PC angezeigt („Magic Packet gesendet.“).
 - „Magic Packet gesendet.“ heißt nicht, dass der PC an ist: Der Agent bestätigt nur das Senden.
 - Das Zahnrad oben rechts öffnet die [Einstellungen](../00000_Einrichtung/00002_Konfiguration.md#keychain-einträge) (Tokens).
 

@@ -16,6 +16,10 @@ Ablauf eines Laufs: Pro SQLite- oder Postgres-Quelle erzeugt ein InitContainer e
 | `SQLite` | konsistente Kopie in `/stage/<name>/`, PVC ohne die DB-Datei |
 | `Postgres` | Dump in `/stage/<name>/<database>.dump` |
 
+Der Operator setzt manuelle Änderungen an Backup-CronJobs (z. B. `suspend`, Image, Zeitplan) zurück. Pausieren nur über `spec.suspend` (in Git).
+
+Jobs: Abbruch nach 6 Stunden, kein ServiceAccount-Token, Seccomp `RuntimeDefault`, keine Privilegien-Ausweitung, ohne `NET_RAW` (`pg_dump` ohne Capabilities). Root bleibt nötig, für `apk add` und das Lesen fremder PVC-Dateien.
+
 ---
 
 ## Status
@@ -34,6 +38,8 @@ kubectl -n vaultwarden describe backup vaultwarden
 | `Suspended` | `spec.suspend: true` |
 
 Conditions: `Ready` (CronJob abgeglichen) und `Healthy` (letzter Lauf).
+
+Bei ungültigem Spec steht `Ready=False`; ein erneuter Versuch folgt erst nach einer Änderung der Ressource. Ein bestehender CronJob läuft mit altem Stand weiter.
 
 ## Lauf von Hand auslösen
 
@@ -72,7 +78,7 @@ Die restic-Repositories unterscheiden sich nicht von den früheren CronJob-Repos
 
 | Symptom | Ursache und Abhilfe |
 |---|---|
-| `kubectl get backup` zeigt `Ready=False`, Reason `ReconcileFailed` | Meldung in `describe backup`. Typisch: ungültige Quelle (fehlendes `pvcName`) oder ein CronJob gleichen Namens, der nicht zum `Backup` gehört |
+| `kubectl get backup` zeigt `Ready=False`, Reason `ReconcileFailed` | Meldung in `describe backup`. Typisch: ungültige Quelle (fehlendes `pvcName`, unerlaubtes `sqlite.file` oder `postgres.database`) oder ein CronJob gleichen Namens, der nicht zum `Backup` gehört |
 | Pod des Operators `ImagePullBackOff` | Pull-Secret `ghcr-pull` fehlt oder `image.tag` gibt es in GHCR nicht |
 | Job schlägt mit `wrong password` fehl | `repository.passwordSecretRef` zeigt auf ein falsches Secret oder Key. Passwort des Repositories im Passwortmanager prüfen |
 | `pg_dump: aborting because of server version mismatch` | `images.postgres` auf dieselbe oder eine neuere Major-Version als der Server setzen |

@@ -14,7 +14,7 @@ Nachschlagewerk für alle 20 Skripte unter [`scripts/`](https://github.com/pkr-l
 | Sicherheit | `security-issues.py`, `scan-cluster-images.sh` | `security-issues.yml`, `image-scan.yml`, `codeql.yml` |
 | Repo-Verwaltung | `setup-main-ruleset.sh` | `commitlint.yml`, `release.yml`, `renovate.yml`, `mirror-gitlab.yml`, `tailscale-poc.yml`, `ci.yml` |
 
-Gemeinsame Regeln aller Bash-Skripte: `set -euo pipefail`, Fehlermeldungen beginnen mit `Fehler:` und gehen auf stderr, Exit-Code ≠ 0 bei Fehlern. Alle `seal-*`-Skripte lesen den Klartext nie aus dem Repo, schreiben nur versiegelte Werte in `values.yaml` (per `sed`) und committen nichts.
+Gemeinsame Regeln aller Bash-Skripte: `set -euo pipefail`, Fehlermeldungen beginnen mit `Fehler:` und gehen auf stderr, Exit-Code ≠ 0 bei Fehlern. Alle `seal-*`-Skripte lesen den Klartext nie aus dem Repo, schreiben nur versiegelte Werte in `values.yaml` (per `sed`) und committen nichts. Gemeinsame Funktionen (Prüfungen, `kubeseal`-Aufruf, Abfrage) stehen in `scripts/lib/seal.sh`, für die ISC-Bots in `scripts/lib/seal-isc-bot.sh`.
 
 ---
 

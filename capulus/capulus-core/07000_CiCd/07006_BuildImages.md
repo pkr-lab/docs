@@ -16,7 +16,7 @@ Weg ist entfernt.
 
 | Trigger | Bedingung |
 |---|---|
-| `push` auf `main` | Pfad-Filter pro App (`Dockerfile`, Source-Verzeichnis, `.dockerignore`) — siehe `on.push.paths` im Workflow |
+| `push` auf `main` | Pfad-Filter pro App (`Dockerfile`, Source-Verzeichnis, `.dockerignore`) — siehe `on.push.paths` im Workflow. Die Liste wird nur dort gepflegt, `pull_request` übernimmt sie per YAML-Anker |
 | `pull_request` gegen `main` | **Probebuild ohne Push**: dieselben Pfad-Filter und dasselbe Gate pro App, aber `push: false` und kein GHCR-Login. Ein kaputtes Dockerfile oder ein Go-Fehler fällt so vor dem Merge auf. Kein Pflicht-Check (siehe [07008_BranchSchutzMain](07008_BranchSchutzMain.md)); die Go-Module prüft zusätzlich der Pflicht-Job `go-check` in [07007_CiLint](07007_CiLint.md). |
 | `workflow_dispatch` | Manuell über GitHub → Actions → "Build Workload Images" → "Run workflow", App wählbar (`all` oder einzeln) — für einen Rebuild ohne Datei-Änderung, z. B. um ein neues Base-Image einzufangen |
 

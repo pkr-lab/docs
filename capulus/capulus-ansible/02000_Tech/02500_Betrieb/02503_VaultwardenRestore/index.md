@@ -16,7 +16,7 @@ Defaults aus `defaults/main.yml`. Überschreiben in `group_vars/` oder `host_var
 |---|---|---|
 | `vaultwarden_namespace` | `vaultwarden` | – |
 | `vaultwarden_release` | `vaultwarden` | – |
-| `vaultwarden_restore_image` | `alpine:3.20` | – |
+| `vaultwarden_restore_image` | `alpine:3.25` | – |
 | `force_restore` | `false` | – |
 
 ## Ablauf

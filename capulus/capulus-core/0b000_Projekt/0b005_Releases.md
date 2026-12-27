@@ -6,7 +6,7 @@ Releases entstehen automatisch aus den Commit-Nachrichten. Der Prozess ist in al
 
 1. Änderungen kommen per Pull Request nach `main`. Der Check **commitlint** prüft, dass alle Commits des Pull Requests dem Format [Conventional Commits](https://www.conventionalcommits.org/) folgen.
 2. Jeder Push auf `main` startet `.github/workflows/release.yml`. Der Workflow ruft den zentralen Release-Workflow auf (semantic-release).
-3. semantic-release bestimmt aus den Commits seit dem letzten Tag die nächste Version nach [SemVer](https://semver.org/), schreibt `CHANGELOG.md` fort (Commit `chore(release): X.Y.Z [skip ci]`), setzt den Git-Tag `vX.Y.Z` und veröffentlicht ein GitHub-Release mit Release Notes.
+3. semantic-release bestimmt aus den Commits seit dem letzten Tag die nächste Version nach [SemVer](https://semver.org/), setzt den Git-Tag `vX.Y.Z` und veröffentlicht ein GitHub-Release mit Release Notes.
 
 | Commit | Wirkung |
 |---|---|
@@ -19,7 +19,7 @@ Format: `<typ>(<scope>): <beschreibung>`, Der Typ und der Scope sind kleingeschr
 
 ## Versionen
 
-Die Versionierung läuft bei den bestehenden Tags weiter (`v3.x`). Die Konfiguration von semantic-release liegt zentral; die frühere `.releaserc.json` entfällt, `CHANGELOG.md` kommt neu dazu.
+Die Versionierung läuft bei den bestehenden Tags weiter (`v3.x`). Die Konfiguration von semantic-release liegt zentral; die frühere `.releaserc.json` entfällt.
 
 ## Artefakte
 
@@ -27,4 +27,4 @@ Keine Release-Dateien. Die Workload-Images baut `build-images.yml` getrennt mit 
 
 ## Änderungsprotokoll
 
-[CHANGELOG.md](https://github.com/pkr-lab/capulus-core/blob/main/CHANGELOG.md) im Repo und die [GitHub Releases](https://github.com/pkr-lab/capulus-core/releases).
+Die [GitHub Releases](https://github.com/pkr-lab/capulus-core/releases). `CHANGELOG.md` wird nicht mehr fortgeschrieben (`changelog: false`).

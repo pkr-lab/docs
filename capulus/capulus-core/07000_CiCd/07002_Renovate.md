@@ -24,10 +24,7 @@ Config liegt in [`renovate.json`](https://github.com/pkr-lab/capulus-core/blob/m
 
 **Digest-Pinning:** Für Docker-Images gilt `pinDigests: true`. Renovate hängt an jeden Tag den Digest (`tag@sha256:…`), die Charts setzen `repository:tag` zusammen, das bleibt gültig. Ausgenommen sind die selbst gebauten Images unter `ghcr.io/pkr-lab/**`: Deren Tag (`sha-<commit>`) setzen `build-images.yml` und `bump-image-tag.py` neu, ein von Renovate festgeschriebener Digest würde dabei veralten. Der erste Lauf öffnet einen größeren PR je App, der die Digests ergänzt.
 
-**Bewusst ausgenommen:** `**/charts/**` (vendored `.tgz`-Subcharts, z. B.
-`argocd/apps/tech/headlamp/charts/headlamp-*.tgz`) und `Chart.lock` — die werden
-weiterhin manuell per `helm dependency update` aktualisiert, nicht per
-Renovate-PR gegen eine generierte Lockdatei.
+**Chart-Updates:** Der PR ändert `Chart.yaml`, `Chart.lock` und die eingecheckten `charts/*.tgz`. Die Archive zieht Renovate nur mit `postUpdateOptions: ["helmUpdateSubChartArchives"]` nach (ohne die Option änderte sich nur `Chart.lock`). Fehlt das neue Archiv im PR, `helm dependency build` im App-Ordner ausführen und nachschieben.
 
 ---
 
@@ -95,7 +92,7 @@ irgendwo im Repo selbst.
 | Symptom | Hinweis |
 |---|---|
 | Kein PR trotz neuer Upstream-Version | Dependency-Dashboard-Issue prüfen — Update evtl. wegen Versions-Constraint zurückgehalten |
-| PR für `charts/*.tgz` oder `Chart.lock` erscheint doch | `packageRules`-Ausschluss in `renovate.json` prüfen, Pfad ggf. nicht getroffen |
+| Chart-PR ohne neues `charts/*.tgz` | `postUpdateOptions` in `renovate.json` prüfen, sonst `helm dependency build` im App-Ordner |
 | Renovate reagiert **gar nicht** mehr (kein Dependency-Dashboard-Issue, keine PRs, obwohl `renovate.json` valide ist) | Meist ein App-Installations-Problem, kein Config-Problem — lokal geprüft: `renovate.json` ist gültiges JSON, alle `fileMatch`-Pfade (`argocd/apps/*/values.yaml`, `.../Chart.yaml`) existieren tatsächlich im Repo. Nächste Schritte: 1) [github.com/settings/installations](https://github.com/settings/installations) bzw. für Orgs `github.com/organizations/pkr-lab/settings/installations` öffnen und prüfen, ob die Renovate-App dort noch gelistet ist und Zugriff auf `capulus-core` hat. 2) Falls nicht (mehr) installiert oder Zugriff entzogen: unter „Einmalige Einrichtung" oben neu installieren. 3) Bis das geklärt ist, läuft der Fallback-Workflow unten unabhängig von der App. |
 
 ---

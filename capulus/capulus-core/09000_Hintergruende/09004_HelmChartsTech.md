@@ -71,6 +71,8 @@ Diese Images laufen bewusst **als root** oder brauchen einen Root-Start, ein erz
 
 **Seccomp und n8n-Image.** Die selbst gebauten und gehärteten Charts (alamos-apager, alamos-relay, carplay-api, cloudflared in TECH und PROD, github-release-watcher, mediamtx, ntfy-bridge, wiki-docs-sync) setzen im Container-`securityContext` `seccompProfile: RuntimeDefault`. Containerd wendet ohne diese Angabe kein Seccomp-Profil an. Die Images (Python, cloudflared, mediamtx) wurden vorab lokal unter Dockers Standardprofil, als Nicht-root, mit `--read-only` und `--cap-drop ALL` gestartet. Nicht umgestellt sind Charts mit Root-Start oder Fremd-Images (Tabelle oben, außerdem Zammad, Monitoring, Argo Workflows, Semaphore, MinIO, n8n, Nextcloud, Immich und weitere), weil ein Profil dort nur pro App mit Test eingeführt werden kann. Das n8n-Image bekommt kein explizites `USER`: Es läuft ohnehin als `node`, und jede Änderung am Dockerfile löst einen Rebuild und Neustart des empfindlichen n8n aus (SQLite auf dem NAS).
 
+Die Backup-CronJobs (Immich, Nextcloud, Wiki.js, Vaultwarden, MDM) und die Container des Wartungs-Workflows (`alpine:3.25`) setzen ebenfalls `RuntimeDefault` und `allowPrivilegeEscalation: false`.
+
 Die Dockerfiles von carplay-api und pacman sind Multi-Stage-Builds: Ein statisches Go-Binary kommt auf ein Distroless-Image ohne Shell,
 Paketmanager und libc — nichts, was ein Angreifer im kompromittierten Container nutzen könnte, und nichts zu patchen. Beim carplay-api ist
 die im Image gesetzte UID nur der Image-Default, das `securityContext` des Deployments (`runAsUser: 1000`) überschreibt sie.
