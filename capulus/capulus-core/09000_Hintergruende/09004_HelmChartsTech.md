@@ -505,7 +505,7 @@ weil ein Ausfall des Clusters (und damit kein Anruf) bewusst in Kauf genommen wi
 - Die Notizen „Nachweise kamen per E-Mail“ und „Upload-Status prüfen“ setzt der Node „Antwortentwurf extrahieren“ selbst, sobald die Mail einen Anhang hat und Nachweis, Zertifikat, Urkunde, Erste Hilfe, Selbsterklärung oder E-Learning nennt. Das Modell hat sie nur unzuverlässig gesetzt.
 - Der Buchungsstand vor dem Schreiben nutzt nur Treffer mit passender E-Mail-Adresse, ein bloßer Namenstreffer könnte eine fremde Person sein. Die Weiche „ISC vorab nötig?“ wird per Merge wieder zusammengeführt, damit die folgenden Knoten nur einmal laufen.
 - Das Wissen wird per Stichwort ausgewählt statt per Embedding-Suche: nachvollziehbar, ohne zweites Modell und ohne Index. Die Muster sind absichtlich breit, eine Datei zu viel schadet weniger als eine fehlende. `themen.json` liegt in `knowledge-refs/`, weil das Chart aus `knowledge/` nur `*.md` in die ConfigMap nimmt.
-- Die Rücktrittsbedingungen im Firmenwissen stammen aus den [Teilnahmebedingungen](https://andernach.dlrg.de/kurse-und-sicherheit/anmeldung/teilnahmebedingungen/) (Stand 2026-12-26). Ändert sich die Seite, `12_absage_krankheit_umbuchung.md` nachziehen.
+- Die Rücktrittsbedingungen im Firmenwissen stammen aus den [Teilnahmebedingungen](https://andernach.dlrg.de/kurse-und-sicherheit/anmeldung/teilnahmebedingungen/) (Stand 2026-12-26). Die Entwürfe dürfen Stornofristen und -beträge daraus nennen (Vorgabe 2026-12-27). Ändert sich die Seite, `12_absage_krankheit_umbuchung.md` nachziehen.
 
 ### isc-rechnungs-bot
 

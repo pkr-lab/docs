@@ -419,11 +419,15 @@ Bis dahin ist die Datei-Lösung einfacher, nachvollziehbar (alles steht im Git) 
 | Kurs-Warteliste | ISC-Status „Warteliste“ oder die Mail nennt die Warteliste eines Kurses. Der ISC-Status lädt zusätzlich `13_warteliste_und_nachruecken.md` |
 | Formular Selbsterklärung | Mail fragt nach Vordruck oder eigenem Text |
 | Anhänge | Eingang nicht bestätigen |
+| Anmeldung oder Zahlung erwähnt | Weder Eingang noch Anmeldung, Zahlung oder Mitgliedschaft bestätigen, außer was der ISC-Stand nennt |
+| Upload-Frist (nur mit Link, nicht auf der Warteliste) | Crashkurs: „7 Tage vor Kursbeginn (Samstag bis 12 Uhr)“ wörtlich, ohne berechnetes Datum. Prüfungskurs: Mail der Seminarverwaltung. Erwachsenenschwimmkurs: Selbsterklärung bis zum Tag vor Kursbeginn |
 | Anrede | Name aus dem Absender, wenn die Person ihn in der Mail selbst nennt. „Herr“, „Frau“ und „Damen und Herren“ in der Anredezeile ersetzt der Code danach |
 
 Nach der Antwort:
 
 - Fehlt der verlangte Link, hängt der Code ihn als `[KURSLINK: …]` an. Regel: lieber einmal zu oft als einmal zu wenig.
+- Fehlt bei Crash- oder Prüfungskurs die Frist, hängt der Code den passenden Satz an. „zeitnah“ und „Anmeldebestätigung“ als Fristangabe werden gemeldet.
+- Ein Datum hinter „bis“, das weder in Mail, Verlauf noch Anmeldestand steht, ersetzt der Code durch die Fristregel (sonst `[BITTE PRÜFEN: Frist]`) und meldet es. Im Test erfand das Modell beim Prüfungskurs in allen Läufen ein Datum.
 - Verstöße (Eingang bestätigt, „Herr/Frau“, Warteliste nicht genannt, Warteliste Schwimmtraining bei Kursfrage, fehlender Anhang, fremde Adresse) stehen als `[INTERN: …]` über dem Entwurf und damit in der internen Notiz. Es wird nicht neu erzeugt.
 
 ## Testsatz
