@@ -9,7 +9,7 @@ z. B.:
 - Neues Dokument in Paperless → ntfy-Push
 - Neuer GitHub-Release → Zammad-Ticket
 - Wetterwarnung DWD → ntfy-Alert
-- Neues Ticket in externem Zammad → KI-Antwortentwurf (täglich, lokales LLM)
+- Neues Ticket in externem Zammad → KI-Antwortentwurf (alle 30 Minuten, lokales LLM)
 - Neue Mail von einer bestimmten Adresse → Nachricht in einen WhatsApp-Kanal
 - Neue Mail mit JSON und Bildern → Beitrag auf Instagram
 
@@ -441,11 +441,11 @@ in B bei Bedarf per Wake-on-LAN geweckt ([02016_Ollama](../02702_Ollama/index.md
 
 ### A) `zammad-externer-ki-lauf-taeglich.json` (Auslöser)
 
-**Schedule Trigger** (**1× täglich**, Default 07:00 Uhr) und ein manueller
+**Schedule Trigger** (**alle 30 Minuten**) und ein manueller
 Trigger rufen per **Execute Workflow** Sub-Workflow B auf. Mehr passiert hier
 nicht: Das Hochfahren und Herunterskalieren eines Ollama-Pods und das feste
 Warten entfallen, weil der PC erst dann geweckt wird, wenn B ein Ticket
-tatsächlich bearbeitet. An Tagen ohne Tickets bleibt der PC aus.
+tatsächlich bearbeitet. Ohne Tickets ohne Entwurf bleibt der PC aus.
 
 ### B) `zammad-tickets-verarbeiten.json` (Sub-Workflow)
 
