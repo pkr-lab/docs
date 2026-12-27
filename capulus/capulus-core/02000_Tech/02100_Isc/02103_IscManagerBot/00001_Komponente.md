@@ -14,4 +14,4 @@ Vollständige Doku (Ablauf, Abgleich, Mapping, API, Secrets, Deployment, n8n-Wor
 | `test/unit/` | Unit-Tests: Mapping, Datum, Abgleich, Plan, TOTP (RFC-6238-Vektoren), Validierung, Logger |
 | `test/e2e/` | Playwright-Tests gegen Mock-SEWOBE und Mock-ISC, kein Zugriff auf die echten Systeme |
 | `scripts/smoke.ts` | Dry-Run gegen die echten Systeme (`npm run smoke`) |
-| `templates/` | Helm-Chart: Deployment, Service, ConfigMap, SealedSecret, NetworkPolicies |
+| `templates/` | Helm-Chart: ConfigMap und SealedSecret, der Rest kommt aus `libs/isc-chart` |

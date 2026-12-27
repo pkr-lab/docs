@@ -157,7 +157,7 @@ Antwort: `ok`, `von`, `bis`, `tage`, `gelesen` (`personen`, `gruppen`, `tabellen
 | `doppelt` | `personen` (Anzahl der Personen mit dieser Nummer) |
 | `nicht_gefunden` | — |
 
-Fehler: `ok: false`, `errorCode`, `step`, `error`. Ungültige Eingaben ergeben `400`, ein laufender Lauf `429`. Login, Gliederungswechsel und Browser-Start kommen per Import aus `isc-news-bot` (`src/basis.ts`), siehe [0200b_IscNewsBot](../02104_IscNewsBot/index.md).
+Fehler: `ok: false`, `errorCode`, `step`, `error`. Ungültige Eingaben ergeben `400`, ein laufender Lauf `429`. Login, Gliederungswechsel und Browser-Start kommen aus der [gemeinsamen Basis](../02109_GemeinsameBasis/index.md).
 
 ## Secrets anlegen und versiegeln
 

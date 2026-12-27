@@ -272,7 +272,7 @@ Rotation: Schritte 2 bis 4 wiederholen. Für `API_TOKEN` zuerst die neue Credent
 
 - Namespace `isc-manager-bot` muss in `argocd_workloads_apps` (`roles/argocd/defaults/main.yml` in capulus-ansible) stehen, danach dort `make render-bootstrap CORE_DIR=<Pfad zu capulus-core>`. Die Dateien unter `argocd/bootstrap/` sind generiert.
 - Der Image-Pull-Secret `ghcr-pull` muss im Namespace existieren, wie bei den anderen Apps.
-- `build-images.yml` baut `ghcr.io/pkr-lab/isc-manager-bot` bei Änderungen an Dockerfile, `package*.json`, `tsconfig.json`, `src`, `test` und `scripts` und schreibt `sha-<commit>` nach `image.tag`. Das [Basisimage `playwright-chromium`](../../../07000_CiCd/07006_BuildImages.md#basis-image-playwright-chromium) muss zur npm-Version von `playwright` passen, sonst bricht der Image-Build ab.
+- `build-images.yml` baut `ghcr.io/pkr-lab/isc-manager-bot` bei Änderungen an Dockerfile, `package*.json`, `tsconfig.json`, `src`, `test`, `scripts` und `libs/isc-common` und schreibt `sha-<commit>` nach `image.tag`. Das [Basisimage `playwright-chromium`](../../../07000_CiCd/07006_BuildImages.md#basis-image-playwright-chromium) muss zur npm-Version von `playwright` passen, sonst bricht der Image-Build ab.
 - Die CI führt den Job `isc-manager-bot` (Typecheck, Unit- und Mock-Tests) aus, ohne Zugriff auf die echten Systeme.
 
 ---
@@ -342,7 +342,7 @@ Einrichten: Ordner `NewPerson` im Postfach anlegen, Workflow importieren, Creden
 
 ## Selektoren anpassen bei Änderungen an ISC oder SEWOBE
 
-Alle Selektoren stehen an zwei Stellen: `src/isc/selectors.ts` und `src/sewobe/selectors.ts`. Ändert sich eine Seite, meldet der Bot `FORM_CHANGED` mit dem fehlenden Element. Die Mocks in `test/fixtures/mock-isc.ts` und `mock-sewobe.ts` müssen dieselben Selektoren bedienen.
+Alle Selektoren stehen an zwei Stellen: `src/isc/selectors.ts` und `src/sewobe/selectors.ts`. Ändert sich eine Seite, meldet der Bot `FORM_CHANGED` mit dem fehlenden Element. Login und Gliederungswechsel im ISC kommen aus der [gemeinsamen Basis](../02109_GemeinsameBasis/index.md). Die Mocks in `test/fixtures/mock-isc.ts` und `mock-sewobe.ts` müssen dieselben Selektoren bedienen.
 
 ### Lokal testen
 

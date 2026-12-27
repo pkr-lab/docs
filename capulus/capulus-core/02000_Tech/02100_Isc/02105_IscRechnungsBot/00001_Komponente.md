@@ -8,7 +8,7 @@ Vollständige Doku (Fachregeln, Schutzmechanismen, API, Secrets, Deployment, n8n
 
 | Pfad | Inhalt |
 |---|---|
-| `src/basis.ts` | Einzige Stelle, an der Login, Session, Helfer, Logger, Mutex, Auth und Fehlerklassen aus `../isc-news-bot/src` importiert werden |
+| `src/basis.ts` | Einzige Importstelle für die [gemeinsame Basis](../02109_GemeinsameBasis/index.md) |
 | `src/domain.ts` | Entscheidungslogik ohne Browser: aus Stand und Datum wird eine Aktion |
 | `src/runner.ts` | Lauf über alle Seminare im Zeitfenster |
 | `src/seminare.ts` | Auswahl der Seminare (14 bis 400 Tage) |
@@ -18,9 +18,9 @@ Vollständige Doku (Fachregeln, Schutzmechanismen, API, Secrets, Deployment, n8n
 | `src/server.ts`, `src/main.ts` | HTTP-API (`POST /lauf`) und Start |
 | `scripts/lauf.ts` | Lauf von der Kommandozeile (`npm run lauf`), Dry-Run als Standard |
 | `test/unit/` | Unit-Tests: Entscheidungslogik, Zeitfenster, Datum, Parser, Konfiguration, Validierung |
-| `test/e2e/` | Playwright-Tests gegen den lokalen Mock-ISC (`test/fixtures/mock-isc.ts`), kein Zugriff auf das echte ISC |
-| `templates/` | Helm-Chart: Deployment, Service, ConfigMap, SealedSecret, NetworkPolicies |
-| `Dockerfile` | Zweistufig auf [`playwright-chromium`](../../../07000_CiCd/07006_BuildImages.md#basis-image-playwright-chromium), Build-Kontext `argocd/apps/tech`, läuft als uid 1000 |
+| `test/e2e/` | Playwright-Tests gegen den lokalen Mock-ISC (`libs/isc-common/test/mock-isc.ts`), kein Zugriff auf das echte ISC |
+| `templates/` | Helm-Chart: ConfigMap und SealedSecret, der Rest kommt aus `libs/isc-chart` |
+| `Dockerfile` | Zweistufig auf [`playwright-chromium`](../../../07000_CiCd/07006_BuildImages.md#basis-image-playwright-chromium), Build-Kontext ist die Repo-Wurzel, läuft als uid 1000 |
 
 ## Entwicklung
 

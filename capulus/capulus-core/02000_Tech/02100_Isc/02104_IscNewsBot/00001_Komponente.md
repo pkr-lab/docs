@@ -9,11 +9,11 @@ Vollständige Doku (Ablauf, API, Secrets, Deployment, n8n-Workflow, Troubleshoot
 | Pfad | Inhalt |
 |---|---|
 | `src/` | Dienst: HTTP-API (`server.ts`), Lauf-Orchestrierung (`runner.ts`), ISC-Schritte (`isc/`), Validierung |
-| `src/isc/selectors.ts` | Alle Selektoren und URLs des ISC an einer Stelle |
+| `src/isc/selectors.ts` | Selektoren und URLs der News-App, Login und Gliederung aus der [gemeinsamen Basis](../02109_GemeinsameBasis/index.md) |
 | `test/unit/` | Unit-Tests: Validierung, Kategorien, Datum, Timeout, Mutex, Auth, Logger |
-| `test/e2e/` | Playwright-Tests gegen den lokalen Mock-ISC (`test/fixtures/mock-isc.ts`), kein Zugriff auf das echte ISC |
+| `test/e2e/` | Playwright-Tests gegen den lokalen Mock-ISC (`libs/isc-common/test/mock-isc.ts`), kein Zugriff auf das echte ISC |
 | `scripts/smoke.ts` | Dry-Run gegen das echte ISC mit lokalen Zugangsdaten (`npm run smoke`) |
-| `templates/` | Helm-Chart: Deployment, Service, ConfigMap, SealedSecret, NetworkPolicies |
+| `templates/` | Helm-Chart: ConfigMap und SealedSecret, der Rest kommt aus `libs/isc-chart` |
 | `Dockerfile` | Zweistufig auf [`playwright-chromium`](../../../07000_CiCd/07006_BuildImages.md#basis-image-playwright-chromium), läuft als uid 1000 |
 
 ## Entwicklung

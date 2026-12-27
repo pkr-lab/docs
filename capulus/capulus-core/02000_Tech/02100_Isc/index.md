@@ -18,3 +18,4 @@
 | [02106_IscAuskunftBot](02106_IscAuskunftBot/index.md) | ISC-Auskunft-Bot — Anmeldestand zu Statusfragen aus Zammad nachschlagen (nur lesend) |
 | [02107_IscDuplikateBot](02107_IscDuplikateBot/index.md) | ISC-Duplikate-Bot — sichere Duplikate monatlich zusammenführen, andere melden |
 | [02108_NachweisErkennung](02108_NachweisErkennung/index.md) | Nachweis-Erkennung — hochgeladene Kursnachweise lesen, Voraussetzungen im ISC abgleichen (Probelauf) und nach Teams melden |
+| [02109_GemeinsameBasis](02109_GemeinsameBasis/index.md) | Gemeinsamer Code, Helm-Vorlage, Fehlercodes und Screenshots aller Bots |

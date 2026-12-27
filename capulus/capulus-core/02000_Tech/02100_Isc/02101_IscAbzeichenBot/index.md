@@ -80,7 +80,7 @@ Mails zu Abnahmen (eine je Abnahme) beginnen im Betreff mit `[Abzeichen]`. Fehle
 
 Antwort: `ok`, `datum`, `poNummern`, `gelesen`, `abnahmen` (`uid`, `name`, `geburtsdatum`, `abzeichen`, `poNr`, `registriernummer`, `prueferName`, `prueferNummer`, `pruefungAm`, `ausgestelltAm`, `details` mit Anschrift, Status, Lehrgang, Bemerkung, Prüfungskarten, Dokumentnamen und Historie oder `null`), `durationMs`. Fehler: `ok: false`, `errorCode`, `step`, `error`. Ungültige Parameter ergeben `400`.
 
-Login, Gliederungswechsel, Auslesen und Filter kommen per Import aus `isc-news-bot` (`src/basis.ts`), siehe [0200b_IscNewsBot](../02104_IscNewsBot/index.md).
+Login, Gliederungswechsel, Auslesen und Filter kommen aus der [gemeinsamen Basis](../02109_GemeinsameBasis/index.md).
 
 ## Secrets anlegen und versiegeln
 
@@ -105,7 +105,7 @@ Die Meldungen enthalten Namen, Geburtsdaten, Anschriften, meist zu Kindern. `mai
 - Eine Abnahme, die erst nach dem letzten Lauf (Do 19:10, Di 19:45 Uhr) im ISC eingetragen wird, wird nicht gemeldet, auch nicht am Folgetag.
 - Schlägt der Versand fehl, kann die Abnahme schon als gemeldet gelten. Dann wird sie nicht erneut gemeldet.
 - n8n speichert den Stand nur bei Läufen eines aktiven Workflows.
-- Ändert der DLRG die Urkunden-App, muss `isc-news-bot/src/isc/urkunden.ts` angepasst werden.
+- Ändert der DLRG die Urkunden-App, muss `libs/isc-common/src/isc/urkunden.ts` angepasst werden.
 
 ## Lokal testen
 
