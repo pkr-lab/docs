@@ -425,6 +425,11 @@ Bis dahin ist die Datei-Lösung einfacher, nachvollziehbar (alles steht im Git) 
 | Anhänge | Eingang nicht bestätigen |
 | Anmeldung oder Zahlung erwähnt | Weder Eingang noch Anmeldung, Zahlung oder Mitgliedschaft bestätigen, außer was der ISC-Stand nennt |
 | Upload-Frist (nur mit Link, nicht auf der Warteliste) | Crashkurs: „7 Tage vor Kursbeginn (Samstag bis 12 Uhr)“ wörtlich, ohne berechnetes Datum. Prüfungskurs: Mail der Seminarverwaltung. Erwachsenenschwimmkurs: Selbsterklärung bis zum Tag vor Kursbeginn |
+| Crashkurs Uni Koblenz | Mail nennt `CK-Uni` oder Crashkurs zusammen mit Uni Koblenz. Eigener Upload-Link `2027-CK-UNI`, keine Frist, keine Kursdaten von der Website |
+| Theorie-Zertifikate | Crash- oder Prüfungskurs und die Mail nennt Zertifikate oder E-Learning: immer alle 11, der Code ergänzt den Satz, falls er fehlt |
+| Angabe aus einer Nachricht | „Die E-Mail sagt …“, „laut Mail …“: nicht bestätigen, `[BITTE PRÜFEN: …]` |
+| Ausbilder-Ausbildung | Kein Angebot, keine Zusage, keine Kurse, keine Kursdaten; Prüfhinweis |
+| Antwort als Ausbildungsteam | Profil `ausbildung`: Die Mail liegt schon bei ausbildung@, der Entwurf verweist nicht dorthin. Der Code ersetzt solche Sätze |
 | Anrede | Name aus dem Absender, wenn die Person ihn in der Mail selbst nennt. „Herr“, „Frau“ und „Damen und Herren“ in der Anredezeile ersetzt der Code danach |
 
 Nach der Antwort:
@@ -436,7 +441,7 @@ Nach der Antwort:
 
 ## Testsatz
 
-`testdata/faelle/*.json` enthält 18 Fälle: 7 nach echten Tickets, vollständig anonymisiert, 11 erfunden. Die Kursdaten werden dabei live von der Website geholt, Erwartungen zu Plätzen und Gebühren können deshalb veralten. Jeder Fall nennt, ob der Upload-Link erwartet wird (`link`), was vorkommen muss (`muss`) und was nicht vorkommen darf (`darf_nicht`). Keine echten Namen oder Adressen eintragen.
+`testdata/faelle/*.json` enthält 20 Fälle: 9 nach echten Tickets, vollständig anonymisiert, 11 erfunden. Die Kursdaten werden dabei live von der Website geholt, Erwartungen zu Plätzen und Gebühren können deshalb veralten. Jeder Fall nennt, ob der Upload-Link erwartet wird (`link`), was vorkommen muss (`muss`) und was nicht vorkommen darf (`darf_nicht`). Keine echten Namen oder Adressen eintragen.
 
 `npm test` prüft ohne Modell, ob der Link genau bei den erwarteten Fällen verlangt wird. Gegen das Modell:
 
