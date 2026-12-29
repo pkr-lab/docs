@@ -161,7 +161,8 @@ Die Liste hat 1 bis 20 Einträge. Antwort: `ok`, `dryRun`, `ergebnisse`, `durati
 | `angelegt` | Person ist im ISC angelegt, `nummer` enthält die vergebene Manager-ID, `gruppe` die Trainingsgruppe (falls angegeben) |
 | `teilweise` | Person ist angelegt, wurde aber nicht in die Trainingsgruppe eingetragen (`errorCode` `GRUPPE_FEHLGESCHLAGEN`). Die Gruppe muss im ISC von Hand gesetzt werden |
 | `geplant` | Nur Dry-Run, die Nummer wäre vergeben worden, die Gruppe ist aufgelöst |
-| `vorhanden` | Im ISC gibt es schon eine Person mit gleichem Vor-, Nachnamen und Geburtsdatum. Der Bot ändert sie nicht, `nummer` ist ihre vorhandene ID (falls sie eine hat) |
+| `vorhanden` | Im ISC gibt es schon eine Person mit gleichem Vor-, Nachnamen und Geburtsdatum. Sie hat schon eine ID (`nummer`) oder es gibt mehrere Treffer: Der Bot ändert nichts |
+| `ergaenzt` | Die vorhandene Person hatte keine ID und hat nur die Nummer bekommen (im Testlauf `geplant` mit `vorhanden: true`) |
 | `fehler` | Person nicht angelegt, `errorCode` nennt den Grund. Die übrigen Personen werden trotzdem verarbeitet |
 
 Der Bot legt **keine Mitgliedschaft** an, damit die Person nicht als Mitglied gilt und der Anwesenheit-Bot sie weiter zählt. Das Eintragen in die Gruppe läuft in der Training-App (`teilnehmerService`, Aktion `addTeilnehmer`, dieselbe Funktion wie „Teilnehmer hinzufügen“) und wird über die Teilnehmerliste der Gruppe geprüft. Die Gruppe wird vor dem Anlegen aufgelöst: eine unbekannte oder mehrdeutige Gruppe (`GRUPPE_UNBEKANNT`, bei gleichen Namen die ID angeben) legt die Person nicht an und verbraucht keine Nummer. Der ISC-Benutzer braucht dafür Schreibrechte in der Training-App. Ist der Bereich voll, meldet der Bot `KEINE_NUMMER_FREI` je Person. Login- oder Seitenfehler brechen den Lauf mit `ok: false` ab, bereits angelegte Personen stehen dann in `ergebnisse`.
@@ -332,11 +333,11 @@ Vergibt einem Kind über ein Formular die nächste freie DLRG-Manager-ID. Damit 
 
 | Node | Aufgabe |
 |---|---|
-| Formular Nummer | Vorname, Nachname, Geburtsdatum (Pflicht), Geschlecht, Trainingsgruppe (Name oder ID), E-Mail, Mobil und „Testlauf (nichts speichern)“. Basic-Auth (eigene Credential `DLRG Formulare`), öffentlich unter `https://n8n-tech.pkr-lab.de/form/isc-nummer-vergeben` |
+| Formular Nummer | Vorname, Nachname, Geburtsdatum als `TT.MM.JJJJ` (Pflicht), Geschlecht, Trainingsgruppe (Name oder ID), E-Mail, Mobil und „Testlauf (nichts speichern)“. Basic-Auth (eigene Credential `DLRG Formulare`), öffentlich unter `https://n8n-tech.pkr-lab.de/form/isc-nummer-vergeben` |
 | Konfiguration | `botUrl`, `teamsChat` (`abzeichen`), `mailAn` |
 | Anfrage bauen | Baut daraus den Body für `POST /personen/anlegen` mit genau einer Person. Gespeichert wird nur bei Testlauf „Nein“ |
 | Personen anlegen | Credential `ISC-Manager-Bot API-Token` |
-| Ergebnis auswerten | Eine Meldung je Absenden, auch bei Fehlern: „bekommt Nr. 007“, „ist bereits im ISC“ oder „hat keine Nummer bekommen“ mit Code. Testläufe tragen `[TEST]` |
+| Ergebnis auswerten | Eine Meldung je Absenden, auch bei Fehlern: „bekommt Nr. 007“, „war schon im ISC und bekommt Nr. 007“, „Abgebrochen: … hat Nr. 005“ oder „hat keine Nummer bekommen“ mit Code. Testläufe tragen `[TEST]` |
 | Mail ueber Publish senden | Chat Abzeichen und Mail |
 | Ergebnis anzeigen | Zeigt dieselbe Meldung auf der Formularseite |
 
@@ -347,7 +348,8 @@ Das Formular ist über den [Cloudflare Tunnel](../../../05000_Netzwerk/05008_Clo
 Grenzen:
 
 - Ein Absenden legt ein Kind an.
-- Steht eine Person mit gleichem Namen und Geburtsdatum schon ohne Nummer im ISC, vergibt der Bot keine. Die Meldung lautet dann „ist bereits im ISC, ohne Nummer“.
+- Steht eine Person mit gleichem Namen und Geburtsdatum schon ohne Nummer im ISC, bekommt sie nur die Nummer (und bei Angabe die Trainingsgruppe). Andere Daten bleiben, wie sie sind. Das gilt auch für Mitglieder ohne ID.
+- Hat die Person schon eine Nummer oder gibt es sie mehrfach ohne Nummer, wird abgebrochen.
 - Sind alle Nummern des Bereichs belegt, meldet der Bot `KEINE_NUMMER_FREI`.
 
 ### Workflow „Personen aus JSON anlegen“
