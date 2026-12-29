@@ -340,6 +340,24 @@ Einrichten: Ordner `NewPerson` im Postfach anlegen, Workflow importieren, Creden
 
 ---
 
+## Workflow „Mitglieder jährlich abgleichen“
+
+Datei: `argocd/apps/tech/n8n/workflows/isc-mitglieder-jahresabgleich.json` (importieren, `active` ist `false`).
+
+Personen mit einer Mitgliedsnummer `1002011700…` sind Mitglieder. Führt die Training-App eine davon als Nicht-Mitglied, legt der Workflow die Mitgliedschaft mit dem Eintrittsdatum aus SEWOBE im ISC an.
+
+| Node | Aufgabe |
+|---|---|
+| Jährlich 15. Januar 10:00 | Zeitplan, speichert wirklich (`testModus` im Node „Konfiguration“ steht auf `false`) |
+| Formular Test | Start von Hand mit „Testlauf (nichts speichern)“, Basic-Auth `MDM Formulare`, Pfad `isc-mitglieder-abgleich` |
+| Nicht-Mitglieder abrufen | `POST /nichtmitglieder` beim [ISC-Anwesenheit-Bot](../02102_IscAnwesenheitBot/index.md), alle aktiven Trainingsgruppen |
+| Je Person, Person abgleichen | `POST /sync` nacheinander, mit der Nummer als Filter für die SEWOBE-Suche |
+| Bericht bauen | Eine Meldung in den Chat Abzeichen und per Mail |
+
+`/sync` überträgt wie beim täglichen Abgleich auch Name, Geburtsdatum, Adresse und Kontakte aus SEWOBE. In SEWOBE nicht aktive Personen bleiben unverändert und stehen im Bericht als zu prüfen.
+
+Einrichten: Zuerst müssen die neuen Images beider Bots laufen. Dann importieren, Credentials zuordnen (`ISC-Anwesenheit-Bot API-Token`, `ISC-Manager-Bot API-Token`, `MDM Formulare`), über das Formular einen Testlauf machen, den Bericht prüfen und danach aktivieren.
+
 ## Selektoren anpassen bei Änderungen an ISC oder SEWOBE
 
 Alle Selektoren stehen an zwei Stellen: `src/isc/selectors.ts` und `src/sewobe/selectors.ts`. Ändert sich eine Seite, meldet der Bot `FORM_CHANGED` mit dem fehlenden Element. Login und Gliederungswechsel im ISC kommen aus der [gemeinsamen Basis](../02109_GemeinsameBasis/index.md). Die Mocks in `test/fixtures/mock-isc.ts` und `mock-sewobe.ts` müssen dieselben Selektoren bedienen.
