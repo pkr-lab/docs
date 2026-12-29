@@ -323,6 +323,32 @@ Datei: `argocd/apps/tech/n8n/workflows/isc-manager-bot-neue-mitglieder.json` (ID
 
 Die gemerkte `letzteNummer` wird schon vor dem Abgleich fortgeschrieben. Ein fehlgeschlagener Abgleich wird deshalb nicht automatisch wiederholt, sondern nur gemeldet: Ursache beheben und die Person über das Test-Formular des Sync-Workflows (Testlauf „Nein“) oder die Mail erneut übertragen.
 
+### Workflow „Nummer vergeben (Formular)“
+
+Datei: `argocd/apps/tech/n8n/workflows/isc-nummer-vergeben.json` (importieren, `active` ist `false`).
+
+Vergibt einem Kind über ein Formular die nächste freie DLRG-Manager-ID. Damit zählt der [ISC-Anwesenheit-Bot](../02102_IscAnwesenheitBot/index.md) das Kind, sobald es in einer Trainingsgruppe geführt wird.
+
+| Node | Aufgabe |
+|---|---|
+| Formular Nummer | Vorname, Nachname, Geburtsdatum (Pflicht), Geschlecht, Trainingsgruppe (Name oder ID), E-Mail, Mobil und „Testlauf (nichts speichern)“. Basic-Auth (eigene Credential `DLRG Formulare`), öffentlich unter `https://n8n-tech.pkr-lab.de/form/isc-nummer-vergeben` |
+| Konfiguration | `botUrl`, `teamsChat` (`abzeichen`), `mailAn` |
+| Anfrage bauen | Baut daraus den Body für `POST /personen/anlegen` mit genau einer Person. Gespeichert wird nur bei Testlauf „Nein“ |
+| Personen anlegen | Credential `ISC-Manager-Bot API-Token` |
+| Ergebnis auswerten | Eine Meldung je Absenden, auch bei Fehlern: „bekommt Nr. 007“, „ist bereits im ISC“ oder „hat keine Nummer bekommen“ mit Code. Testläufe tragen `[TEST]` |
+| Mail ueber Publish senden | Chat Abzeichen und Mail |
+| Ergebnis anzeigen | Zeigt dieselbe Meldung auf der Formularseite |
+
+Nach dem Import: Credentials zuordnen (Header-Auth für den Bot, Basic-Auth für das Formular), einen Testlauf machen, Workflow aktivieren.
+
+Das Formular ist über den [Cloudflare Tunnel](../../../05000_Netzwerk/05008_CloudflareTunnel.md) aus dem Internet erreichbar, geschützt nur durch den Basic-Auth-Zugang. Er hat deshalb einen eigenen Benutzer mit langem Passwort, getrennt von `MDM Formulare`. Das Passwort steht nur in n8n.
+
+Grenzen:
+
+- Ein Absenden legt ein Kind an.
+- Steht eine Person mit gleichem Namen und Geburtsdatum schon ohne Nummer im ISC, vergibt der Bot keine. Die Meldung lautet dann „ist bereits im ISC, ohne Nummer“.
+- Sind alle Nummern des Bereichs belegt, meldet der Bot `KEINE_NUMMER_FREI`.
+
 ### Workflow „Personen aus JSON anlegen“
 
 Datei: `argocd/apps/tech/n8n/workflows/isc-manager-bot-personen-anlegen.json` (ID `iN1yytyFMNvy7bPu`, `active` ist `false`).

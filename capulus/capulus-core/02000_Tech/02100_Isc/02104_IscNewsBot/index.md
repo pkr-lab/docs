@@ -266,7 +266,7 @@ Anhänge:
 
 Die Mail wird im Node **Mail lesen** geprüft und in dieselbe Verarbeitung gegeben wie Formular und Webhook. Ist die JSON-Datei nicht lesbar oder fehlt sie, kommt eine ntfy-Meldung und es wird nichts angelegt. Für das IMAP-Postfach braucht es eine Credential **IMAP** in n8n. Sie liegt in n8n, nicht im Repo.
 
-**Formular und Webhook** bleiben als zusätzliche Wege erhalten.
+**Formular und Webhook** bleiben als zusätzliche Wege erhalten. Das Formular verlangt Basic-Auth (Credential `MDM Formulare`, nach dem Import am Node **Formular** zuordnen). Der Webhook hat keine Authentifizierung.
 
 1. In n8n: *Workflows → Import from file*, die JSON wählen.
 2. Credential **Header Auth** anlegen: Name `ISC-News-Bot API-Token`, Header `Authorization`, Wert `Bearer <API_TOKEN>`. Dem Node **ISC-News-Bot anlegen** zuweisen.

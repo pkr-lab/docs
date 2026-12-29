@@ -1125,6 +1125,7 @@ Die Daten liegen auf `local-path` und damit nur auf der SSD des Nodes `homeserve
 
 ## Sicherheit
 
+- **Formulare:** Jeder Form-Trigger verlangt Basic-Auth mit der Credential `MDM Formulare`. Einzige Ausnahme ist `isc-nummer-vergeben` mit `DLRG Formulare`, diese Credential wird an keinem anderen Node verwendet.
 - **Anmeldung:** läuft über die eingebaute Benutzerverwaltung von n8n (Owner-Konto). Die Variable `N8N_BASIC_AUTH_ACTIVE` gibt es seit n8n 1.0 nicht mehr und steht nicht in `values.yaml`.
 - **Codeausführung:** `NODE_FUNCTION_ALLOW_BUILTIN=child_process,crypto,tls` und `NODES_EXCLUDE: "[]"` sind bewusst gesetzt (WhatsApp-Sendeprozess, Aufräumjobs von Xibo und Instagram, Aufruf des Ollama-PCs im KI-Lauf). Wer in n8n Workflows bearbeiten darf, führt damit Befehle im Pod aus und erreicht die NFS-Mounts, die Credentials und das ServiceAccount-Token. Deshalb: starkes Passwort und 2FA für das Owner-Konto, keine weiteren Konten ohne Bedarf. Hintergrund: [09004_HelmChartsTech](../../../09000_Hintergruende/09004_HelmChartsTech.md#n8n).
 - **Cookie:** `Secure`, die Oberfläche ist nur über HTTPS nutzbar.
