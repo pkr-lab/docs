@@ -207,3 +207,7 @@ Die Tests laufen gegen das Mock-ISC des News-Bots.
 | ntfy: `keine Antwort vom ISC-Anwesenheits-Bot` | Pod läuft nicht (`replicaCount`, Secret, Image-Tag) oder Credential falsch |
 | Keine Mail, kein Fehler | Person ist Mitglied, hat nicht genau 2 (oder mindestens 3) Anwesenheiten, wurde schon gemeldet oder die Nummer ist unbekannt. Die Antwort des Bots steht in der Ausführung unter **Anwesenheiten abrufen** |
 | Anwesenheiten zu niedrig | Nur Status `A` zählt. `E` und `X` zählen nicht |
+
+## Nicht-Mitglieder mit Mitgliedsnummer
+
+`POST /nichtmitglieder` mit Body `{ "praefix": "1002011700" }` liefert aus allen aktiven Trainingsgruppen die Personen, deren DLRG-Manager-ID mit dem Präfix beginnt und die nirgends als Mitglied geführt werden: `gelesen` und `personen` (`personUid`, `vorname`, `nachname`, `managerId`). Der Dienst liest nur. Aufrufer ist der [Jahresabgleich](../02103_IscManagerBot/index.md).
