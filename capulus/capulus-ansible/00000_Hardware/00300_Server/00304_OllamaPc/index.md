@@ -1,6 +1,6 @@
 # Rolle `ollama_pc`
 
-Ollama auf dem Desktop-PC: Installation, systemd-Override, Wake-on-LAN über NetworkManager, Resume-Hook, GPU-Dienste, UFW und Modelle.
+Ollama auf dem Desktop-PC: Installation, systemd-Override, Wake-on-LAN über NetworkManager, Resume-Hook, GPU-Dienste, Sperre der Onboard-Grafik, UFW und Modelle.
 
 | | |
 |---|---|
@@ -24,7 +24,7 @@ Defaults aus `defaults/main.yml`. Überschreiben in `host_vars/ollama-pc/vars.ym
 | `ollama_pc_install_script_sha256` | `25f64b81…` | SHA-256 des Skripts, mit der Version zusammen erneuern |
 | `ollama_pc_listen` | `0.0.0.0:11434` | `OLLAMA_HOST` |
 | `ollama_pc_port` | `11434` | Port für UFW und Health-Check |
-| `ollama_pc_keep_alive` | `30m` | `OLLAMA_KEEP_ALIVE` |
+| `ollama_pc_keep_alive` | `5m` | `OLLAMA_KEEP_ALIVE` |
 | `ollama_pc_flash_attention` | `1` | `OLLAMA_FLASH_ATTENTION` |
 | `ollama_pc_kv_cache_type` | `q8_0` | `OLLAMA_KV_CACHE_TYPE` |
 | `ollama_pc_context_length` | `16384` | `OLLAMA_CONTEXT_LENGTH` |
@@ -33,8 +33,9 @@ Defaults aus `defaults/main.yml`. Überschreiben in `host_vars/ollama-pc/vars.ym
 | `ollama_pc_interface` | `{{ ansible_default_ipv4.interface }}` | physische Schnittstelle (nicht die Bridge) |
 | `ollama_pc_nm_connection` | `` | NetworkManager-Verbindung, leer = aus der Schnittstelle ermittelt |
 | `ollama_pc_gpu_power_limit_watts` | `280` | `nvidia-smi -pl` |
-| `ollama_pc_idle_suspend_enabled` | `true` | Auto-Suspend bei Leerlauf einrichten ([02016_Ollama](../../../../capulus-core/02000_Tech/02700_Automatisierung/02702_Ollama/index.md#auto-suspend)) |
-| `ollama_pc_idle_suspend_minutes` | `15` | Leerlauf in Minuten bis zum Suspend |
+| `ollama_pc_amdgpu_disabled` | `false` | Onboard-Grafik sperren: `/etc/modprobe.d/61-disable-amdgpu.conf` und initramfs neu bauen |
+| `ollama_pc_idle_suspend_enabled` | `true` | Ausschalten bei Leerlauf einrichten ([02016_Ollama](../../../../capulus-core/02000_Tech/02700_Automatisierung/02702_Ollama/index.md#auto-suspend)) |
+| `ollama_pc_idle_suspend_minutes` | `5` | Leerlauf in Minuten bis zum Ausschalten |
 | `ollama_pc_idle_suspend_max_load` | `1.0` | Lastwert (5 min), ab dem der PC als beschäftigt gilt |
 | `ollama_pc_ufw_enabled` | `true` | UFW einrichten und aktivieren |
 | `ollama_pc_ufw_allowed_sources` | `[<Homeserver-IP>]` | Quellen, die Port 11434 erreichen |
@@ -50,27 +51,29 @@ Defaults aus `defaults/main.yml`. Überschreiben in `host_vars/ollama-pc/vars.ym
 | `ollama_pc_security_packages` | `[smartmontools, lm-sensors, tpm2-tools, lynis, rkhunter, chkrootkit, clamav, auditd, debsums]` | Pakete (ohne empfohlene Zusatzpakete) |
 | `ollama_pc_blocked_modules` | `[dccp, sctp, rds, tipc]` | Kernelmodule, die per `install <modul> /bin/false` gesperrt werden |
 
-`host_vars/ollama-pc/vars.yml` setzt `ollama_pc_interface: enp7s0`, `ollama_pc_nm_connection: netplan-enp7s0` und `wake_on_lan_mac_address` (liest auch die Rolle `power_agent`).
+`host_vars/ollama-pc/vars.yml` setzt `ollama_pc_amdgpu_disabled: true`, `ollama_pc_interface: enp7s0`, `ollama_pc_nm_connection: netplan-enp7s0` und `wake_on_lan_mac_address` (liest auch die Rolle `power_agent`).
 
 ## Ablauf
 
 1. nvidia-treiber prüfen (`nvidia-smi -L`)
 2. Paketlisten aktualisieren (ein Fehler bricht nicht ab, nur eine Warnung), benötigte pakete installieren
 3. Härtung (Tag `hardening`): SSH-Verzeichnis und Schlüsseldateien absichern, leere sudoers-Datei entfernen, Prüfwerkzeuge installieren, `auditd` starten, Modul-Sperrliste ablegen, `rpcbind` ohne NFS abschalten, `ollama_pc_disabled_services` abschalten
-4. prüfen, ob ollama installiert ist, sonst Skript laden und ausführen
-5. systemd-override mit den umgebungsvariablen deployen (Handler: `daemon-reload`, Neustart von `ollama.service`)
-6. nvidia-persistenced beim boot einhängen (Symlink in `multi-user.target.wants`) und starten
-7. `nvidia-power-limit.service` deployen, aktivieren, anwenden
-8. NetworkManager-Verbindung ermitteln, `802-3-ethernet.wake-on-lan magic` setzen, sofort mit `ethtool -s … wol g` aktivieren, `Wake-on: g` prüfen
-9. Resume-Hook `/usr/lib/systemd/system-sleep/ollama-resume` deployen
-10. Leerlauf-Skript und Timer `ollama-idle-suspend` deployen, aktivieren (oder deaktivieren)
-11. UFW-Regeln für SSH und die Ollama-API anlegen, UFW mit `deny incoming` aktivieren
-12. ollama.service aktivieren und starten, auf `/api/tags` warten, fehlende Modelle laden
+4. Onboard-Grafik sperren, wenn `ollama_pc_amdgpu_disabled` gesetzt ist, sonst die Sperre entfernen (Handler: `dracut --force --regenerate-all`, wirkt ab dem nächsten Start)
+5. prüfen, ob ollama installiert ist, sonst Skript laden und ausführen
+6. systemd-override mit den umgebungsvariablen deployen (Handler: `daemon-reload`, Neustart von `ollama.service`)
+7. nvidia-persistenced beim boot einhängen (Symlink in `multi-user.target.wants`) und starten
+8. `nvidia-power-limit.service` deployen, aktivieren, anwenden
+9. NetworkManager-Verbindung ermitteln, `802-3-ethernet.wake-on-lan magic` setzen, sofort mit `ethtool -s … wol g` aktivieren, `Wake-on: g` prüfen
+10. Resume-Hook `/usr/lib/systemd/system-sleep/ollama-resume` deployen
+11. Leerlauf-Skript und Timer `ollama-idle-suspend` deployen, aktivieren (oder deaktivieren)
+12. UFW-Regeln für SSH und die Ollama-API anlegen, UFW mit `deny incoming` aktivieren
+13. ollama.service aktivieren und starten, auf `/api/tags` warten, fehlende Modelle laden
 
 ## Handler
 
 - `ollama_pc_daemon_reload`
 - `ollama_pc_restart_ollama`
+- `ollama_pc_rebuild_initramfs`
 
 ## Templates und Dateien
 
@@ -97,6 +100,7 @@ journalctl -u ollama -b
 
 | Symptom | Ursache | Lösung |
 |---|---|---|
+| Ausschalten hängt, Konsole meldet `amdgpu … SMU: No response` | Onboard-Grafik des Ryzen antwortet nicht mehr | `ollama_pc_amdgpu_disabled: true`, Rolle laufen lassen, neu starten; Kontrolle: `lsmod \| grep amdgpu` bleibt leer |
 | Rolle bricht bei „nvidia-treiber prüfen“ ab | Treiber fehlt oder `nvidia-smi` kennt keine GPU | Treiber installieren (`ubuntu-drivers`), neu starten |
 | „Keine NetworkManager-Verbindung für … gefunden“ | Schnittstelle gehört nicht zu NetworkManager | `ollama_pc_nm_connection` setzen oder `nmcli connection show` prüfen |
 | „ethtool meldet … nicht 'Wake-on: g'“ | NIC oder Treiber unterstützt Magic Packet nicht, oder falsche Schnittstelle | `ollama_pc_interface` auf die physische NIC setzen (nicht Bridge, nicht `tailscale0`) |
