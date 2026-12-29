@@ -58,7 +58,7 @@ Defaults aus `defaults/main.yml`. Überschreiben in `host_vars/ollama-pc/vars.ym
 1. nvidia-treiber prüfen (`nvidia-smi -L`)
 2. Paketlisten aktualisieren (ein Fehler bricht nicht ab, nur eine Warnung), benötigte pakete installieren
 3. Härtung (Tag `hardening`): SSH-Verzeichnis und Schlüsseldateien absichern, leere sudoers-Datei entfernen, Prüfwerkzeuge installieren, `auditd` starten, Modul-Sperrliste ablegen, `rpcbind` ohne NFS abschalten, `ollama_pc_disabled_services` abschalten
-4. Onboard-Grafik sperren, wenn `ollama_pc_amdgpu_disabled` gesetzt ist, sonst die Sperre entfernen (Handler: `dracut --force --regenerate-all`, wirkt ab dem nächsten Start)
+4. Onboard-Grafik sperren, wenn `ollama_pc_amdgpu_disabled` gesetzt ist, sonst die Sperre entfernen (Handler: `update-initramfs -u -k all`, wirkt ab dem nächsten Start)
 5. prüfen, ob ollama installiert ist, sonst Skript laden und ausführen
 6. systemd-override mit den umgebungsvariablen deployen (Handler: `daemon-reload`, Neustart von `ollama.service`)
 7. nvidia-persistenced beim boot einhängen (Symlink in `multi-user.target.wants`) und starten
