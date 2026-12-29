@@ -152,6 +152,7 @@ Der Bot speichert keinen Stand. Die zuletzt bekannte Nummer hält der n8n-Workfl
 | `mobil`, `email` | Kontakte |
 | `trainingsgruppe` | Name (ohne Beachtung von Groß-/Kleinschreibung) oder ID einer aktiven Trainingsgruppe, zum Beispiel `Gruppe 1 St.1`. Der Bot trägt die Person nach dem Anlegen in dieser Gruppe ein. Ohne Angabe bleibt die Person ohne Gruppe |
 | `dryRun` | Standard `true`: der Bot meldet nur die geplante Nummer (`geplant`) und legt nichts an. Mit `false` legt er die Person an (`angelegt`) |
+| `austrittBis` | nein | `JJJJ-MM-TT`, nur mit `jahresabgleich`: prüft nur die Mitgliedschaft, trägt Austritte bis zu diesem Tag ein, Antwort mit `mitglied` und `austritt` |
 
 Die Liste hat 1 bis 20 Einträge. Antwort: `ok`, `dryRun`, `ergebnisse`, `durationMs`. Je Person steht in `ergebnisse` `vorname`, `nachname` und `status`:
 
@@ -388,6 +389,41 @@ Der Workflow schickt `"jahresabgleich": true` mit (braucht eine `mitgliedsnummer
 - **Abweichender Name:** Findet die Namenssuche niemanden, sucht der Bot über die Mitgliedsnummer. Der Name aus SEWOBE ersetzt dann den im ISC.
 
 Einrichten: Zuerst müssen die neuen Images beider Bots laufen. Dann importieren, Credentials zuordnen (`ISC-Anwesenheit-Bot API-Token`, `ISC-Manager-Bot API-Token`, `MDM Formulare`), über das Formular einen Testlauf machen, den Bericht prüfen und danach aktivieren.
+
+## Workflow „Jahresende: Mitgliedschaft prüfen“
+
+Datei: `argocd/apps/tech/n8n/workflows/isc-jahresende.json` (importieren, `active` ist `false`). Läuft jedes Jahr am 30.12. um 10:00 Uhr und lässt sich über das Formular `/form/isc-jahresende` starten (Zugang „MDM Formulare“).
+
+### Ablauf
+
+| Schritt | Was passiert |
+|---|---|
+| 1. Liste | Alle Personen der aktiven Trainingsgruppen, die laut ISC Mitglied sind. Nummern mit `1002011000…` bleiben außen vor |
+| 2. Prüfen | Je Person `POST /sync` mit `jahresabgleich`, `austrittBis` und `dryRun`. SEWOBE wird nur gelesen. Kein Mitglied mehr ist, wer inaktiv ist oder bis 31.12. austritt |
+| 3. Austritt | Nur im echten Lauf: derselbe Aufruf ohne `dryRun` für die Ausgetretenen |
+| 4. Gruppen | Ausgetretene mit Austritt im ISC werden aus den Gruppen entfernt. Wer 5 Monate nicht da war, wird nach **Kartei-Leichen** verschoben |
+| 5. Bericht | Chat Abzeichen und Mail |
+
+### Sicherungen
+
+- **Testlauf:** `testModus: true` im Node **Konfiguration** gilt für den Zeitplan und bleibt so, bis ein Testlauf geprüft wurde. Im Formular wird je Lauf gewählt.
+- **Obergrenzen:** Über `maxEntfernen` (30) Austritte oder `maxVerschieben` (60) Abwesende wird der jeweilige Schritt ausgelassen und nur gemeldet.
+- **Exakte Namen:** Wer in SEWOBE nicht eindeutig gefunden wird, bleibt unverändert. Inaktive ohne Austrittsdatum ebenfalls.
+- **5 Monate:** Verschoben wird nur, wer mindestens einen älteren Anwesenheitseintrag hat. Wer keinen hat (neu oder nie erfasst), steht nur im Bericht. Ausbildende werden nicht verschoben. Reichen die Anwesenheiten im ISC keine 5 Monate zurück, wird niemand verschoben.
+- **Nachholen:** Ein Lauf von Januar bis Juni prüft Austritte bis zum 31.12. des Vorjahres. Die Anwesenheiten reichen dann eventuell nicht zurück.
+
+### Offen
+
+Ob die bisherigen Anwesenheiten beim Entfernen oder Verschieben im ISC erhalten bleiben, ist nicht geprüft. Vor dem ersten echten Lauf an einer Testperson von Hand ausprobieren.
+
+### Einrichtung
+
+1. capulus-core-PR mergen, dann die Image-PRs von ISC-Anwesenheit-Bot und ISC-Manager-Bot.
+2. Workflow importieren. Credentials zuordnen: **ISC-Anwesenheit-Bot API-Token**, **ISC-Manager-Bot API-Token**, **MDM Formulare**.
+3. Testlauf über das Formular (dauert mehrere Stunden), Bericht prüfen.
+4. Erst danach `testModus: false` setzen und aktiv lassen.
+
+---
 
 ## Selektoren anpassen bei Änderungen an ISC oder SEWOBE
 
