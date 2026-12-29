@@ -354,7 +354,12 @@ Personen mit einer Mitgliedsnummer `1002011700…` sind Mitglieder. Führt die T
 | Je Person, Person abgleichen | `POST /sync` nacheinander, mit der Nummer als Filter für die SEWOBE-Suche |
 | Bericht bauen | Eine Meldung in den Chat Abzeichen und per Mail |
 
-`/sync` überträgt wie beim täglichen Abgleich auch Name, Geburtsdatum, Adresse und Kontakte aus SEWOBE. In SEWOBE nicht aktive Personen bleiben unverändert und stehen im Bericht als zu prüfen.
+Bei aktiven Personen überträgt `/sync` wie beim täglichen Abgleich auch Name, Geburtsdatum, Adresse und Kontakte aus SEWOBE.
+
+Der Workflow schickt `"jahresabgleich": true` mit (braucht eine `mitgliedsnummer`). Nur damit gilt:
+
+- **Nicht aktiv in SEWOBE** heißt ausgetreten: Der Bot trägt im ISC die Mitgliedschaft mit Nummer, Eintritt und **Austritt** aus SEWOBE ein und ändert sonst nichts. Ohne Austrittsdatum in SEWOBE bleibt die Person unberührt und steht im Bericht.
+- **Abweichender Name:** Findet die Namenssuche niemanden, sucht der Bot über die Mitgliedsnummer. Der Name aus SEWOBE ersetzt dann den im ISC.
 
 Einrichten: Zuerst müssen die neuen Images beider Bots laufen. Dann importieren, Credentials zuordnen (`ISC-Anwesenheit-Bot API-Token`, `ISC-Manager-Bot API-Token`, `MDM Formulare`), über das Formular einen Testlauf machen, den Bericht prüfen und danach aktivieren.
 
