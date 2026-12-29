@@ -331,7 +331,7 @@ Vergibt einem Kind über ein Formular die nächste freie DLRG-Manager-ID. Damit 
 
 | Node | Aufgabe |
 |---|---|
-| Formular Nummer | Vorname, Nachname, Geburtsdatum (Pflicht), Geschlecht, Trainingsgruppe (Name oder ID), E-Mail, Mobil und „Testlauf (nichts speichern)“. Basic-Auth (Credential `MDM Formulare`), Pfad `isc-nummer-vergeben` |
+| Formular Nummer | Vorname, Nachname, Geburtsdatum (Pflicht), Geschlecht, Trainingsgruppe (Name oder ID), E-Mail, Mobil und „Testlauf (nichts speichern)“. Basic-Auth (eigene Credential `DLRG Formulare`), öffentlich unter `https://n8n-tech.pkr-lab.de/form/isc-nummer-vergeben` |
 | Konfiguration | `botUrl`, `teamsChat` (`abzeichen`), `mailAn` |
 | Anfrage bauen | Baut daraus den Body für `POST /personen/anlegen` mit genau einer Person. Gespeichert wird nur bei Testlauf „Nein“ |
 | Personen anlegen | Credential `ISC-Manager-Bot API-Token` |
@@ -340,6 +340,8 @@ Vergibt einem Kind über ein Formular die nächste freie DLRG-Manager-ID. Damit 
 | Ergebnis anzeigen | Zeigt dieselbe Meldung auf der Formularseite |
 
 Nach dem Import: Credentials zuordnen (Header-Auth für den Bot, Basic-Auth für das Formular), einen Testlauf machen, Workflow aktivieren.
+
+Das Formular ist über den [Cloudflare Tunnel](../../../05000_Netzwerk/05008_CloudflareTunnel.md) aus dem Internet erreichbar, geschützt nur durch den Basic-Auth-Zugang. Er hat deshalb einen eigenen Benutzer mit langem Passwort, getrennt von `MDM Formulare`. Das Passwort steht nur in n8n.
 
 Grenzen:
 
