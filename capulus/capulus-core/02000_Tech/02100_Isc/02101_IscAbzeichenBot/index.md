@@ -19,7 +19,8 @@ n8n
   ├─ neue Abnahmen   ─► je Abzeichen eine Mail über „Publish: Benachrichtigung“
   ├─ Letzter Lauf    ─► (Do 19:10, Di 19:45) ohne Abnahmen: „keine Abzeichen abgenommen“
   ├─ nichts Neues    ─► Ende
-  └─ Fehler vom Bot  ─► Mail und ntfy-Topic isc-urkunden, je Fehlercode einmal pro Abend und im letzten Lauf
+  └─ Fehler vom Bot  ─► ntfy-Topic isc-urkunden und Teams, je Fehlercode einmal pro Abend und im letzten Lauf
+                        (Timeout erst beim zweiten Lauf in Folge)
 ```
 
 Gemeldet werden Seepferdchen (111), Deutsches Schwimmabzeichen Bronze, Silber, Gold (121 bis 123) und Juniorretter (141). Rettungsschwimmabzeichen (151 bis 153) und Schnorcheltauchen (161) nur dienstags: Der Workflow hängt dann `&ausbildungen=151,152,153,161` an (Node `Konfiguration`, Feld `fenster`, je Wochentag `ausbildungen`), donnerstags gilt die Standardauswahl. Andere Auswahl: `&ausbildungen=111,121,151` an die URL im Node **Abnahmen abrufen** hängen.
@@ -55,6 +56,12 @@ Die Urkunden-App kennt kein eigenes Feld „Ausbilder“. Der Prüfer wird dort 
 ## Versand
 
 Der Workflow ruft [„Publish: Benachrichtigung“](../../02700_Automatisierung/02701_N8n/index.md#publish-zentrale-meldung-und-morgenbericht) mit `mailRoh` auf und wartet darauf. Die Mail geht an `mailAn` (`peter.kretzer@dlrg.org`), Mattermost und ntfy sind aus. Schlägt der Versand fehl, endet der Lauf mit Fehler und der Fehler-Handler meldet per ntfy.
+
+Die Meldungen gehen nacheinander raus (Node **Mails nacheinander**). Erst nach erfolgreichem Versand merkt sich **Als gemeldet merken** die UID. Scheitert eine Meldung, bricht der Lauf dort ab: Diese und alle folgenden Abnahmen versucht der nächste Lauf erneut, bereits versendete nicht. Solange der Versand gestört ist, meldet der Fehler-Handler jeden Lauf.
+
+## Timeouts
+
+Ein einzelner `TIMEOUT` vom Bot (etwa weil das ISC kurz langsam ist) wird nicht gemeldet. Erst wenn der nächste Lauf wieder in einen Timeout läuft, geht die Fehlermeldung raus. Im letzten Lauf des Abends wird sofort gemeldet. Alle anderen Fehlercodes werden sofort gemeldet.
 
 Der Power-Automate-Flow **1002011-News-Chat** postet Mails an diese Adresse in den Teams-Gruppenchat News. Der Workflow gibt eine eigene `teamsKarte` mit: Die Karte je Abnahme enthält alle Felder der Mail, also auch Geburtsdatum und Anschrift. Lehnt Teams die Karte ab, postet der Flow nur den Betreff. Ab etwa 26 KB kürzt Publish die Karte.
 
@@ -103,7 +110,8 @@ Die Meldungen enthalten Namen, Geburtsdaten, Anschriften, meist zu Kindern. `mai
 ## Grenzen
 
 - Eine Abnahme, die erst nach dem letzten Lauf (Do 19:10, Di 19:45 Uhr) im ISC eingetragen wird, wird nicht gemeldet, auch nicht am Folgetag.
-- Schlägt der Versand fehl, kann die Abnahme schon als gemeldet gelten. Dann wird sie nicht erneut gemeldet.
+- Schlägt der Versand im letzten Lauf fehl, gibt es keinen weiteren Versuch. Die Abnahme muss dann aus dem ISC nachgetragen werden.
+- „Versendet“ heißt: „Publish: Benachrichtigung“ hat die Meldung ohne Fehler abgegeben. Ob Teams sie anzeigt, prüft der Workflow nicht.
 - n8n speichert den Stand nur bei Läufen eines aktiven Workflows.
 - Ändert der DLRG die Urkunden-App, muss `libs/isc-common/src/isc/urkunden.ts` angepasst werden.
 
