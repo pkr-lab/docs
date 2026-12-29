@@ -211,3 +211,14 @@ Die Tests laufen gegen das Mock-ISC des News-Bots.
 ## Nicht-Mitglieder mit Mitgliedsnummer
 
 `POST /nichtmitglieder` mit Body `{ "praefix": "1002011700" }` liefert aus allen aktiven Trainingsgruppen die Personen, deren DLRG-Manager-ID mit dem Präfix beginnt und die nirgends als Mitglied geführt werden: `gelesen` und `personen` (`personUid`, `vorname`, `nachname`, `managerId`). Der Dienst liest nur. Aufrufer ist der [Jahresabgleich](../02103_IscManagerBot/index.md).
+
+## Jahresende: Endpunkte
+
+Aufrufer ist der Workflow [ISC Jahresende](../02103_IscManagerBot/index.md#workflow-jahresende-mitgliedschaft-prüfen).
+
+| Endpunkt | Bedeutung |
+|---|---|
+| `POST /jahresende` | Body `{ "monate": 5, "ohnePraefix": "1002011000", "kartei": "Kartei-Leichen" }`, nur lesend. Antwort: `mitglieder`, `abwesend`, `ohneEintrag` (je Person mit `zuordnungen`), `karteiGruppe`, `stichtag`, `datenAb`, `ausreichend` |
+| `POST /gruppen/aendern` | Body `{ "aktion": "entfernen" \| "verschieben", "zielGruppenId": 1, "zuordnungen": [{ "personUid": 1, "teilnehmerId": 2, "gruppenId": 3 }], "dryRun": false }`, höchstens 20 Einträge. Ohne `"dryRun": false` wird nichts geändert. Nach jeder Änderung liest der Bot die Liste neu: `erledigt`, `geplant`, `nicht_gefunden` oder `fehlgeschlagen` |
+
+`/gruppen/aendern` ist der einzige schreibende Zugriff dieses Dienstes. Der ISC-Benutzer braucht dafür Schreibrechte in der Training-App.
