@@ -140,7 +140,7 @@ Wake-on-LAN funktioniert nur, wenn das Mainboard die Netzwerkkarte im Schlafzust
 | Deep Sleep (falls vorhanden) | Disabled |
 
 - **ErP muss aus sein.** Mit ErP Ready schaltet das Board die Standby-Versorgung der Netzwerkkarte ab, ein Magic Packet kommt dann nie an.
-- Der Zielzustand ist **Suspend (S3)**. Aufwachen aus dem Ausschalten (S5) braucht zusätzlich „Resume By PCI-E“ und funktioniert nur mit ErP aus.
+- Der Zielzustand im Leerlauf ist **Ausschalten (S5)**. Aufwachen daraus braucht „Resume By PCI-E“ und funktioniert nur mit ErP aus.
 - Das Magic Packet erreicht den PC nur im selben Subnetz, über LAN-Kabel (nicht WLAN).
 
 ---
@@ -251,21 +251,21 @@ Das Firmenwissen steht am Ende der System-Nachricht und damit vor dem Mail-Verla
 
 ## Auto-Suspend
 
-Der PC schläft nach Leerlauf wieder ein, damit er nicht dauerhaft läuft. Der Timer `ollama-idle-suspend.timer` startet jede Minute `/usr/local/sbin/ollama-idle-suspend`. Das Skript hält einen Zeitstempel „zuletzt beschäftigt“ in `/run/ollama-idle-suspend/last_busy`. Der PC gilt als **beschäftigt**, solange eines davon zutrifft:
+Der PC schaltet sich nach Leerlauf aus (`systemctl poweroff`), damit er nicht dauerhaft läuft. Der Timer `ollama-idle-suspend.timer` startet jede Minute `/usr/local/sbin/ollama-idle-suspend`. Das Skript hält einen Zeitstempel „zuletzt beschäftigt“ in `/run/ollama-idle-suspend/last_busy`. Der PC gilt als **beschäftigt**, solange eines davon zutrifft:
 
 | Prüfung | Zutreffend, wenn |
 |---|---|
-| Ollama | `GET /api/ps` meldet ein geladenes Modell (läuft eine Anfrage, oder die `keep_alive`-Frist von 30 Minuten ist noch nicht abgelaufen) |
-| Ollama-Befehl | ein `ollama pull`, `run`, `create` oder `push` läuft (ein Modell-Download erzeugt kaum Last und lädt kein Modell, soll aber nicht durch einen Suspend unterbrochen werden) |
-| Sitzung | eine logind-Sitzung hat `IdleHint=no` (jemand arbeitet am Desktop) |
+| Ollama | `GET /api/ps` meldet ein geladenes Modell (läuft eine Anfrage, oder die `keep_alive`-Frist von 5 Minuten ist noch nicht abgelaufen) |
+| Ollama-Befehl | ein `ollama pull`, `run`, `create` oder `push` läuft (ein Modell-Download erzeugt kaum Last und lädt kein Modell, soll aber nicht durch das Ausschalten unterbrochen werden) |
+| Sitzung | eine logind-Sitzung der Klasse `user` ist offen (jemand ist angemeldet) |
 | Sperre | ein Programm hält eine blockierende Sperre gegen `sleep` oder `idle` (`systemd-inhibit --list`, z. B. Download, Video) |
 | Last | der 5-Minuten-Lastwert liegt bei `ollama_pc_idle_suspend_max_load` oder darüber |
 
-Trifft nichts zu und liegt der letzte Zeitstempel mindestens `ollama_pc_idle_suspend_minutes` zurück (Standard 15), führt das Skript `systemctl suspend` aus. Zwischen der letzten Anfrage und dem Suspend vergehen damit rund 30 Minuten (`keep_alive`) plus 15 Minuten Leerlauf. Nach jedem Aufwachen setzt der Resume-Hook den Zeitstempel auf „jetzt“, sonst würde der PC zwischen Magic Packet und Modell-Laden sofort wieder einschlafen.
+Trifft nichts zu und liegt der letzte Zeitstempel mindestens `ollama_pc_idle_suspend_minutes` zurück (Standard 5), führt das Skript `systemctl poweroff` aus. Zwischen der letzten Anfrage und dem Suspend vergehen damit rund 5 Minuten (`keep_alive`) plus 5 Minuten Leerlauf. Nach jedem Aufwachen setzt der Resume-Hook den Zeitstempel auf „jetzt“, sonst würde der PC zwischen Magic Packet und Modell-Laden sofort wieder einschlafen. Nach dem Ausschalten beginnt der Zähler ohnehin neu.
 
 Ausschalten: `ollama_pc_idle_suspend_enabled: false` und die Rolle neu laufen lassen. Vorübergehend: `sudo systemctl stop ollama-idle-suspend.timer`. Protokoll: `journalctl -t ollama-idle-suspend` und `journalctl -u ollama-idle-suspend`.
 
-Der Auto-Suspend gilt für den PC als Ganzes. Wer am Desktop arbeitet, wird nicht unterbrochen, ein langer Job ohne Eingaben, ohne Sperre und mit Last unter dem Schwellwert aber schon. Für solche Jobs `systemd-inhibit` verwenden oder `ollama_pc_idle_suspend_max_load` senken.
+Der Auto-Suspend gilt für den PC als Ganzes. Wer angemeldet ist, wird nicht unterbrochen, ein langer Job ohne Sitzung, ohne Sperre und mit Last unter dem Schwellwert aber schon. Für solche Jobs `systemd-inhibit` verwenden oder `ollama_pc_idle_suspend_max_load` senken.
 
 ---
 
@@ -404,8 +404,9 @@ Bis dahin ist die Datei-Lösung einfacher, nachvollziehbar (alles steht im Git) 
 | `ollama_pc_kv_cache_type` | `q8_0` | `OLLAMA_KV_CACHE_TYPE` |
 | `ollama_pc_context_length` | `16384` | `OLLAMA_CONTEXT_LENGTH` |
 | `ollama_pc_gpu_power_limit_watts` | `280` | `nvidia-smi -pl` |
-| `ollama_pc_idle_suspend_enabled` | `true` | Auto-Suspend einrichten |
-| `ollama_pc_idle_suspend_minutes` | `15` | Leerlauf in Minuten bis zum Suspend |
+| `ollama_pc_idle_suspend_enabled` | `true` | Ausschalten bei Leerlauf einrichten |
+| `ollama_pc_amdgpu_disabled` | `false` (Host: `true`) | Onboard-Grafik sperren, siehe [Rolle `ollama_pc`](../../../../capulus-ansible/00000_Hardware/00300_Server/00304_OllamaPc/index.md) |
+| `ollama_pc_idle_suspend_minutes` | `5` | Leerlauf in Minuten bis zum Ausschalten |
 | `ollama_pc_idle_suspend_max_load` | `1.0` | Lastwert (5 min), ab dem der PC als beschäftigt gilt |
 | `ollama_pc_models` | `[gemma3:27b-it-q8_0]` | Modelle, die die Rolle lädt |
 | `ollama_pc_ufw_allowed_sources` | Homeserver-IP | erlaubte Quellen für Port 11434 |
