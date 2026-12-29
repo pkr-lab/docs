@@ -385,7 +385,7 @@ Bei aktiven Personen überträgt `/sync` wie beim täglichen Abgleich auch Name,
 Der Workflow schickt `"jahresabgleich": true` mit (braucht eine `mitgliedsnummer`). Nur damit gilt:
 
 - **Nicht aktiv in SEWOBE** heißt ausgetreten: Der Bot trägt im ISC die Mitgliedschaft mit Nummer, Eintritt und **Austritt** aus SEWOBE ein und ändert sonst nichts. Ohne Austrittsdatum in SEWOBE bleibt die Person unberührt und steht im Bericht.
-- **Abweichender Name:** Findet die Namenssuche niemanden, sucht der Bot über die Mitgliedsnummer. Der Name aus SEWOBE ersetzt dann den im ISC.
+- **Abweichender Name:** Die Person wird nur über den exakten Vor- und Nachnamen gefunden. Weicht die Schreibweise zwischen Training und SEWOBE ab, ändert der Bot nichts und nennt sie im Bericht mit `SEWOBE_NO_MATCH`.
 
 Einrichten: Zuerst müssen die neuen Images beider Bots laufen. Dann importieren, Credentials zuordnen (`ISC-Anwesenheit-Bot API-Token`, `ISC-Manager-Bot API-Token`, `MDM Formulare`), über das Formular einen Testlauf machen, den Bericht prüfen und danach aktivieren.
 
