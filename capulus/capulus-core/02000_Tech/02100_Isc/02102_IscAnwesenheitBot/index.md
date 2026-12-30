@@ -218,7 +218,7 @@ Aufrufer ist der Workflow [ISC Jahresende](../02103_IscManagerBot/index.md#workf
 
 | Endpunkt | Bedeutung |
 |---|---|
-| `POST /jahresende` | Body `{ "monate": 5, "ohnePraefix": "1002011000", "kartei": "Kartei-Leichen" }`, nur lesend. Antwort: `mitglieder`, `abwesend`, `ohneEintrag` (je Person mit `zuordnungen`), `karteiGruppe`, `stichtag`, `datenAb`, `ausreichend` |
+| `POST /jahresende` | Body `{ "monate": 5, "ohnePraefix": "1002011000", "kartei": "Kartei-Leichen" }`, nur lesend. Antwort: `mitglieder`, `abwesend` (je Person mit `zuordnungen`), `karteiGruppe`, `stichtag`, `datenAb`, `ausreichend` |
 | `POST /gruppen/aendern` | Body `{ "aktion": "entfernen" \| "verschieben", "zielGruppenId": 1, "zuordnungen": [{ "personUid": 1, "teilnehmerId": 2, "gruppenId": 3 }], "dryRun": false }`, höchstens 20 Einträge. Ohne `"dryRun": false` wird nichts geändert. Nach jeder Änderung liest der Bot die Liste neu: `erledigt`, `geplant`, `nicht_gefunden` oder `fehlgeschlagen` |
 
 `/gruppen/aendern` ist der einzige schreibende Zugriff dieses Dienstes. Der ISC-Benutzer braucht dafür Schreibrechte in der Training-App.
