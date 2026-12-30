@@ -409,10 +409,10 @@ Datei: `argocd/apps/tech/n8n/workflows/isc-jahresende.json` (importieren, `activ
 ### Sicherungen
 
 - **Testlauf:** `testModus: true` im Node **Konfiguration** gilt für den Zeitplan und bleibt so, bis ein Testlauf geprüft wurde. Im Formular wird je Lauf gewählt.
-- **Obergrenzen:** Über `maxEntfernen` (30) Austritte oder `maxVerschieben` (60) Abwesende wird der jeweilige Schritt ausgelassen und nur gemeldet.
+- **Obergrenzen:** Über `maxEntfernen` (30) Austritte oder `maxVerschieben` (120) Abwesende wird der jeweilige Schritt ausgelassen und nur gemeldet.
 - **Nummer für den Status:** Ob jemand Mitglied ist, entscheidet der Treffer mit der DLRG-Manager-ID als Mitgliedsnummer, auch bei anderer Schreibweise des Namens. Ohne Treffer zur Nummer wird die Person nur gemeldet (`SEWOBE_NO_MATCH`).
 - **Exakte Namen für Änderungen:** Austritt eintragen und aus der Gruppe entfernen nur bei exakt gleichem Vor- und Nachnamen. Sonst steht die Person als „Name weicht in SEWOBE ab“ im Bericht. Inaktive ohne Austrittsdatum bleiben ebenfalls unverändert.
-- **5 Monate:** Verschoben wird nur, wer mindestens einen älteren Anwesenheitseintrag hat. Wer keinen hat (neu oder nie erfasst), steht nur im Bericht. Ausbildende werden nicht verschoben. Reichen die Anwesenheiten im ISC keine 5 Monate zurück, wird niemand verschoben.
+- **5 Monate:** Verschoben wird, wer in den letzten 5 Monaten nie anwesend war, auch wer noch gar nicht erfasst wurde. Das trifft ebenso gerade neu aufgenommene Personen. Ausbildende werden nicht verschoben. Reichen die Anwesenheiten im ISC keine 5 Monate zurück, wird niemand verschoben.
 - **Nachholen:** Ein Lauf von Januar bis Juni prüft Austritte bis zum 31.12. des Vorjahres. Die Anwesenheiten reichen dann eventuell nicht zurück.
 
 ### Offen
