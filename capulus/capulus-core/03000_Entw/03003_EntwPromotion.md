@@ -1,8 +1,8 @@
-# ENTW → main — automatischer PR nach grüner CI
+# ENTW → main — automatischer PR
 
 [`.github/workflows/promote-entw.yml`](https://github.com/pkr-lab/capulus-core/blob/main/.github/workflows/promote-entw.yml)
 übergibt Änderungen, die auf dem Branch `entw` gelandet sind, als **Pull
-Request an `main`** — aber erst, wenn die CI auf `entw` grün ist. `entw` ist
+Request an `main`**. Die CI läuft auf diesem PR. `entw` ist
 die Git-Quelle des ENTW-Clusters (`argocd_repo_revision: entw` in
 `capulus-ansible/host_vars/entw-vm/vars.yml`); `main` ist die Quelle von TECH und PROD.
 Was auf ENTW getestet wurde, kommt so ohne Handarbeit als fertiger PR nach
@@ -15,7 +15,7 @@ Das ist die erste, bewusst schlanke Stufe der Promotion-Pipeline aus
 `argocd/apps/entw/` (existiert seit 2026-09-20 auf dem Branch `entw`, siehe
 [03001_EntwArgocd](03001_EntwArgocd.md)) gehen ihren eigenen Weg: die
 [Promotion-Kette](../07000_CiCd/0700a_PromotionChain.md) überträgt deren **Versionen** nach ENTW-Gesundheit (24 h)
-über TECH nach PROD. Hier reicht die CI als Freigabe.
+über TECH nach PROD. Hier reicht die CI auf dem PR als Freigabe.
 
 ---
 
@@ -26,9 +26,7 @@ flowchart TD
     Push["Commit auf entw<br/>(per PR)"] --> Cron["entw-trigger.yml startet sofort,<br/>Cron stündlich als Fallback<br/>promote-entw.yml auf main"]
     Cron --> Detect{"neue entw-Commits<br/>seit Tag entw-promoted?"}
     Detect -->|nein| Ende["nichts zu tun"]
-    Detect -->|ja| CI["ci.yml gegen ref=entw<br/>lint, kubeconform, go, gitleaks"]
-    CI -->|rot| Issue["Issue 'ENTW-CI rot',<br/>Tag bleibt, kein PR"]
-    CI -->|grün| Pick["Cherry-Pick der Commits<br/>auf promote/entw-SHA (ab main)"]
+    Detect -->|ja| Pick["Cherry-Pick der Commits<br/>auf promote/entw-SHA (ab main)"]
     Pick -->|Konflikt| Issue2["Issue 'Konflikt',<br/>Tag bleibt, kein PR"]
     Pick -->|ok| PR["PR nach main<br/>(Draft bei Alt-Layout-Dateien)"]
     PR --> Tag["Tag entw-promoted<br/>auf entw-Stand umlegen"]
@@ -38,8 +36,6 @@ flowchart TD
 | Job | Was |
 |---|---|
 | `detect` | Vergleicht `origin/entw` mit dem Tag `entw-promoted`; gibt es neue Commits, die `main` noch nicht hat? Überspringt Stände, für die schon ein offenes Issue existiert. |
-| `ci` | Ruft [`ci.yml`](https://github.com/pkr-lab/capulus-core/blob/main/.github/workflows/ci.yml) als wiederverwendbaren Workflow mit `ref: entw` auf — exakt dieselben vier Jobs wie auf einem PR. |
-| `ci-failed` | Bei rotem CI: Issue mit Link zum Lauf. Der Cron prüft diesen Stand danach nicht mehr alle 15 Minuten neu. |
 | `promote` | Cherry-Pick, PR, Tag umlegen (Logik in [`scripts/promote-entw.sh`](https://github.com/pkr-lab/capulus-core/blob/main/scripts/promote-entw.sh)). |
 
 ## Der Tag `entw-promoted`
@@ -74,7 +70,6 @@ kommen nicht ein zweites Mal.
 
 | Fall | Verhalten | Was du tust |
 |---|---|---|
-| CI auf `entw` rot | Issue `ENTW-CI rot bei <sha>`, kein PR, Tag bleibt | Fehler auf `entw` beheben. Der neue Stand wird automatisch neu geprüft. |
 | Cherry-Pick-Konflikt | Issue `ENTW -> main: Konflikt bei <sha>` mit Konfliktdateien, Lauf rot, Tag bleibt | Änderung von Hand per PR nach `main` bringen, danach Tag setzen (Befehl steht im Issue) — oder auf `entw` den Commit mit `[entw-only]` versehen. |
 | Nichts Übertragbares (alles `[entw-only]` oder schon in `main`) | Kein PR, Tag wird trotzdem umgelegt | — |
 | PAT fehlt | `promote` bricht mit Hinweis ab | Secret anlegen (siehe unten). |
@@ -154,7 +149,7 @@ Trockenlauf): Erkennen neuer Commits, Cherry-Pick über den Layout-Umzug
 Konfliktfall (Issue, Tag unverändert, Exit 1). Später ergänzt und getestet: Commits, die nur
 `argocd/apps/entw/` ändern, werden übersprungen; ein gemischter Commit wird übernommen, sein
 ENTW-Anteil bei Konflikt verworfen. `actionlint` und `shellcheck` sind sauber. **Noch nicht gelaufen** ist der Workflow auf GitHub selbst (PAT,
-`gh pr create`, der `workflow_call` von `ci.yml`): der erste Lauf sollte per
+`gh pr create`): der erste Lauf sollte per
 *Run workflow* beobachtet werden.
 
 ---
@@ -174,7 +169,6 @@ git tag -l entw-promoted && git rev-parse entw-promoted
 | Symptom | Ursache | Lösung |
 |---|---|---|
 | Kein PR nach einem Push auf `entw` | `detect` findet keine neuen Commits oder es gibt ein offenes `entw-promotion`-Issue | Issue lesen und beheben, neuer Push startet neuen Versuch |
-| Issue „ENTW-CI rot bei …“ | CI auf `entw` fehlgeschlagen | Fehler auf `entw` beheben, pushen ([07007_CiLint](../07000_CiCd/07007_CiLint.md)) |
 | Issue „ENTW -> main: Konflikt bei …“ | Cherry-Pick-Konflikt in Dateien außerhalb von `argocd/apps/entw/` | Änderung von Hand nach `main`, Tag `entw-promoted` setzen oder `[entw-only]` in die Commit-Nachricht |
 | `GH_TOKEN fehlt` | Secret `RENOVATE_TOKEN` (`PROMOTE_TOKEN`) fehlt | Secret anlegen |
 | PR bleibt im Entwurf („altes Layout“) | Commit legt Dateien in `argocd/apps/platform|workloads/` an | nach `tech/` oder `prod/` verschieben |

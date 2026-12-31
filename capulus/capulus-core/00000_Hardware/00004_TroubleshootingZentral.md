@@ -77,7 +77,7 @@ kubectl -n argocd get applications.argoproj.io | grep -v 'Synced.*Healthy'
 |---|---|---|
 | CI rot (lint, kubeconform, go, token register, gitleaks) | Code, Schema, Register | [CI-Lint](../07000_CiCd/07007_CiLint.md#fehlersuche), [Skripte und Workflows](../07000_CiCd/0700b_SkripteUndWorkflowsReferenz.md) |
 | Push auf `main` abgelehnt, PR nicht mergebar | Branch-Schutz | [Branch-Schutz](../07000_CiCd/07008_BranchSchutzMain.md#fehlersuche) |
-| Kein PR aus ENTW | Promotion, CI auf `entw`, Konflikt | [ENTW-Promotion](../03000_Entw/03003_EntwPromotion.md#fehlersuche) |
+| Kein PR aus ENTW | Promotion, Konflikt | [ENTW-Promotion](../03000_Entw/03003_EntwPromotion.md#fehlersuche) |
 | Versionen wandern nicht von ENTW nach TECH und PROD | Gate, ArgoCD-Token, Tailnet | [Promotion-Kette](../07000_CiCd/0700a_PromotionChain.md#fehlersuche), [Tailscale-Runner](../07000_CiCd/07009_TailscaleRunnerPoc.md#troubleshooting) |
 | Image wird nicht gebaut oder nicht ausgerollt | Pfadfilter, Registry, Bump-PR | [Images bauen](../07000_CiCd/07006_BuildImages.md#fehlersuche) |
 | Kein Release, Changelog fehlt | Commit-Format, Rechte | [Release-Automatisierung](../07000_CiCd/07003_ReleaseAutomation.md#troubleshooting), [github-workflows](../../../github-workflows/index.md) |

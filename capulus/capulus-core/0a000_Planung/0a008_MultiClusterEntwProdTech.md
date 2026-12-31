@@ -506,7 +506,7 @@ worker-0 (4 vCPU / 7,3 GiB, WoL)  → weiterhin freie Zusatzkapazität
 > **Stand (2026-09-20):** Umgesetzt sind die „weiteren Pipeline-Ergänzungen“
 > `ci.yml`, kubeconform und gitleaks ([07007_CiLint](../07000_CiCd/07007_CiLint.md)),
 > PR-Pflicht für `main` ([07008_BranchSchutzMain](../07000_CiCd/07008_BranchSchutzMain.md)), die
-> Promotion `entw` → PR an `main` nach grüner CI für alles außer den ENTW-Apps
+> Promotion `entw` → PR an `main` für alles außer den ENTW-Apps
 > ([03003_EntwPromotion](../03000_Entw/03003_EntwPromotion.md)) und die **Kette ENTW → TECH → PROD
 > mit Gesundheits-Gate** für die Versionen der ENTW-Apps ([0700a_PromotionChain](../07000_CiCd/0700a_PromotionChain.md)):
 > 24 h gesund auf ENTW, 2 h auf TECH, ArgoCD-Status über Tailscale, Smoke-Checks per `curl`,

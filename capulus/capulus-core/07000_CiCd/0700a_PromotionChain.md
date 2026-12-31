@@ -11,7 +11,7 @@ Zwei Pipelines ergänzen sich, sie ersetzen sich nicht:
 
 | Pipeline | Was sie überträgt | Wann |
 |---|---|---|
-| [ENTW → main](../03000_Entw/03003_EntwPromotion.md) (`promote-entw.yml`) | Commits, die **nicht** nur `argocd/apps/entw/` ändern (z. B. Doku, Skripte, Playbooks), per Cherry-Pick | nach grüner CI auf `entw` |
+| [ENTW → main](../03000_Entw/03003_EntwPromotion.md) (`promote-entw.yml`) | Commits, die **nicht** nur `argocd/apps/entw/` ändern (z. B. Doku, Skripte, Playbooks), per Cherry-Pick | CI läuft auf dem PR nach `main` |
 | **Promotion-Kette** (`promote-chain.yml`) | **Versionsfelder** der Apps unter `argocd/apps/entw/`, nach `tech/` bzw. `prod/` | nach bestandenem Gesundheits-Gate |
 
 ---

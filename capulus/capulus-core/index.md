@@ -367,7 +367,7 @@ Dienste rund um die Namensauflösung: Pi-hole filtert Werbung und Tracking auf D
 |---|---|
 | [ENTW-ArgoCD](03000_Entw/03001_EntwArgocd.md) | Eigene ArgoCD-Instanz für ENTW, liest nur `argocd/apps/entw/`; neue App deployen, Rollout, Zugriff |
 | [argocd/apps/entw — Apps für den ENTW-Cluster](03000_Entw/03002_EntwApps.md) | Nur die ArgoCD-Instanz auf ENTW (`entw-vm`, 192.168.178.100) liest diesen Ordner, und zwar auf dem Branch `entw`. |
-| [ENTW → main Promotion](03000_Entw/03003_EntwPromotion.md) | Neue `entw`-Commits nach grüner CI als PR an `main`, `main` → `entw` per Sync-Workflow, Rulesets |
+| [ENTW → main Promotion](03000_Entw/03003_EntwPromotion.md) | Neue `entw`-Commits als PR an `main`, `main` → `entw` per Sync-Workflow, Rulesets |
 
 ### 04 — Plattform (`04000_Plattform/`)
 

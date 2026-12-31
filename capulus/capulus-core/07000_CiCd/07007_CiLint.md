@@ -11,9 +11,9 @@ Angelegt im Rahmen von
 Baustein 6. Vorher existierte `make lint` nur lokal, und ein kaputtes Manifest
 fiel erst beim Sync auf, nicht im PR.
 
-Derselbe Workflow ist zugleich **wiederverwendbar** (`workflow_call` mit dem
-Input `ref`): [`promote-entw.yml`](../03000_Entw/03003_EntwPromotion.md) ruft ihn gegen den
-Branch `entw` auf, bevor ein PR nach `main` entsteht.
+Derselbe Workflow läuft auch bei Pull Requests auf `entw`. Commits, die nur
+`argocd/apps/entw/` ändern, erreichen nie einen PR nach `main`
+([ENTW-Promotion](../03000_Entw/03003_EntwPromotion.md)) und werden nur dort geprüft.
 
 ---
 
@@ -27,7 +27,7 @@ Branch `entw` auf, bevor ein PR nach `main` entsteht.
 | `ollama-pc (Node-Tests)` | nur bei Änderungen unter `argocd/apps/tech/n8n/` |
 | alle übrigen | immer |
 
-Alles läuft bei Änderungen an `ci.yml` oder `images/playwright-chromium/`, bei Push auf `main`, manuell und beim Aufruf per `workflow_call`. Neue Bots werden über `argocd/apps/tech/isc-*-bot/package.json` gefunden. Ein übersprungener Job zählt für GitHub als bestanden. Schlägt `geänderte Pfade` fehl, läuft der Go-Job trotzdem.
+Alles läuft bei Änderungen an `ci.yml` oder `images/playwright-chromium/`, bei Push auf `main` und manuell. Neue Bots werden über `argocd/apps/tech/isc-*-bot/package.json` gefunden. Ein übersprungener Job zählt für GitHub als bestanden. Schlägt `geänderte Pfade` fehl, läuft der Go-Job trotzdem.
 
 ---
 
@@ -109,7 +109,7 @@ Lokal: `python3 scripts/check-doc-links.py`.
   den die Tests von `isc-manager-bot` für TOTP-Codes und die Mock-Konfiguration verwenden. `generic-api-key` meldete ihn als Klartext-Secret. Auch hier
   gilt der Wert, nicht der Pfad: jedes andere Base32-Secret in einer Testdatei wird weiter gemeldet.
 - [`.gitleaksignore`](https://github.com/pkr-lab/capulus-core/blob/main/.gitleaksignore) führt **7 Altfunde in der Git-Historie** auf. Ohne die Liste scheitert
-  jeder Lauf, der die ganze Historie scannt (Cron/`workflow_call` der [ENTW-Promotion](../03000_Entw/03003_EntwPromotion.md)),
+  jeder Lauf, der die ganze Historie scannt (zum Beispiel ein manueller Start),
   dauerhaft. Fünf sind harmlos (Platzhalter in alten Doku-Beispielen, eine öffentliche UUID im pacman-Manifest).
   **Zwei sind echte Altlasten und gelten als kompromittiert**, weil das Repo öffentlich ist: ein OpenSSH-Private-Key
   der Banana Pis (Commit vom 2026-08-10, in `8625d54` entfernt) und ein `clientSecret` in einer alten MinIO-`values.yaml`

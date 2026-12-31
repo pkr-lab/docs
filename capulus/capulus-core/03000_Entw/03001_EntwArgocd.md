@@ -31,9 +31,8 @@ Die Trennung hat drei voneinander unabhängige Ebenen:
 Auf `entw` gelten die Rulesets `entw-1` (kein Löschen, kein Force-Push), `entw-2` (nur per PR, Admin-Bypass)
 und `Protect MAIN` (PR-Pflicht ohne Bypass): Änderungen kommen daher immer per PR, siehe
 [03003_EntwPromotion](03003_EntwPromotion.md#die-rulesets-auf-entw).
-Die CI (`helm template | kubeconform`) prüft den Ordner erst beim Promotion-Lauf
-gegen `ref=entw`, nicht schon im PR auf `entw`. Vor dem Push also lokal
-`helm template argocd/apps/entw/<app>` ausführen.
+Die CI (`helm template | kubeconform`) prüft den Ordner im PR auf `entw`. Vor dem
+Push trotzdem lokal `helm template argocd/apps/entw/<app>` ausführen.
 
 ---
 
