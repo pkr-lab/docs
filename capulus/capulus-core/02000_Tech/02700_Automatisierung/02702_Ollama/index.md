@@ -435,6 +435,7 @@ Bis dahin ist die Datei-Lösung einfacher, nachvollziehbar (alles steht im Git) 
 
 Nach der Antwort:
 
+- Ein falscher Wochentag direkt vor einem Datum („Freitag, den 05.01.2027“) wird berichtigt (`lib/wochentag.js`).
 - Fehlt der verlangte Link, hängt der Code ihn als `[KURSLINK: …]` an. Regel: lieber einmal zu oft als einmal zu wenig.
 - Fehlt bei Crash- oder Prüfungskurs die Frist, hängt der Code den passenden Satz an. „zeitnah“ und „Anmeldebestätigung“ als Fristangabe werden gemeldet.
 - Ein Datum hinter „bis“, das weder in Mail, Verlauf noch Anmeldestand steht, ersetzt der Code durch die Fristregel (sonst `[BITTE PRÜFEN: Frist]`) und meldet es. Im Test erfand das Modell beim Prüfungskurs in allen Läufen ein Datum.
