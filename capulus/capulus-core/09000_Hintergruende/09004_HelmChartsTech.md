@@ -512,6 +512,8 @@ weil ein Ausfall des Clusters (und damit kein Anruf) bewusst in Kauf genommen wi
 - „Crashkurs“ geht vor „Bronze“ und „Silber“: Sonst wurde ein Crashkurs als Prüfungskurs erkannt und bekam dessen Link und Fristregel (2026-12-29).
 - Der Crashkurs der Uni Koblenz steht als eigene Kursart `CrashKurs-Uni` ohne Meldeschluss in `14_links_kurse`, damit sein Link nie bei einem anderen Crashkurs landet. Termine stehen in `03_crashkurs_rettungsschwimmen.md`, die Upload-Frist ist offen.
 - Theorie-Zertifikate: immer alle 11 fordern, auch wenn eine Mail eine kleinere Zahl nennt (Vorgabe 2026-12-29).
+- Kurscodes werden auch erkannt, wenn der Titel direkt anklebt (`2027-KK01Titel:…`, 2026-12-31).
+- `14_links_kurse`: ein Link pro Zeile. Fehlte der Zeilenumbruch, verschmolzen zwei Einträge und einer ging verloren (CK07, 2026-12-29). Der Parser lehnt solche Zeilen jetzt ab.
 - Token-Budget (gemessen 2026-12-27): `num_ctx` 16384, Prompt 6100 bis 8900 Token ohne Kursdaten, 2048 für die Antwort reserviert. Frei bleiben rund 5400 bis 8200 Token, unter anderem für längere Mailverläufe.
 - Die Wartezeit fürs Schwimmtraining (etwa 4 Jahre) dürfen Entwürfe nennen (Vorgabe 2026-12-27).
 - Stornobetrag in Entwürfen: 10 € Kostenpauschale wie in den Teilnahmebedingungen (Entscheidung 2026-12-27), auch wenn einzelne Kursausschreibungen 5 € Bearbeitungsgebühr nennen.
