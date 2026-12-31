@@ -478,6 +478,7 @@ Pläne und Analysen. Jedes Doc trägt in seiner Statuszeile, wie weit es umgeset
 | [Zammad-Chart 20 und neues Postgres](0a000_Planung/0a00b_ZammadChart20PostgresMigration.md) | Upgrade 16.4 → 20.0.2, Dump/Restore von Bitnami-PG 17 nach PG 18, Auto-Sync-Pause, Rollback |
 | [Ideas to Deploy at a Later Point](0a000_Planung/0a00c_IdeasToDeploy.md) | Ideensammlung für spätere Apps und Vorhaben. |
 | [Node homeserver in controlplane-0 umbenennen](0a000_Planung/0a00d_ControlplaneNodeUmbenennen.md) | Runbook mit Sicherung und Rückweg, ausgeführt am 2026-12-26. |
+| [Secrets-Rotationsrunde](0a000_Planung/0a00e_SecretsRotationsrunde.md) | Plan, alle Secrets einmal zu rotieren und mit Ablaufdatum ins Token-Register einzutragen. |
 
 ### 0b — Projekt (`0b000_Projekt/`)
 
