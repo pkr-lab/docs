@@ -330,6 +330,7 @@ weil ein Ausfall des Clusters (und damit kein Anruf) bewusst in Kauf genommen wi
 
 ### n8n
 
+- **HTML-Tags in ollama-pc nur über `ohneTags` entfernen (`lib/fakten.js`).** Die Funktion ersetzt so lange, bis sich nichts mehr ändert. Ein einzelner Durchlauf kann durch verschachtelte Eingaben neue Tags übrig lassen (CodeQL `js/incomplete-multi-character-sanitization`).
 - **restic-Backup mit `VACUUM INTO` statt `.backup` (2026-12-20).** `sqlite3 .backup` kopiert seitenweise und beginnt von vorn, sobald n8n währenddessen
   in die Datenbank schreibt. Bei rund 1,9 GB lief der Job dadurch mehrfach stundenlang (einmal 7 h 51 min, am 20.12. über 17 h mit rund 16 TB
   geschriebenen Daten). Die Dauerlast auf der NVMe des `homeserver` bremste etcd (`EtcdWalFsyncSlow`, `NodeDiskIOSaturation`) und das Backup blieb aus
