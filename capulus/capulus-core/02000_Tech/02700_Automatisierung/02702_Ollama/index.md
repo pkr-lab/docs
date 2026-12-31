@@ -362,7 +362,7 @@ Bis dahin ist die Datei-Lösung einfacher, nachvollziehbar (alles steht im Git) 
 | `OLLAMA_TEMPERATURE` | `0.6` | Temperatur |
 | `OLLAMA_KEEP_ALIVE` | `30m` | `keep_alive` für Vorladen und Anfrage |
 | `OLLAMA_RESPONSE_RESERVE_TOKENS` | `2048` | Platz für die Antwort im Kontext |
-| `OLLAMA_CHARS_PER_TOKEN` | `3` | Schätzung für das Kürzen (konservativ für Deutsch) |
+| `OLLAMA_CHARS_PER_TOKEN` | `3.3` | Schätzung für das Kürzen (gemessen rund 3,45). Passen Mail und Wissen trotzdem nicht hinein, fallen die Beispiel-Antworten für diese Mail weg |
 | `OLLAMA_HEALTH_TIMEOUT_SECONDS` | `3` | Timeout des Health-Checks |
 | `OLLAMA_WAKE_TIMEOUT_SECONDS` | `120` | maximale Wartezeit nach dem Wake |
 | `OLLAMA_WAKE_POLL_INITIAL_SECONDS` | `2` | erster Polling-Abstand (wächst um Faktor 1,5) |
