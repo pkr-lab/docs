@@ -537,6 +537,7 @@ Gilt für `libs/isc-common`, `libs/isc-chart` und alle `argocd/apps/tech/isc-*-b
 - **Selbsttest im Bot, nicht in der CI.** Ein Test gegen das echte ISC braucht Zugangsdaten und sieht Personendaten. Beides bleibt so im Cluster. Jeder Bot prüft mit seinem eigenen Konto, weil sich die Berechtigungen unterscheiden.
 - **Selbsttest schreibt nicht.** Er ruft nur Lesefunktionen auf, nach der Anmeldung bricht der Browser alle anderen Zugriffe ab.
 - **Token-Vergleich ohne Hash (`src/auth.ts`).** Verglichen wird direkt mit `timingSafeEqual` nach einem Längenvergleich. Der frühere HMAC-SHA256 über beide Werte war sicher, CodeQL hielt ihn aber für ein zu schwaches Passwort-Hashing (`js/insufficient-password-hash`). Über die Laufzeit ist damit nur die Länge des Tokens erkennbar; die Tokens sind zufällig erzeugt, die Länge hilft nicht beim Erraten.
+- **Keine mehrdeutigen regulären Ausdrücke auf Eingaben.** Der E-Mail-Prüfausdruck in `src/abgleich.ts` trennt die Domain-Abschnitte ohne Punkt in den Zeichenklassen, und `src/env.ts` entfernt Schrägstriche am Ende in einer Schleife. Die früheren Muster konnten bei langen Eingaben sehr langsam werden (CodeQL `js/polynomial-redos`).
 - **„gesperrt“ im Seitentext.** Der News-Bot erkennt die Sperre nach dem Veröffentlichen am Schloss-Symbol und am Wort „gesperrt“. Titel, Untertitel und Editoren zählen nicht mit, sonst scheitert jede News über eine Sperrung.
 
 ### isc-rechnungs-bot
