@@ -95,7 +95,7 @@ Der Ablauf (ENTW → `main` → PROD) und die Gates stehen in [03003_EntwPromoti
 
 | Skript | Zweck | Aufruf | Umgebung |
 |---|---|---|---|
-| `promote-entw.sh` | übernimmt neue Commits von `entw` per Cherry-Pick als PR nach `main` | Teilbefehle `detect`, `promote`, `report-ci-failure` | `PROMOTE_HEAD` (Pflicht bei `promote` und `report-ci-failure`), `GH_TOKEN` (Pflicht bei `promote`), `DRY_RUN`, `GITHUB_OUTPUT`, `GITHUB_REPOSITORY` |
+| `promote-entw.sh` | übernimmt neue Commits von `entw` per Cherry-Pick als PR nach `main` | Teilbefehle `detect`, `promote` | `PROMOTE_HEAD` (Pflicht bei `promote`), `GH_TOKEN` (Pflicht bei `promote`), `DRY_RUN`, `GITHUB_OUTPUT`, `GITHUB_REPOSITORY` |
 | `sync-entw.sh` | hält `entw` auf dem Stand von `main`: PR `main → entw` mit Auto-Merge | ohne Argumente | `DRY_RUN`, `GH_TOKEN` |
 | `promote-chain.py` | prüft die Gates (Stunden gesund auf ENTW bzw. TECH, neue Version ausgerollt, Smoke-Checks) und öffnet PRs mit Version-Feldern | `--stage entw\|tech`, `--status entw=<json> hub=<json>` oder `--argocd entw=<url> hub=<url>`, `--plan-only` | `ARGOCD_ENTW_TOKEN`, `ARGOCD_HUB_TOKEN`, `PROMOTE_NOW`, `DRY_RUN`, `AUTOMERGE_TECH`, `SMOKE_IP_ENTW`, `SMOKE_IP_TECH`, `ARGOCD_CA_FILE`, `GITHUB_STEP_SUMMARY`, `GITHUB_OUTPUT`, `GITHUB_REPOSITORY` |
 | `promotelib.py` | Bibliothek: findet `image.tag` in `values.yaml` und exakte `dependencies[*].version` in `Chart.yaml` mit Textposition und ersetzt sie, ohne Kommentare oder Anführungszeichen zu verändern | – (Import) | – |
@@ -107,10 +107,9 @@ Der Ablauf (ENTW → `main` → PROD) und die Gates stehen in [03003_EntwPromoti
 |---|---|---|---|
 | `GH_TOKEN fehlt: Repo-Secret PROMOTE_TOKEN (oder RENOVATE_TOKEN) anlegen. …` | promote-entw (`promote`) | kein PAT: PRs mit `GITHUB_TOKEN` lösen keine CI auf dem PR aus | Secret anlegen, siehe [07003_ReleaseAutomation](07003_ReleaseAutomation.md) |
 | `PROMOTE_HEAD fehlt` | promote-entw | Umgebung nicht gesetzt (Aufruf von Hand) | `PROMOTE_HEAD=$(git rev-parse origin/entw)` |
-| `Fuer <sha> gibt es bereits ein offenes entw-promotion-Issue - kein neuer Versuch.` | promote-entw (`detect`) | ein früherer Versuch ist an CI oder Konflikt gescheitert | Issue lesen, Ursache beheben (neuer Push startet neuen Versuch) |
+| `Fuer <sha> gibt es bereits ein offenes entw-promotion-Issue - kein neuer Versuch.` | promote-entw (`detect`) | ein früherer Versuch ist an einem Konflikt gescheitert | Issue lesen, Ursache beheben (neuer Push startet neuen Versuch) |
 | `entw=<sha> base=<sha> neue Commits=<n> changed=<bool>` | promote-entw | Statuszeile | – |
 | `Konflikt beim Uebernehmen von <sha>` + Issue „ENTW -> main: Konflikt bei …“ | promote-entw (`promote`) | Cherry-Pick-Konflikt in Dateien außerhalb von `argocd/apps/entw/` | Änderung von Hand nach `main` (eigener PR), dann den Tag `entw-promoted` setzen (Befehl steht im Issue) oder die Commit-Nachricht auf `entw` mit `[entw-only]` versehen |
-| Issue „ENTW-CI rot bei <sha> - Promotion nach main blockiert“ | promote-entw (`report-ci-failure`) | CI auf `entw` fehlgeschlagen | Fehler auf `entw` beheben und pushen |
 | `Nichts zu uebergeben (… x [entw-only], … bereits in main) - setze nur den Tag.` | promote-entw | nur ENTW-Änderungen | kein Fehler |
 | PR im Entwurfsmodus mit Warnung „alten Layout“ | promote-entw | Commit legt Dateien unter `argocd/apps/platform\|workloads/` an | nach `tech/` oder `prod/` verschieben |
 | `entw enthaelt main bereits, nichts zu tun.` / `entw hat eigene, noch nicht uebergebene Commits - kein Sync:` | sync-entw | Zustandsmeldungen | kein Fehler. Der Sync wartet, bis die eigenen Commits übergeben sind |
@@ -147,7 +146,7 @@ Der Ablauf (ENTW → `main` → PROD) und die Gates stehen in [03003_EntwPromoti
 
 | Workflow | Auslöser | Zweck | Benötigte Secrets | Typische Fehlerursache |
 |---|---|---|---|---|
-| `ci.yml` | PR und Push auf `main`, manuell, `workflow_call` | Jobs: `lint` (yamllint, helm lint), `manifest-validate` (helm template, kubeconform), `changes`, `go-check`, `isc-bots` (Matrix), `token-register`, `secret-scan` (gitleaks). Bestandteil des Rulesets „main: PR + CI“ | `GITHUB_TOKEN` | Linter-Fehler, Schemafehler im Chart, `go test` rot, Register-Fehler, Secret im Diff ([07007_CiLint](07007_CiLint.md)) |
+| `ci.yml` | PR auf `main` und `entw`, Push auf `main`, manuell | Jobs: `lint` (yamllint, helm lint), `manifest-validate` (helm template, kubeconform), `changes`, `go-check`, `isc-bots` (Matrix), `token-register`, `secret-scan` (gitleaks). Bestandteil des Rulesets „main: PR + CI“ | `GITHUB_TOKEN` | Linter-Fehler, Schemafehler im Chart, `go test` rot, Register-Fehler, Secret im Diff ([07007_CiLint](07007_CiLint.md)) |
 | `commitlint.yml` | PR | Conventional Commits | – | Commit-Nachricht im falschen Format |
 | `release.yml` | Push auf `main` | semantic-release über den zentralen Workflow ([07003_ReleaseAutomation](07003_ReleaseAutomation.md)) | siehe [github-workflows](../../../github-workflows/index.md) | Commit-Typen ohne Release, Rechte |
 | `codeql.yml` | Push, PR, wöchentlich Montag 03:41 UTC | CodeQL-Analyse ([06007_CodeqlDependabot](../06000_Sicherheit/06007_CodeqlDependabot.md)) | – | Build-Fehler im Autobuild |
@@ -156,7 +155,7 @@ Der Ablauf (ENTW → `main` → PROD) und die Gates stehen in [03003_EntwPromoti
 | `token-watch.yml` | täglich 06:05 UTC | `token-watch.py`, rot bei Ablauf in weniger als 7 Tagen | `GITHUB_TOKEN`, `PROMOTE_TOKEN`, `RENOVATE_TOKEN`, `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET` | Token läuft ab, Rotation nötig |
 | `build-images.yml` | Push auf `main` (Pfade der Images), PR, manuell | baut `pacman`, `carplay-api`, `ticket-gate`, `n8n`, `alert-caller`, `isc-news-bot`, `isc-rechnungs-bot`, `isc-abzeichen-bot`, `isc-anwesenheit-bot`, pusht nach `ghcr.io/pkr-lab`, öffnet Bump-PR (`bump-image-tag.py`) ([07006_BuildImages](07006_BuildImages.md)) | `GITHUB_TOKEN`, `RENOVATE_TOKEN` | Dockerfile-Fehler, Registry-Rechte |
 | `entw-trigger.yml` | Push auf `entw` | startet `promote-entw.yml` auf `main` | – | – |
-| `promote-entw.yml` | stündlich (Minute 7), manuell | Jobs: `detect`, `ci`, `ci-failed`, `promote`: übernimmt `entw` nach `main` ([03003_EntwPromotion](../03000_Entw/03003_EntwPromotion.md)) | `RENOVATE_TOKEN` | Konflikt oder rote CI, erzeugt ein Issue |
+| `promote-entw.yml` | stündlich (Minute 7), manuell | Jobs: `detect`, `promote`: übernimmt `entw` nach `main` ([03003_EntwPromotion](../03000_Entw/03003_EntwPromotion.md)) | `RENOVATE_TOKEN` | Konflikt, erzeugt ein Issue |
 | `sync-entw.yml` | Push auf `main`, stündlich (Minute 17), manuell | `sync-entw.sh` | `RENOVATE_TOKEN` | `entw` hat eigene, nicht übergebene Commits |
 | `promote-chain.yml` | stündlich (Minute 17), manuell (`stage`: all, entw, tech; `plan_only`) | Gates prüfen, PRs ENTW → TECH → PROD ([0700a_PromotionChain](0700a_PromotionChain.md)) | `ARGOCD_ENTW_TOKEN`, `ARGOCD_HUB_TOKEN`, `RENOVATE_TOKEN`, `TS_AUDIENCE`, `TS_OAUTH_CLIENT_ID` | ArgoCD im Tailnet nicht erreichbar, Token abgelaufen |
 | `renovate.yml` | wöchentlich Montag 05:00 UTC, manuell | Self-hosted-Renovate als Rückfall ([07002_Renovate](07002_Renovate.md)) | `RENOVATE_TOKEN` | Token abgelaufen |
