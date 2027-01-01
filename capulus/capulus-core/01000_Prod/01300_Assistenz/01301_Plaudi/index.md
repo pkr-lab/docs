@@ -54,6 +54,19 @@ Die Mail-Code-Prüfung bleibt in Plaudi. Das Bestätigungstoken von ticket-gate 
 - Jedes Tippen im Eingabefeld und jede Antwort halten das Modell 4 Minuten geladen. Danach schaltet der [Auto-Suspend](../../../02000_Tech/02700_Automatisierung/02702_Ollama/index.md#auto-suspend) den PC nach rund 1 Minute Leerlauf aus, insgesamt also etwa 5 bis 6 Minuten nach dem letzten Tippen. Direkt nach dem Einschalten dauert es mindestens 6 Minuten.
 - Der PC bleibt an, solange jemand am PC angemeldet ist, eine Schlafsperre aktiv ist, die Last hoch ist oder ein anderer Aufrufer (n8n) ein Modell nutzt.
 
+## Wissensdatenbank der DLRG
+
+Plaudi kennt die Wissensdatenbank der DLRG OG Andernach e.V., hat aber keinen Internetzugriff. Quelle sind dieselben Dateien wie für die Mail-Entwürfe in n8n (`argocd/apps/tech/n8n/ollama-pc/knowledge/dlrg`); im Plaudi-Chart liegen nur Verweise darauf unter `argocd/apps/prod/plaudi/wissen/`. Eine Änderung dort gilt nach dem Merge für beide.
+
+- Zu jeder Frage wählt Plaudi per Stichwort nur die passenden Dateien aus (letzte zwei Nachrichten, höchstens 14.000 Zeichen).
+- Themen-Stichwörter: `knowledge-refs/themen.json` (gemeinsam mit n8n). Zusätzlich für Plaudi: `wissen/plaudi.json` (allgemeine Vereinswörter, Prävention, ausgeschlossene Dateien).
+- Die E-Mail-Regeln `00_hinweise_fuer_die_ki.md` lädt Plaudi nicht.
+- Neue Themendatei: in `themen.json` ein Muster eintragen, sonst wird sie nicht geladen (Ausnahme: Ordner `alle/`).
+
+## Antwortstil
+
+Plaudi bearbeitet Anfragen direkt, ohne Begrüßung und Selbstvorstellung. Seinen Namen nennt es nur auf die Frage, wer es ist.
+
 ## Nutzung am Handy
 
 Plaudi lässt sich auf dem Handy wie eine App ablegen: im iPhone-Safari über **Teilen → Zum Home-Bildschirm**, in Chrome auf Android über **Menü → Zum Startbildschirm hinzufügen**.
