@@ -35,10 +35,12 @@ Defaults aus `defaults/main.yml`. Überschreiben in `host_vars/ollama-pc/vars.ym
 | `ollama_pc_gpu_power_limit_watts` | `280` | `nvidia-smi -pl` |
 | `ollama_pc_amdgpu_disabled` | `false` | Onboard-Grafik sperren: `/etc/modprobe.d/61-disable-amdgpu.conf` und initramfs neu bauen |
 | `ollama_pc_idle_suspend_enabled` | `true` | Ausschalten bei Leerlauf einrichten ([02016_Ollama](../../../../capulus-core/02000_Tech/02700_Automatisierung/02702_Ollama/index.md#auto-suspend)) |
-| `ollama_pc_idle_suspend_minutes` | `5` | Leerlauf in Minuten bis zum Ausschalten |
+| `ollama_pc_idle_suspend_minutes` | `1` | Leerlauf in Minuten bis zum Ausschalten |
 | `ollama_pc_idle_suspend_max_load` | `1.0` | Lastwert (5 min), ab dem der PC als beschäftigt gilt |
 | `ollama_pc_ufw_enabled` | `true` | UFW einrichten und aktivieren |
 | `ollama_pc_ufw_allowed_sources` | `[<Homeserver-IP>]` | Quellen, die Port 11434 erreichen |
+| `ollama_pc_priority_proxy_port` / `ollama_pc_priority_proxy_quiet_seconds` | `11435` / `30` | Vorrang-Proxy für Plaudi und Ruhezeit nach dem letzten anderen Aufrufer |
+| `ollama_pc_priority_proxy_sources` | `[<prod-vm-IP>]` | Quellen, die den Vorrang-Proxy erreichen |
 | `ollama_pc_ufw_ssh_sources` | `[<local_subnet>]` | Quellen, die SSH erreichen (verhindert den Selbstausschluss) |
 | `ollama_pc_hardening_enabled` | `true` | Härtung des Arbeitsplatzes (`tasks/hardening.yml`, Tag `hardening`) |
 | `ollama_pc_ssh_dir` | `/home/<ansible_user>/.ssh` | Verzeichnis der SSH-Schlüssel (Modus `0700`) |
@@ -66,7 +68,7 @@ Defaults aus `defaults/main.yml`. Überschreiben in `host_vars/ollama-pc/vars.ym
 9. NetworkManager-Verbindung ermitteln, `802-3-ethernet.wake-on-lan magic` setzen, sofort mit `ethtool -s … wol g` aktivieren, `Wake-on: g` prüfen
 10. Resume-Hook `/usr/lib/systemd/system-sleep/ollama-resume` deployen
 11. Leerlauf-Skript und Timer `ollama-idle-suspend` deployen, aktivieren (oder deaktivieren)
-12. UFW-Regeln für SSH und die Ollama-API anlegen, UFW mit `deny incoming` aktivieren
+12. `ollama-priority-proxy.py` und seinen Dienst deployen, UFW-Regeln für SSH, Ollama-API und Proxy anlegen, UFW mit `deny incoming` aktivieren
 13. ollama.service aktivieren und starten, auf `/api/tags` warten, fehlende Modelle laden
 
 ## Handler
@@ -74,6 +76,7 @@ Defaults aus `defaults/main.yml`. Überschreiben in `host_vars/ollama-pc/vars.ym
 - `ollama_pc_daemon_reload`
 - `ollama_pc_restart_ollama`
 - `ollama_pc_rebuild_initramfs`
+- `ollama_pc_restart_priority_proxy`
 
 ## Templates und Dateien
 
@@ -81,7 +84,8 @@ Defaults aus `defaults/main.yml`. Überschreiben in `host_vars/ollama-pc/vars.ym
 - `nvidia-power-limit.service.j2`
 - `blocked-modules.conf.j2`
 - `ollama-idle-suspend.service.j2`, `ollama-idle-suspend.timer.j2`
-- `files/ollama-resume.sh`, `files/ollama-idle-suspend.sh`
+- `ollama-priority-proxy.service.j2`
+- `files/ollama-resume.sh`, `files/ollama-idle-suspend.sh`, `files/ollama-priority-proxy.py`
 
 ---
 

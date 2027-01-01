@@ -21,6 +21,9 @@ Defaults aus `defaults/main.yml`. Überschreiben in `group_vars/` oder `host_var
 | `power_agent_bind_address` | `0.0.0.0` | – |
 | `power_agent_known_hosts_path` | `/etc/power-agent/known_hosts` | – |
 | `power_agent_token_path` | `/etc/power-agent/token` | – |
+| `power_agent_wake_bind_address` | leer (aus), controlplane-0: LAN-Adresse | zweiter Zugang, der nur `POST /wake` für die Wake-only-Ziele annimmt |
+| `power_agent_wake_port` | `9103` | – |
+| `power_agent_wake_token_path` | `/etc/power-agent/wake-token` | eigenes Token dieses Zugangs, von der Rolle erzeugt |
 | `power_agent_backlight_path` | `/sys/class/backlight/intel_backlight/brightness` | – |
 | `power_agent_backlight_max_path` | `/sys/class/backlight/intel_backlight/max_brightness` | – |
 | `power_agent_bl_power_path` | `/sys/class/backlight/intel_backlight/bl_power` | – |
