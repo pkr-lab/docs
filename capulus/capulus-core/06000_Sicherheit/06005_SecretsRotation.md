@@ -46,7 +46,7 @@ In beiden Repos muss ein eigener Branch ausgecheckt sein, auf `main` bricht das 
 
 Block 1 (Ansible-Vault) läuft stattdessen mit `python3 scripts/rotate-all.py rekey-vault`, mit `--dry-run` zur Probe. Danach `prepare`, `activate` und `done` mit `--only ansible-vault-password` für den Registereintrag.
 
-`status` zeigt den Stand je Eintrag, `--only <id>` wählt einzelne Einträge. Der Stand liegt in `~/.local/state/capulus-rotation.json` und enthält keine Werte, nur Prüfsummen erzeugter Werte.
+`status` zeigt den Stand je Eintrag, `--only <id>` wählt einzelne Einträge. Der Stand liegt in `~/.local/state/capulus-rotation.json` und enthält keine Werte, nur deren verschlüsselte Form. Ob der Sync durch ist, prüft `activate` am `SealedSecret` im Cluster.
 
 **Zwischen Merge und `activate`** hat der Dienst schon den neuen Wert, n8n noch den alten. Die betroffenen Workflows scheitern in dieser Zeit; `activate` deshalb direkt nach dem Sync ausführen.
 
