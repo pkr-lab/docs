@@ -431,19 +431,23 @@ Bis dahin ist die Datei-Lösung einfacher, nachvollziehbar (alles steht im Git) 
 | Ausbilder-Ausbildung | Kein Angebot, keine Zusage, keine Kurse, keine Kursdaten; Prüfhinweis |
 | Antwort als Ausbildungsteam | Profil `ausbildung`: Die Mail liegt schon bei ausbildung@, der Entwurf verweist nicht dorthin. Der Code ersetzt solche Sätze |
 | Treffpunkt 18:30 Uhr | Mail nennt 18:30 und fragt nach Treffpunkt oder Nachholen: Hallenbad Andernach mit Anschrift (Schillerring 9, 56626 Andernach), nicht Lehrsaal. Fehlt die Straße, ergänzt sie der Code. Nennt der Entwurf etwas anderes, steht `[BITTE PRÜFEN: …]` darüber |
+| Mitgliedschaft | Mail fragt nach Mitgliedschaft, Beitrag oder Zahlungsbedingungen ohne Kursbezug: Seite „Mitglied werden“, keine Teilnahmebedingungen, keine Summen, keine Bankverbindung (Beiträge werden per Lastschrift eingezogen). Der Code streicht Sätze mit Summen, weil das Modell falsch rechnete |
 | Anrede | Name aus dem Absender, wenn die Person ihn in der Mail selbst nennt. „Herr“, „Frau“ und „Damen und Herren“ in der Anredezeile ersetzt der Code danach |
 
 Nach der Antwort:
 
+- Eine IBAN oder BIC, die weder im Wissen noch in der Mail steht, wird durch `[BITTE PRÜFEN: …]` ersetzt. Im Test erfand das Modell eine Bankverbindung.
 - Ein falscher Wochentag direkt vor einem Datum („Freitag, den 05.01.2027“) wird berichtigt (`lib/wochentag.js`).
 - Fehlt der verlangte Link, hängt der Code ihn als `[KURSLINK: …]` an. Regel: lieber einmal zu oft als einmal zu wenig.
 - Fehlt bei Crash- oder Prüfungskurs die Frist, hängt der Code den passenden Satz an. „zeitnah“ und „Anmeldebestätigung“ als Fristangabe werden gemeldet.
 - Ein Datum hinter „bis“, das weder in Mail, Verlauf noch Anmeldestand steht, ersetzt der Code durch die Fristregel (sonst `[BITTE PRÜFEN: Frist]`) und meldet es. Im Test erfand das Modell beim Prüfungskurs in allen Läufen ein Datum.
 - Verstöße (Eingang bestätigt, „Herr/Frau“, Warteliste nicht genannt, Warteliste Schwimmtraining bei Kursfrage, fehlender Anhang, fremde Adresse) stehen als `[INTERN: …]` über dem Entwurf und damit in der internen Notiz. Es wird nicht neu erzeugt.
 
+Mitgliedsbeiträge der Ortsgruppe (Stand 2027-01-01): Kinder/Jugendliche 50 €, Erwachsene 68 €, Körperschaften 136 € im Jahr. Entwürfe dürfen sie nennen, dazu einmalig 20 € Aufnahmegebühr pro Mitglied und ab 3 Personen einer Familie Kinder 44 €, Erwachsene 62 €.
+
 ## Testsatz
 
-`testdata/faelle/*.json` enthält 21 Fälle: 10 nach echten Tickets, vollständig anonymisiert, 11 erfunden. Die Kursdaten werden dabei live von der Website geholt, Erwartungen zu Plätzen und Gebühren können deshalb veralten. Jeder Fall nennt, ob der Upload-Link erwartet wird (`link`), was vorkommen muss (`muss`) und was nicht vorkommen darf (`darf_nicht`). Keine echten Namen oder Adressen eintragen.
+`testdata/faelle/*.json` enthält 23 Fälle: 10 nach echten Tickets, vollständig anonymisiert, 13 erfunden. Die Kursdaten werden dabei live von der Website geholt, Erwartungen zu Plätzen und Gebühren können deshalb veralten. Jeder Fall nennt, ob der Upload-Link erwartet wird (`link`), was vorkommen muss (`muss`) und was nicht vorkommen darf (`darf_nicht`). Keine echten Namen oder Adressen eintragen.
 
 `npm test` prüft ohne Modell, ob der Link genau bei den erwarteten Fällen verlangt wird. Gegen das Modell:
 
