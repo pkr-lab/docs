@@ -10,7 +10,7 @@ Eigenständiger Dienst, der News inkl. Bildern im DLRG-ISC (`https://dlrg.net`, 
 
 ```
 n8n (Namespace n8n)                              Namespace isc-news-bot
- ├─ Formular / Webhook                           ┌──────────────────────────────┐
+ ├─ Formular / E-Mail                            ┌──────────────────────────────┐
  └─ Workflow „ISC-News veröffentlichen“          │ isc-news-bot                 │
       │  POST /news  (Bearer-Token)  ──────────▶ │ Node.js + Playwright         │
       │  NetworkPolicy: Ingress nur aus n8n      │ headless Chromium (uid 1000) │
@@ -261,7 +261,7 @@ Der fertige Workflow liegt unter [`argocd/apps/tech/n8n/workflows/isc-news-veroe
 
 Anhänge:
 
-- eine JSON-Datei mit `title`, `subtitle`, `text` (oder `html`), `categories` (Liste aus IDs oder Namen), optional `startDate` (`JJJJ-MM-TTTHH:mm`) und `mode` (`draft` oder `publish`; fehlt er, wird per Mail **veröffentlicht**, Formular und Webhook bleiben bei `draft`). Die deutschen Namen `titel`, `untertitel` und `kategorien` gelten ebenso. Die Datei darf als Klartext-JSON oder Base64-kodiert ankommen. Weitere Felder (`autor`, `freigegebenVon`, `datum`, `bilder`) werden ignoriert
+- eine JSON-Datei mit `title`, `subtitle`, `text` (oder `html`), `categories` (Liste aus IDs oder Namen), optional `startDate` (`JJJJ-MM-TTTHH:mm`) und `mode` (`draft` oder `publish`; fehlt er, wird per Mail **veröffentlicht**, das Formular bleibt bei `draft`). Die deutschen Namen `titel`, `untertitel` und `kategorien` gelten ebenso. Die Datei darf als Klartext-JSON oder Base64-kodiert ankommen. Weitere Felder (`autor`, `freigegebenVon`, `datum`, `bilder`) werden ignoriert
 - alle Bilder (jpg, png, webp) als weitere Anhänge. Das erste Bild ist der Teaser.
 
 Die Mail wird im Node **Mail lesen** geprüft und in dieselbe Verarbeitung gegeben wie Formular und Webhook. Ist die JSON-Datei nicht lesbar oder fehlt sie, kommt eine ntfy-Meldung und es wird nichts angelegt. Für das IMAP-Postfach braucht es eine Credential **IMAP** in n8n. Sie liegt in n8n, nicht im Repo.
@@ -274,7 +274,7 @@ Die Mail wird im Node **Mail lesen** geprüft und in dieselbe Verarbeitung gegeb
    - `testModus`: `true` für Probeläufe (`dryRun`, nichts wird gespeichert), danach `false`
    - `ntfyFreigabe`: `true`, wenn jede News vorher per ntfy freigegeben werden soll
    - `ntfyTopic`: Standard `isc-news`, in der ntfy-App abonnieren
-4. Workflow **aktivieren**. Die Formular-URL steht am Node **Formular**, die Webhook-URL am Node **Webhook** (`/webhook/isc-news`, POST, JSON mit denselben Feldern wie oben).
+4. Workflow **aktivieren**. Die Formular-URL steht am Node **Formular** (Anmeldung per Basic Auth). Einen HTTP-Webhook gibt es nicht.
 
 Ablauf: Eingaben prüfen, Text in HTML umwandeln (Absätze, Zeilenumbrüche, Links), Bilder als Base64 anhängen, optional Freigabe per ntfy (Button führt zum n8n-Wait-Node, ohne Klick passiert nichts), `POST /news` mit einem Timeout aus Bildern × 2 min + 2 min, Erfolg oder Fehler per ntfy. Bei einem Fehler mit Screenshot kommt das Bild als Anhang.
 

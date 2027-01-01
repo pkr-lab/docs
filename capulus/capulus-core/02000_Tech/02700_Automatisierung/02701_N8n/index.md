@@ -56,9 +56,8 @@ Jede Quelle hat ein eigenes Token, damit eine Rotation nur einen Sender betrifft
 Nach einem Workflow-Import in eine neue Instanz muss das Credential einmal
 angelegt und im Webhook-Node ausgewählt werden.
 
-Nicht abgesichert sind bewusst `/webhook/instagram-bild` (Meta holt das Bild
-öffentlich ab, Exact-Match und `^[0-9a-f]{32}$`) und `/webhook/isc-news`
-(Aufrufer ist eine externe Website, bewusst offen).
+Nicht abgesichert ist bewusst nur `/webhook/instagram-bild` (Meta holt das Bild
+öffentlich ab, Exact-Match und `^[0-9a-f]{32}$`).
 
 **Rotation eines Tokens:** neues Token erzeugen (`openssl rand -hex 24`), beim
 Sender hinterlegen (siehe Tabelle) und das n8n-Credential mit
@@ -999,7 +998,7 @@ Die Tabelle enthält Mailtexte mit personenbezogenen Daten und bleibt in der n8n
 
 Fertiger, importierbarer Workflow unter
 `argocd/apps/tech/n8n/workflows/isc-news-veroeffentlichen.json`: News per Mail entgegen (Betreff `HOMEPAGE1002011`, JSON- und Bild-Anhänge),
-alternativ über Formular oder Webhook `/webhook/isc-news`. Der Workflow baut daraus HTML und Base64-Bilder und ruft den internen Dienst
+alternativ über das Formular. Der Workflow baut daraus HTML und Base64-Bilder und ruft den internen Dienst
 `isc-news-bot` auf. Der legt die News im DLRG ISC an (siehe [0200b_IscNewsBot](../../02100_Isc/02104_IscNewsBot/index.md)).
 Erfolg und Fehler kommen per ntfy, optional mit Freigabe-Button vorher. Einrichtung und
 Credential: [0200b_IscNewsBot, n8n-Workflow einrichten](../../02100_Isc/02104_IscNewsBot/index.md#n8n-workflow-einrichten).
