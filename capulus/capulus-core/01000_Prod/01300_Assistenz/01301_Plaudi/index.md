@@ -16,7 +16,7 @@ Browser ──https──► Cloudflare ──► cloudflared (PROD) ──► T
 
 | Baustein | Umsetzung |
 |---|---|
-| Anmeldung | Passwort (scrypt) plus 6-stelliger Mail-Code, Sperre nach 3 Fehlversuchen für 24 Stunden. Alles serverseitig in Plaudi, siehe `docs/anmeldung.md` im Chatbot-Repo |
+| Anmeldung | Passwort (scrypt) plus 6-stelliger Mail-Code, Sperre nach 3 Fehlversuchen je IP oder 20 je Konto für 24 Stunden. Alles serverseitig in Plaudi, siehe `docs/anmeldung.md` im Chatbot-Repo |
 | Mailversand | `MAIL_TRANSPORT=webhook` gegen den [Mail-Endpunkt von ticket-gate](../../../02000_Tech/02500_Support/02502_TicketGate/index.md#mail-endpunkt-für-andere-dienste). Die SMTP-Zugangsdaten liegen nur dort |
 | Daten | SQLite in `/data`, PVC `plaudi-data` (2 Gi, `local-path`), ein Pod, Strategie `Recreate` |
 | Image | `ghcr.io/pkr-lab/plaudi`, gebaut vom Workflow `build.yml` im Chatbot-Repo (Tag `sha-<commit>`), Pull-Secret `ghcr-pull` |
