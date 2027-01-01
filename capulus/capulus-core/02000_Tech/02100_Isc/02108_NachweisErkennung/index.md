@@ -123,6 +123,14 @@ Die Erkennung zählt nur diese Module (Liste `module` im Node **Anhänge aufteil
 
 Bei PDFs mit Text wird der Modulname im Text gesucht (oberhalb von „Folgende Inhalte“), bei Fotos im Titel, den das Modell liest. Benennt die DLRG ein Modul um, gilt es als fehlend, dann die Liste anpassen.
 
+„Basismaßnahmen Erste Hilfe“ gibt es in drei Varianten (AV309). Jede zählt als dieses eine Modul, mehrere zusammen auch nur einmal, es bleibt bei 11:
+
+- Basismaßnahmen Erste Hilfe für Junior Retter (AV309 Modul 1)
+- Basismaßnahmen Erste Hilfe für DRSA Bronze (AV309 Modul 1 und 2)
+- Basismaßnahmen Erste Hilfe AV309 – DRSA Silber & Gold
+
+Erkannt wird „Basismaßnahmen Erste Hilfe“ oder „AV309“ (Muster `ehModul` im Node **Anhänge aufteilen**), bei Fotos und Scans auch dann, wenn das Modell den Nachweis als Erste-Hilfe-Nachweis einstuft. Welche Variante zum angestrebten Abzeichen passt, wird nicht geprüft.
+
 ### Sammel-Flow in Power Automate
 
 Es gibt den Flow als Importpaket `Nachweise-Sammel-Flow.zip` (liegt nicht im Repo). Die Tabellen weiter unten beschreiben den Aufbau für den Nachbau von Hand. Das Paket weicht davon ab: Es durchsucht unter `Upload/` alle Jahresordner ab dem laufenden Jahr und darin alle Ordner mit `-CK` im Namen, ohne feste Liste `Kurse`, läuft stündlich und räumt das Outlook des Flow-Kontos selbst auf.
