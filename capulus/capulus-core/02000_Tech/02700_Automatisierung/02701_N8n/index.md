@@ -157,7 +157,7 @@ Der Workflow `publish-benachrichtigung` („Publish: Benachrichtigung“) ist de
 | `mailHtml` | fertiger HTML-Inhalt für die Mail. Der Aufrufer maskiert selbst. Ohne das Feld wird `text` maskiert und mit Zeilenumbrüchen eingesetzt |
 | `mailAbsaetze` | `true` setzt `mailHtml` ohne eigenen Rahmen direkt in den Mailrahmen |
 | `teamsKarte` | JSON-Text `{"body": [...], "actions": [...]}` mit Adaptive-Card-Elementen (Version 1.4). Publish setzt Kopf in Statusfarbe, Quelle/Zeit und Rahmen dazu und hängt die fertige Karte unsichtbar an die Mail. Die [Teams-Weiterleitung](#teams-weiterleitung-der-mails) postet sie dann unverändert. Ohne das Feld baut Publish die Karte selbst aus `mattermostText` (Markdown) oder `text`, Buttons kommen aus `aktionen` (nur `view`) und `klick`. Über 26 KB kürzt Publish die Karte. Roh-Mails (`mailRoh`) bekommen nur dann eine Karte, wenn `teamsKarte` gesetzt ist |
-| `teamsChat` | Ziel-Chat in Teams: `releases`, `betrieb`, `abzeichen`, `seminare`, `zammad`, `news` oder `privat`. Leer oder unbekannt heißt `betrieb`. Siehe [Teams-Chats](#teams-chats) |
+| `teamsChat` | Ziel-Chat in Teams: `releases`, `betrieb`, `abzeichen`, `seminare`, `zammad`, `news`, `privat` oder eine Adresse `…@dlrg.org` (Direktnachricht). Leer oder unbekannt heißt `betrieb`. Siehe [Teams-Chats](#teams-chats) |
 | `mailLayout` | strukturierte Mail, siehe [Strukturierte Mail](#strukturierte-mail-maillayout) |
 
 ### Morgenbericht 06:45
@@ -295,6 +295,8 @@ Teams hat keine zentrale Meldestelle mehr, die Meldungen sind nach Thema auf sie
 | `zammad` | Zammad KI-Antworten | `zammad-tickets-verarbeiten` (DLRG Zammad - Ticket), `zammad-administration-mail-entwuerfe`, `zammad-ki-mail-formular`: KI-Mails, Freigabe- und Fehler-Pushes |
 | `news` | Automations (bestehender Teams-Chat, bisher News) | `isc-news-veroeffentlichen` |
 | `privat` | Privatchat mit `peter.kretzer@dlrg.org` | `morgenbericht-news` |
+
+**Direktnachricht an eine Person:** Steht in `teamsChat` eine Adresse `vorname.nachname@dlrg.org`, schickt der Flow (Action `Chat_ID`) die Karte als Flow-bot-Chat an diese Person. Andere Domains fallen auf `betrieb` zurück. Wie bei den Gruppen-Chats ersetzt Teams die Mail: `mail` muss aktiv sein, und `mailAn` ist entweder `peter.kretzer@dlrg.org` (Standard) oder dieselbe Adresse wie `teamsChat`, sonst geht nur die Mail raus. Kann Teams nicht zustellen (Adresse unbekannt), merkt Publish davon nichts, weil der Webhook mit `202` antwortet. Es gibt dann keine Rückfall-Mail, der Fehler steht nur im Ausführungsverlauf des Flows.
 
 Der Power-Automate-Flow muss die Karte nach `chat` verteilen: eine Bedingung (Schalter) auf `triggerBody()?['chat']` mit je einer Aktion „Nachricht in einem Chat posten“ pro Ziel, jeweils mit der Chat-ID (`19:…@thread.v2`) und der Karte aus `attachments`. Der Standardzweig geht in den Chat Betrieb & Störungen. Solange der Flow das Feld nicht auswertet, landet weiterhin alles im bisherigen News-Chat. Zwei Ziele lassen sich zusammenlegen, indem der Schalter beide Werte auf dieselbe Chat-ID legt, in n8n ändert sich dann nichts.
 
