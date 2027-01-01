@@ -85,7 +85,7 @@ Was die Rolle tut ([Details](../../../../capulus-ansible/00000_Hardware/00300_Se
 5. Setzt `802-3-ethernet.wake-on-lan magic` per `nmcli`, aktiviert Wake-on-LAN sofort mit `ethtool -s <if> wol g` und bricht ab, wenn `ethtool` danach nicht `Wake-on: g` zeigt.
 6. Legt den Resume-Hook `/usr/lib/systemd/system-sleep/ollama-resume` an: nach jedem Aufwachen werden `nvidia-power-limit.service` und `ollama.service` neu gestartet und der Leerlauf-Zähler des Auto-Suspends zurückgesetzt.
 7. Richtet den [Auto-Suspend](#auto-suspend) ein (Timer `ollama-idle-suspend.timer`).
-8. UFW: SSH aus dem LAN, Port 11434 nur vom Homeserver, Standardrichtlinie `deny incoming`, UFW aktivieren.
+8. Richtet den [Vorrang-Proxy](#vorrang-vor-plaudi) ein. UFW: SSH aus dem LAN, Port 11434 nur vom Homeserver, Port 11435 nur von der prod-vm, Standardrichtlinie `deny incoming`, UFW aktivieren.
 9. Startet Ollama, wartet auf `/api/tags` und lädt fehlende Modelle aus `ollama_pc_models` (Standard `gemma3:27b-it-q8_0`; für den Vergleich `llama3.3:70b` ergänzen).
 
 **Nach dem ersten Lauf einmal neu starten** und prüfen, dass die Einstellungen den Reboot überstehen:
@@ -261,11 +261,17 @@ Der PC schaltet sich nach Leerlauf aus (`systemctl poweroff`), damit er nicht da
 | Sperre | ein Programm hält eine blockierende Sperre gegen `sleep` oder `idle` (`systemd-inhibit --list`, z. B. Download, Video) |
 | Last | der 5-Minuten-Lastwert liegt bei `ollama_pc_idle_suspend_max_load` oder darüber |
 
-Trifft nichts zu und liegt der letzte Zeitstempel mindestens `ollama_pc_idle_suspend_minutes` zurück (Standard 5), führt das Skript `systemctl poweroff` aus. Zwischen der letzten Anfrage und dem Suspend vergehen damit rund 5 Minuten (`keep_alive`) plus 5 Minuten Leerlauf. Nach jedem Aufwachen setzt der Resume-Hook den Zeitstempel auf „jetzt“, sonst würde der PC zwischen Magic Packet und Modell-Laden sofort wieder einschlafen. Nach dem Ausschalten beginnt der Zähler ohnehin neu.
+Trifft nichts zu und liegt der letzte Zeitstempel mindestens `ollama_pc_idle_suspend_minutes` zurück (Standard 1), führt das Skript `systemctl poweroff` aus. Zwischen der letzten Anfrage und dem Ausschalten vergehen damit die `keep_alive`-Frist des Aufrufers (n8n 5 Minuten, Plaudi 4 Minuten) plus rund 1 Minute Leerlauf. Nach jedem Aufwachen setzt der Resume-Hook den Zeitstempel auf „jetzt“, sonst würde der PC zwischen Magic Packet und Modell-Laden sofort wieder einschlafen. Nach dem Ausschalten beginnt der Zähler ohnehin neu.
 
 Ausschalten: `ollama_pc_idle_suspend_enabled: false` und die Rolle neu laufen lassen. Vorübergehend: `sudo systemctl stop ollama-idle-suspend.timer`. Protokoll: `journalctl -t ollama-idle-suspend` und `journalctl -u ollama-idle-suspend`.
 
 Der Auto-Suspend gilt für den PC als Ganzes. Wer angemeldet ist, wird nicht unterbrochen, ein langer Job ohne Sitzung, ohne Sperre und mit Last unter dem Schwellwert aber schon. Für solche Jobs `systemd-inhibit` verwenden oder `ollama_pc_idle_suspend_max_load` senken.
+
+---
+
+## Vorrang vor Plaudi
+
+[Plaudi](../../../01000_Prod/01300_Assistenz/01301_Plaudi/index.md) nutzt denselben Ollama, aber nur über den Dienst `ollama-priority-proxy` auf Port 11435. Er erkennt andere Aufrufer an ihren Verbindungen zu Port 11434, die nicht von `127.0.0.1` kommen, und damit alle n8n-Abläufe (Zammad, Nachweiserkennung und die übrigen). Solange eine solche Verbindung besteht und 30 Sekunden danach, wartet Plaudi. Eine laufende Plaudi-Antwort wird abgebrochen und später fortgesetzt. An n8n ändert sich nichts, fällt der Proxy aus, ist nur Plaudi betroffen. Lokale Aufrufe auf dem PC selbst (`ollama run`) zählen nicht.
 
 ---
 
@@ -406,7 +412,7 @@ Bis dahin ist die Datei-Lösung einfacher, nachvollziehbar (alles steht im Git) 
 | `ollama_pc_gpu_power_limit_watts` | `280` | `nvidia-smi -pl` |
 | `ollama_pc_idle_suspend_enabled` | `true` | Ausschalten bei Leerlauf einrichten |
 | `ollama_pc_amdgpu_disabled` | `false` (Host: `true`) | Onboard-Grafik sperren, siehe [Rolle `ollama_pc`](../../../../capulus-ansible/00000_Hardware/00300_Server/00304_OllamaPc/index.md) |
-| `ollama_pc_idle_suspend_minutes` | `5` | Leerlauf in Minuten bis zum Ausschalten |
+| `ollama_pc_idle_suspend_minutes` | `1` | Leerlauf in Minuten bis zum Ausschalten |
 | `ollama_pc_idle_suspend_max_load` | `1.0` | Lastwert (5 min), ab dem der PC als beschäftigt gilt |
 | `ollama_pc_models` | `[gemma3:27b-it-q8_0]` | Modelle, die die Rolle lädt |
 | `ollama_pc_ufw_allowed_sources` | Homeserver-IP | erlaubte Quellen für Port 11434 |
