@@ -58,6 +58,14 @@ Danach den Workflow über „Run workflow“ starten.
 
 ---
 
+## Security-Header
+
+`.htaccess` im Repo setzt die Header (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS mit 30 Tagen und eine kleine CSP). `build-site.mjs` kopiert die Datei nach `dist/`.
+
+Die vollständige CSP läuft im Meldemodus (`Content-Security-Policy-Report-Only`): Verstöße stehen in der Browser-Konsole, blockiert wird nichts. Nach dem Deployment Startseite, Kontaktformular, Chat und `/updates/` öffnen. Bleibt die Konsole ohne CSP-Meldungen, kann `-Report-Only` aus dem Header-Namen entfernt werden (dann die kleine CSP darüber streichen). Ein neues fremdes Ziel muss in die CSP, `tests/htaccess.test.mjs` prüft Skripte und Base64-URLs.
+
+Das Chat-Skript wird bewusst ohne SRI geladen: Es ändert sich mit jedem Zammad-Update.
+
 ## Fehlersuche
 
 | Symptom | Ursache | Lösung |

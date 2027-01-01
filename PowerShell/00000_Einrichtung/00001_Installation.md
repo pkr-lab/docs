@@ -26,6 +26,15 @@ Das Skript legt die geplante Aufgabe `GPO-Watchdog` an und trägt den Run-Key `G
 Die Erst-Einrichtung eines Clients erledigt `StartUp\10020115_Win_A_Install.ps1`, siehe [startup.md](../01000_Nutzung/01006_Startup.md).
 
 
+## Schutz des Skriptordners
+
+Die geplanten Aufgaben laufen mit hohen Rechten. Deshalb setzen `StartupTaskInstall.ps1`, der Watchdog (wenn er erhöht läuft) und `WatchDogInstall.ps1` (als Administrator) die Rechte auf `C:\Users\Public\10020115_WinScripts`: Administratoren und SYSTEM schreiben, Benutzer lesen nur. Ausnahme ist `Logs`.
+
+- Reihenfolge: `Win11_C` kopieren, dann `StartupTaskInstall.ps1` als Administrator, dann `WatchDogInstall.ps1`.
+- Der angemeldete Benutzer muss lokale Administratorrechte haben. Sonst kann der Watchdog den Ordner nicht mehr neu kopieren.
+- Prüfen: `icacls C:\Users\Public\10020115_WinScripts` darf für `Benutzer` nur `(RX)` zeigen.
+- Die Sync-Quelle (`WatchdogQuelle`) bleibt vertrauenswürdig zu halten: Wer dort schreibt, bestimmt, was mit hohen Rechten läuft.
+
 ## Fehlersuche
 
 | Symptom | Ursache | Lösung |
