@@ -54,6 +54,10 @@ Die Mail-Code-Prüfung bleibt in Plaudi. Das Bestätigungstoken von ticket-gate 
 - Jedes Tippen im Eingabefeld und jede Antwort halten das Modell 4 Minuten geladen. Danach schaltet der [Auto-Suspend](../../../02000_Tech/02700_Automatisierung/02702_Ollama/index.md#auto-suspend) den PC nach rund 1 Minute Leerlauf aus, insgesamt also etwa 5 bis 6 Minuten nach dem letzten Tippen. Direkt nach dem Einschalten dauert es mindestens 6 Minuten.
 - Der PC bleibt an, solange jemand am PC angemeldet ist, eine Schlafsperre aktiv ist, die Last hoch ist oder ein anderer Aufrufer (n8n) ein Modell nutzt.
 
+## Nutzung am Handy
+
+Plaudi lässt sich auf dem Handy wie eine App ablegen: im iPhone-Safari über **Teilen → Zum Home-Bildschirm**, in Chrome auf Android über **Menü → Zum Startbildschirm hinzufügen**.
+
 ## Vorrang für Zammad und Bilderkennung
 
 Nach der Anmeldung weist Plaudi darauf hin, dass andere Aufgaben Vorrang haben. Nach „Verstanden“ erscheint der Hinweis je Benutzer erst eine Woche später wieder.
