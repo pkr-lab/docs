@@ -63,6 +63,11 @@ Plaudi kennt die Wissensdatenbank der DLRG OG Andernach e.V., hat aber keinen In
 - Die E-Mail-Regeln `00_hinweise_fuer_die_ki.md` lädt Plaudi nicht.
 - Neue Themendatei: in `themen.json` ein Muster eintragen, sonst wird sie nicht geladen (Ausnahme: Ordner `alle/`).
 
+## Quellen und Bewertung
+
+- Nutzt Plaudi die Wissensdatenbank, stehen unter der Antwort die verwendeten Dateien als **Quellen**, und die Antwort wird nüchterner erzeugt (Temperatur 0,2).
+- Jede Antwort lässt sich mit Daumen hoch oder runter bewerten. Bei „runter“ sieht der Admin Frage, Antwort und Quellen ohne Namen unter **Einstellungen → Schlecht bewertete Antworten**. Mit dem Chat wird auch die Bewertung gelöscht.
+
 ## Antwortstil
 
 Plaudi bearbeitet Anfragen direkt, ohne Begrüßung und Selbstvorstellung. Seinen Namen nennt es nur auf die Frage, wer es ist.
