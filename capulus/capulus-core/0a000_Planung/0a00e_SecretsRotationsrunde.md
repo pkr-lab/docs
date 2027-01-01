@@ -2,7 +2,11 @@
 
 Plan für eine einmalige Rotation aller Secrets mit einem Wizard-Skript. Jedes rotierte Secret bekommt im Token-Register ([`ops/token-register.yaml`](https://github.com/pkr-lab/capulus-core/blob/main/ops/token-register.yaml)) ein Ausstellungs- und ein Ablaufdatum.
 
-> **Stand (2026-12-31): geplant.** Noch nichts umgesetzt und nichts rotiert.
+> **Stand (2026-12-31): AP1 und AP2 umgesetzt, noch nichts rotiert.** Das Register hat 121 Einträge, jeder mit Feld `rotate`. Bedienung: [06005_SecretsRotation](../06000_Sicherheit/06005_SecretsRotation.md#rotationswizard-rotate-allpy).
+>
+> Geprüft ist der Wizard auf einer Kopie mit Ersatz für `kubeseal` und Cluster und mit Test-Vault. Die Änderung von n8n-Credentials per API ist noch nicht an der laufenden Instanz ausprobiert (AP3). PROD- und ENTW-Cluster sowie externe Konten sind noch nicht abgeglichen.
+>
+> Abweichung vom Entwurf: Datenbank- und restic-Schritte führt der Wizard nicht selbst aus, er nennt sie vor und nach der Abfrage. Ein `expires` für jeden Eintrag verlangt die CI erst nach der Runde.
 
 Bezug: [06005_SecretsRotation](../06000_Sicherheit/06005_SecretsRotation.md) (Runbooks), [cubi tokens](../../../cubi/01000_Nutzung/0100d_Tokens.md) (Anzeige), [0700b_SkripteUndWorkflowsReferenz](../07000_CiCd/0700b_SkripteUndWorkflowsReferenz.md) (`seal-*`-Skripte).
 
@@ -22,6 +26,8 @@ Der Sealed-Secrets-Schlüssel rotiert selbst. APNs-Zertifikat und DEP-Token werd
 ---
 
 ## Ausgangslage
+
+Stand vor AP1.
 
 - Das Register hat 86 Einträge (76 `manual`, 9 `scripted`, 1 `auto`). Nur 5 haben ein `expires`.
 - Kein `scripted`-Eintrag hat ein `rotation.command`; cubi kann deshalb keinen davon ausführen.
@@ -43,6 +49,7 @@ Abgeglichen wurden GitHub-Secrets (Namen), der TECH-Cluster (Namen), Vault-Varia
 
 | Befund | Folge |
 |---|---|
+| `PAPERLESS_SECRET_KEY` in `apps/prod/paperless-ngx/values.yaml` ist ein Chiffretext, den das Chart unverändert als Umgebungsvariable setzt; das Repo ist öffentlich | der Schlüssel, mit dem Paperless Sitzungen signiert, ist öffentlich lesbar; als SealedSecret anlegen und neu erzeugen |
 | `token-watch.yml` nutzt `MATTERMOST_BOT_TOKEN`, das Secret fehlt in capulus-core | die Mattermost-Meldung bei rotem Lauf kann nicht ankommen |
 | `token-watch.yml` nutzt `TS_OAUTH_SECRET`, das Secret fehlt ebenfalls | die Live-Prüfung für Tailscale läuft nie |
 | 06005 empfiehlt `ansible-vault rekey group_vars/all.yml` | `rekey` geht nur bei vollständig verschlüsselten Dateien, nicht bei einzelnen `!vault`-Werten; diese müssen einzeln neu verschlüsselt werden |

@@ -20,12 +20,44 @@ erzwingt im CI, dass jede `SealedSecret`-Datei im Repo dort auch auftaucht, dass
 
 ---
 
+## Rotationswizard `rotate-all.py`
+
+[`scripts/rotate-all.py`](https://github.com/pkr-lab/capulus-core/blob/main/scripts/rotate-all.py) rotiert die Secrets blockweise. Was je Eintrag passiert, steht im Feld `rotate` im Token-Register. Planung und Blöcke: [0a00e_SecretsRotationsrunde](../0a000_Planung/0a00e_SecretsRotationsrunde.md).
+
+### Voraussetzungen
+
+| Was | Wofür |
+|---|---|
+| `kubectl` auf TECH, `kubeseal` | Werte versiegeln und nach dem Sync prüfen |
+| `~/prod-sealed-secrets.pem` (`PROD_SEALED_CERT`) | Secrets für PROD |
+| Checkout von capulus-ansible neben capulus-core (`ANSIBLE_REPO`), Python-Modul `ansible` | `!vault`-Werte |
+| `gh` angemeldet | GitHub-Secrets |
+| n8n-API-Key mit `credential:update` (Abfrage oder `N8N_API_KEY`) | n8n-Credentials |
+
+In beiden Repos muss ein eigener Branch ausgecheckt sein, auf `main` bricht das Skript ab.
+
+### Ablauf je Block
+
+1. `python3 scripts/rotate-all.py prepare --block 2 --dry-run` zeigt die Ziele, ohne etwas zu ändern.
+2. `python3 scripts/rotate-all.py prepare --block 2` erzeugt oder erfragt die Werte, versiegelt sie und schreibt die Dateien.
+3. PR in capulus-core (und capulus-ansible) mergen, ArgoCD-Sync abwarten.
+4. `python3 scripts/rotate-all.py activate --block 2` setzt n8n-Credentials und GitHub-Secrets und nennt die Handschritte. Erzeugte Werte liest das Skript aus dem Cluster; steht dort noch der alte, bricht der Eintrag ab. Erfragte Werte gibst du ein zweites Mal ein.
+5. Prüfen, alten Wert widerrufen, dann `python3 scripts/rotate-all.py done --block 2`. Das trägt `issued` und `expires` ins Register ein; die Änderung committen.
+
+Block 1 (Ansible-Vault) läuft stattdessen mit `python3 scripts/rotate-all.py rekey-vault`, mit `--dry-run` zur Probe. Danach `prepare`, `activate` und `done` mit `--only ansible-vault-password` für den Registereintrag.
+
+`status` zeigt den Stand je Eintrag, `--only <id>` wählt einzelne Einträge. Der Stand liegt in `~/.local/state/capulus-rotation.json` und enthält keine Werte, nur Prüfsummen erzeugter Werte.
+
+**Zwischen Merge und `activate`** hat der Dienst schon den neuen Wert, n8n noch den alten. Die betroffenen Workflows scheitern in dieser Zeit; `activate` deshalb direkt nach dem Sync ausführen.
+
+---
+
 ## Die vier zentralen Secrets
 
 | Secret | Wo | Empfohlener Turnus | Rotieren |
 |---|---|---|---|
-| **Ansible-Vault-Passwort** | Schützt alle `!vault \|`-Werte in `group_vars/`, `host_vars/` | Alle 1–2 Jahre, oder sofort bei Verdacht auf Kompromittierung | `ansible-vault rekey group_vars/all.yml` (+ alle weiteren vault-verschlüsselten Dateien im Repo) — neues Passwort danach auch in `semaphore_vault_password` (capulus-ansible/02000_Tech/02100_Cluster/02103_Semaphore/index.md) und bei allen, die lokal `--ask-vault-pass` nutzen, aktualisieren |
-| **restic-Passwort** (NAS-Backup) | Verschlüsselt das komplette Backup-Repository, siehe [capulus-core/00000_Hardware/00002_NasBackup.md](../00000_Hardware/00002_NasBackup.md) | **Nicht routinemäßig rotieren** — ein Passwortwechsel macht alle bisherigen Snapshots unlesbar, außer man migriert das ganze Repository (`restic copy`/`init --repository2`, aufwendig). Nur bei tatsächlichem Verdacht auf Kompromittierung, dann mit vollständiger Repo-Migration | Bei Bedarf: neues Repo mit neuem Passwort anlegen, alte Snapshots per `restic copy` migrieren, siehe [restic-Doku](https://restic.readthedocs.io/en/stable/070_encryption.html) |
+| **Ansible-Vault-Passwort** | Schützt alle `!vault \|`-Werte in `group_vars/`, `host_vars/` | Alle 1–2 Jahre, oder sofort bei Verdacht auf Kompromittierung | `python3 scripts/rotate-all.py rekey-vault` (verschlüsselt jeden `!vault`-Wert einzeln neu; `ansible-vault rekey` geht nur bei vollständig verschlüsselten Dateien) — neues Passwort danach auch in `semaphore_vault_password` (capulus-ansible/02000_Tech/02100_Cluster/02103_Semaphore/index.md) und bei allen, die lokal `--ask-vault-pass` nutzen, aktualisieren |
+| **restic-Passwort** (NAS-Backup) | Verschlüsselt das komplette Backup-Repository, siehe [capulus-core/00000_Hardware/00002_NasBackup.md](../00000_Hardware/00002_NasBackup.md) | **Nicht routinemäßig rotieren** — `restic key add` und `restic key remove` wechseln das Passwort ohne Datenverlust, der Master-Key bleibt dabei gleich. Bei tatsächlichem Verdacht auf Kompromittierung reicht das nicht, dann das Repository migrieren (`restic copy`, aufwendig) | Passwort: `restic key add`, Secret neu versiegeln, Backup prüfen, `restic key remove`. Verdacht auf Abfluss: neues Repo anlegen und per `restic copy` migrieren, siehe [restic-Doku](https://restic.readthedocs.io/en/stable/070_encryption.html) |
 | **ArgoCD-Admin-Passwort** | Login unter `https://argocd.tech.homeserver` | Alle 6–12 Monate | `argocd account update-password` (oder `kubectl -n argocd patch secret argocd-secret ...`, siehe [ArgoCD-Doku](https://argo-cd.readthedocs.io/en/stable/faq/#i-forgot-the-admin-password-how-do-i-reset-it)) |
 | **Sealed-Secrets-Schlüssel** | Verschlüsselt alle `SealedSecret`-Objekte im Repo | **Rotiert automatisch** — der Controller generiert standardmäßig alle 30 Tage einen neuen aktiven Schlüssel (`--key-renew-period`, hier auf Chart-Default belassen, siehe `argocd/apps/tech/sealed-secrets/values.yaml`). Alte Schlüssel bleiben für bereits versiegelte Secrets nötig und werden nicht automatisch gelöscht | Nichts zu tun für neue Secrets. Nur bei Verdacht auf Kompromittierung: `kubeseal --re-encrypt` auf alle bestehenden SealedSecrets im Repo anwenden, danach alte Controller-Keys manuell löschen (siehe [sealed-secrets-Doku](https://github.com/bitnami-labs/sealed-secrets#secret-rotation)) |
 
