@@ -3,7 +3,7 @@
 - Severity: Medium
 - Bereich: Repo
 - Betroffen: `argocd/apps/tech/n8n/values.yaml:55-65`, `argocd/apps/tech/n8n/workflows/*.json`
-- Status: Teilweise behoben am 2026-10-17 (Punkt 3 bewusst nicht umgesetzt, `isc-news`-Webhook offen, Rollenlauf `make nightly-worker-wake` steht aus)
+- Status: Teilweise behoben am 2026-10-17 (Punkt 3 bewusst nicht umgesetzt, `isc-news`-Webhook im Repo entfernt, Instanz noch anzupassen, Rollenlauf `make nightly-worker-wake` steht aus)
 
 ## Beschreibung
 
@@ -99,6 +99,6 @@ Positivtests für `banana-pi-down` und `nightly-worker-update` wurden nicht ausg
 **Offen.**
 
 - **Rollenlauf:** `make nightly-worker-wake` bringt Skript, `https://`-URL und Header-Datei auf den homeserver. Bis dahin antwortet n8n dem Bericht von 01:00 Uhr mit `403` (nur das Ticket fehlt, der Zyklus läuft normal).
-- **`isc-news`-Webhook** ohne Authentifizierung (externer Aufrufer). Lösungsansatz offen: Absender prüfen oder den Weg über einen kleinen Relay mit Pfad-Token wie bei alamos-relay führen.
+- **`isc-news`-Webhook:** seit 2027-01-01 aus dem Workflow im Repo entfernt. Offen ist das Löschen in der laufenden n8n-Instanz.
 - **Cookie-Flag** nur über die Umgebungsvariable belegt, ein Blick im Browser (Entwicklerwerkzeuge, Cookie `n8n-auth`) bestätigt `Secure`.
 - **Beobachtung:** Nach dem Neustart meldet n8n wiederholt „Database ping failed: Database connection timed out“ (SQLite auf dem NAS-PVC), Webhooks und API antworten dennoch, die Readiness flackert zeitweise. Ursache nicht untersucht, ein Zusammenhang mit der Umgebungsänderung ist unwahrscheinlich, der Zustand davor ist nicht protokolliert.

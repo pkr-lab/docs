@@ -376,7 +376,7 @@ weil ein Ausfall des Clusters (und damit kein Anruf) bewusst in Kauf genommen wi
   - **`N8N_SECURE_COOKIE: "true"`.** Die Oberfläche ist per `301` ohnehin nur über HTTPS erreichbar. `N8N_BASIC_AUTH_ACTIVE` ist seit n8n 1.0 wirkungslos und wurde entfernt, die Anmeldung läuft über die Benutzerverwaltung.
   - **`child_process` und Execute Command bleiben bewusst.** Der WhatsApp-Sendeprozess (siehe oben), die Aufräumjobs von Xibo und Instagram (`find -delete`, `rm`) und der KI-Lauf (liest das ServiceAccount-Token zum Skalieren von Ollama) brauchen sie. Ersatz
     durch CronJobs würde laufende Workflows umbauen und eigene Rechte für NFS und Ollama verlangen. Das Restrisiko (Codeausführung durch jeden, der Workflows bearbeiten darf) wird durch 2FA am Owner-Konto begrenzt.
-  - **`/webhook/isc-news` ist nicht abgesichert.** Aufrufer ist eine externe Website, deren Fähigkeit zum Senden eines Headers (und Geheimhaltung des Tokens) offen ist. Ein Token im Browser-Code wäre öffentlich.
+  - **ISC-News hat keinen HTTP-Webhook.** News kommen per Mail (Mail-Router prüft Absender und `KeyFile.json`) oder über das Formular mit Basic Auth. Ein Webhook ohne Anmeldung hätte Veröffentlichungen für jeden ermöglicht.
 - **Instagram-Bilder** (`instagram.*` in der `values.yaml`, Workflow `instagram-post-per-mail.json`, [02007_InstagramPostPerMail](../02000_Tech/02600_Kommunikation/02602_InstagramPostPerMail/index.md)):
   - **Öffentlicher Pfad statt Upload.** Die Graph API nimmt für Bilder nur eine `image_url`, die Meta selbst abruft. Deshalb beantwortet n8n für genau diesen
     Zweck Anfragen aus dem Internet. Das ist die einzige Abweichung vom Grundsatz „n8n bleibt unerreichbar“ (siehe alamos-relay unten). Ein eigener Relay-Dienst
