@@ -156,7 +156,7 @@ Der Workflow `publish-benachrichtigung` („Publish: Benachrichtigung“) ist de
 | `mailHtml` | fertiger HTML-Inhalt für die Mail. Der Aufrufer maskiert selbst. Ohne das Feld wird `text` maskiert und mit Zeilenumbrüchen eingesetzt |
 | `mailAbsaetze` | `true` setzt `mailHtml` ohne eigenen Rahmen direkt in den Mailrahmen |
 | `teamsKarte` | JSON-Text `{"body": [...], "actions": [...]}` mit Adaptive-Card-Elementen (Version 1.4). Publish setzt Kopf in Statusfarbe, Quelle/Zeit und Rahmen dazu und hängt die fertige Karte unsichtbar an die Mail. Die [Teams-Weiterleitung](#teams-weiterleitung-der-mails) postet sie dann unverändert. Ohne das Feld baut Publish die Karte selbst aus `mattermostText` (Markdown) oder `text`, Buttons kommen aus `aktionen` (nur `view`) und `klick`. Über 26 KB kürzt Publish die Karte. Roh-Mails (`mailRoh`) bekommen nur dann eine Karte, wenn `teamsKarte` gesetzt ist |
-| `teamsChat` | Ziel-Chat in Teams: `releases`, `betrieb`, `abzeichen`, `seminare`, `zammad`, `news`, `privat` oder eine Adresse `…@dlrg.org` (Direktnachricht). Leer oder unbekannt heißt `betrieb`. Siehe [Teams-Chats](#teams-chats) |
+| `teamsChat` | Ziel-Chat in Teams: `releases`, `betrieb`, `abzeichen`, `seminare`, `zammad`, `news`, `privat` oder eine Adresse `…@dlrg.org` (Direktnachricht). Leer oder unbekannt heißt `betrieb`. Bei Status `error` gilt immer `betrieb` (außer Direktnachricht). Siehe [Teams-Chats](#teams-chats) |
 | `mailLayout` | strukturierte Mail, siehe [Strukturierte Mail](#strukturierte-mail-maillayout) |
 
 ### Morgenbericht 06:45
@@ -283,15 +283,15 @@ Absender ist `rpa@andernach.dlrg.de`, derselbe Benutzer wie bei der SMTP-Anmeldu
 
 ### Teams-Chats
 
-Teams hat keine zentrale Meldestelle mehr, die Meldungen sind nach Thema auf sieben Ziele verteilt. Publish setzt den Wert aus `teamsChat` als Feld `chat` in den Body des Power-Automate-Webhooks (`{"chat": "abzeichen", "type": "message", "attachments": [...]}`). Jeder Aufrufer trägt `teamsChat` in dem Node ein, der die Felder für Publish liefert (Set `… vorbereiten`, `Mail fuer Publisher` oder Code-Node `… bauen`).
+Die Meldungen sind nach Thema auf sieben Ziele verteilt. Davon ausgenommen sind Fehler und Störungen: Meldungen mit Status `error` (gesetzt oder aus den Tags `x`, `rotating_light`, `skull`, `boom` abgeleitet) gehen immer in den Chat Betrieb & Störungen, egal welches `teamsChat` der Aufrufer nennt und auch bei `mail: false` (zum Beispiel MDM). Nur Direktnachrichten an eine Person bleiben bei der Person. Warnungen bleiben im Themen-Chat. Publish setzt den Wert aus `teamsChat` als Feld `chat` in den Body des Power-Automate-Webhooks (`{"chat": "abzeichen", "type": "message", "attachments": [...]}`). Jeder Aufrufer trägt `teamsChat` in dem Node ein, der die Felder für Publish liefert (Set `… vorbereiten`, `Mail fuer Publisher` oder Code-Node `… bauen`).
 
 | `teamsChat` | Teams-Chat | Workflows |
 |---|---|---|
 | `releases` | Releases | `releases-mail-mit-pr-texten` (Einzel- und Sammelrelease) |
-| `betrieb` | Betrieb & Störungen | Dienste-Ausfall, Banana-Pi, ALAMOS, Status-Hinweis, Infotafel, MDM, Instagram, WhatsApp-Prüfung, Mail-Router, ELWIS, Fehler-Handler, Watchdog, Alertmanager und alles ohne eigenen Eintrag |
+| `betrieb` | Betrieb & Störungen | alle Fehlermeldungen, dazu Dienste-Ausfall, Banana-Pi, ALAMOS, Status-Hinweis, Infotafel, MDM-Fehler, Instagram, WhatsApp-Prüfung, Mail-Router, ELWIS, Fehler-Handler, Watchdog, ISC-Selbsttest, Fehler-Pushes aus `zammad-tickets-verarbeiten` und alles ohne eigenen Eintrag (auch `isc-duplikate-*`). Der Alertmanager postet nur in Mattermost, nicht in Teams |
 | `abzeichen` | Abzeichen & Schnuppertraining | `isc-abzeichen-melden`, `isc-anwesenheit-melden`, `isc-ausbildungsstunden-melden`, dazu die Meldung „Neue Mitglieder“ aus `isc-manager-bot-neue-mitglieder` |
-| `seminare` | ISC Seminarverwaltung | `isc-manager-bot-personen-anlegen`, `isc-manager-bot-sync`, `isc-rechnungs-bot-lauf` |
-| `zammad` | Zammad KI-Antworten | `zammad-tickets-verarbeiten` (DLRG Zammad - Ticket), `zammad-administration-mail-entwuerfe`, `zammad-ki-mail-formular`: KI-Mails, Freigabe- und Fehler-Pushes |
+| `seminare` | ISC Seminarverwaltung | `isc-manager-bot-personen-anlegen`, `isc-manager-bot-sync`, `isc-rechnungs-bot-lauf`, `nachweise-erkennen`, der Abgleich aus `isc-manager-bot-neue-mitglieder` |
+| `zammad` | Zammad KI-Antworten | `zammad-tickets-verarbeiten` (DLRG Zammad - Ticket), `zammad-administration-mail-entwuerfe`, `zammad-ki-mail-formular`: KI-Mails und Freigabe-Pushes |
 | `news` | Automations (bestehender Teams-Chat, bisher News) | `isc-news-veroeffentlichen` |
 | `privat` | Privatchat mit `peter.kretzer@dlrg.org` | `morgenbericht-news` |
 
