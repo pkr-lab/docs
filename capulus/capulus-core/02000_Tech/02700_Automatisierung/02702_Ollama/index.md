@@ -311,10 +311,21 @@ Das Modell darf Preise, Links, Kontaktdaten, Zeiten und Regeln nur von dort übe
 | Datei steht drin und das Muster passt | ja |
 | Datei steht drin und das Muster passt nicht | nein |
 | Datei mit `"nurBeiTreffer": true` | nur, wenn ihr Muster passt |
+| Datei mit `"eigenesThema": true` | nur, wenn ihr Muster passt (auch bei Instagram); ein Treffer grenzt ein wie ein normales Thema |
 | Kein Muster der übrigen Dateien passt | alle Dateien ohne `nurBeiTreffer`, dazu die passenden mit |
-| Instagram-DMs, Mandant ohne Eintrag | alle Dateien |
+| Instagram-DMs | alle Dateien, `eigenesThema` nur bei Treffer |
+| Mandant ohne Eintrag | alle Dateien |
 
 Ein Eintrag ist entweder das Muster als Text oder `{ "muster": "…", "nurBeiTreffer": true }`. Mit `nurBeiTreffer` stehen `15_erste_hilfe_und_anfahrt.md` und `16_einstieg_kinderschwimmen.md` drin.
+
+Mit `eigenesThema` stehen zwei Dateien zum Einsatzbereich drin, die für alle Ticketgruppen gelten:
+
+| Datei | Lädt bei |
+|---|---|
+| `alle/17_wasserrettung_mitmachen.md` | Wasserrettung, JET, Einsatztauchen, Strömungsrettung, Bootsführer, Sanitätsausbildung |
+| `alle/18_anfragen_an_den_einsatzbereich.md` | Sanitätsdienst und Absicherung von Veranstaltungen, Unfalldarstellung, Eisdicke, Eisrettung |
+
+Eine Mail zu diesen Themen lädt so rund 3.500 statt 10.000 Token Wissen. Plaudi lädt die beiden Dateien nicht, weil es die ausführlichere Wissensdatenbank Einsatz hat.
 
 Eine neue Datei unter `knowledge/dlrg/ausbildung/` braucht einen Eintrag, ein Test prüft das. Anderer Pfad: `OLLAMA_THEMEN_FILE`.
 
