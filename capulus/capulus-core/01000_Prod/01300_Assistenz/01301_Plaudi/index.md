@@ -19,7 +19,7 @@ plaudi ──► power-agent controlplane-0:9103 /wake ──► Wake-on-LAN ─
 
 | Baustein | Umsetzung |
 |---|---|
-| Anmeldung | Passwort (scrypt) plus 6-stelliger Mail-Code, Sperre nach 3 Fehlversuchen je IP oder 20 je Konto für 24 Stunden. Alles serverseitig in Plaudi, siehe `docs/anmeldung.md` im Chatbot-Repo |
+| Anmeldung | Passwort (scrypt) plus Code per Mail oder aus einer Authenticator-App. Gemerkte Geräte brauchen 30 Tage lang (höchstens 180) nur das Passwort. Sitzungen laufen nach 7 Tagen ohne Nutzung oder spätestens nach 30 Tagen ab. Sperre nach 3 Fehlversuchen je IP oder 20 je Konto für 24 Stunden. Alles serverseitig in Plaudi, siehe `docs/anmeldung.md` im Chatbot-Repo |
 | Mailversand | `MAIL_TRANSPORT=webhook` gegen den [Mail-Endpunkt von ticket-gate](../../../02000_Tech/02500_Support/02502_TicketGate/index.md#mail-endpunkt-für-andere-dienste). Die SMTP-Zugangsdaten liegen nur dort |
 | Daten | SQLite in `/data`, PVC `plaudi-data` (2 Gi, `local-path`), ein Pod, Strategie `Recreate` |
 | Image | `ghcr.io/pkr-lab/plaudi`, gebaut vom Workflow `build.yml` im Chatbot-Repo (Tag `sha-<commit>`), Pull-Secret `ghcr-pull`. Der Tag wird [automatisch ausgerollt](#automatisches-update) |
@@ -132,6 +132,7 @@ Plaudi steht immer hinten an. Der Vorrang-Proxy auf dem PC lässt eine Plaudi-An
 - **Update:** Läuft von selbst nach jedem Merge im Chatbot-Repo, siehe [Automatisches Update](#automatisches-update). Die Daten bleiben im PVC.
 - **Backup:** Alle Daten liegen in `/data/chatbot.sqlite`. Das PVC liegt auf `local-path` der prod-vm und ist **nicht** Teil eines Cluster-Backups. Sicherung: Deployment kurz auf 0 skalieren und das Verzeichnis des PVC unter `/var/lib/rancher/k3s/storage/` auf der prod-vm kopieren, danach wieder auf 1 skalieren.
 - **Nur eine Instanz:** Limits, Sperren und laufende Antworten werden nicht zwischen Instanzen geteilt.
+- **Telefon verloren:** Wiederherstellungscode benutzen. Fehlen auch die, im Admin-Panel bei der Person *App zurücksetzen*, vorher die Identität prüfen. Ist es der einzige Administrator, `totp_secret` in der Tabelle `users` der Datenbank leeren.
 - **Notzugang:** Fällt der Mailversand aus, ist keine Anmeldung möglich. Dann kurzzeitig `MAIL_TRANSPORT: console` setzen und den Code aus dem Pod-Log lesen.
 - **Logs des Vorrang-Proxys:** `journalctl -u ollama-priority-proxy` auf dem PC.
 
