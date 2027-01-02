@@ -39,7 +39,7 @@ Die Mail-Code-Prüfung bleibt in Plaudi. Das Bestätigungstoken von ticket-gate 
 | `MAIL_TRANSPORT` / `MAIL_WEBHOOK_URL` | `webhook` / `https://ticket-gate-tech.pkr-lab.de/v1/mail` | |
 | `MAIL_FROM` | `Plaudi <info@pkr-service.de>` | wird von ticket-gate ignoriert, dort gilt `SMTP_FROM` mit `MAIL_RELAY_FROM_NAME` |
 | `OLLAMA_URL` | `http://192.168.178.66:11435` | Vorrang-Proxy auf dem PC, nicht Ollama direkt |
-| `OLLAMA_MODEL` / `OLLAMA_NUM_CTX` | `gemma3:27b-it-q8_0` / `16384` | wie bei n8n, sonst lädt Ollama das Modell bei jedem Wechsel neu |
+| `OLLAMA_MODEL` / `OLLAMA_NUM_CTX` | `gemma3:12b-it-qat` / `16384` | eigenes, kleineres Modell nur für Plaudi, siehe [Antworttempo](#antworttempo) |
 | `OLLAMA_KEEP_ALIVE` | `4m` | zusammen mit 1 Minute Leerlauf auf dem PC ergibt das etwa 5 Minuten bis zum Ausschalten |
 | `OLLAMA_WAKE_URL` / `OLLAMA_WAKE_TARGET` | `http://192.168.178.94:9103/wake` / `ollama-pc` | Nur-Wecken-Zugang des [power_agent](../../../../capulus-ansible/00000_Hardware/00100_Energie/00104_PowerAgent/index.md) |
 | `OLLAMA_WAKE_TOKEN` (Secret) | Bearer-Token | Inhalt von `/etc/power-agent/wake-token` auf controlplane-0 |
@@ -92,7 +92,9 @@ Plaudi bearbeitet Anfragen direkt und knapp, ohne Begrüßung und Selbstvorstell
 
 ## Antworttempo
 
-`gemma3:27b-it-q8_0` passt nicht in die 12 GB Grafikspeicher (rund ein Drittel liegt auf der GPU) und schreibt 3 bis 4 Tokens pro Sekunde. Einzelheiten in `docs/ollama.md` im Chatbot-Repo.
+Plaudi nutzt `gemma3:12b-it-qat` (8,9 GB, liegt ganz in den 12 GB Grafikspeicher, rund 74 Tokens pro Sekunde). n8n (Zammad, Nachweiserkennung usw.) bleibt bei `gemma3:27b-it-q8_0`, das nur zu etwa einem Drittel auf der GPU liegt und rund 3 Tokens pro Sekunde schreibt (gemessen am 02.01.2027).
+
+Beim Wechsel zwischen beiden lädt Ollama neu, gemessen 3 bis 4 Sekunden bei laufendem PC. Das 12B ist bei Feinheiten schwächer: Beim Umformulieren einer Mahnung ließ es im Test die angedrohte Folge weg. Zurück zum großen Modell: `OLLAMA_MODEL` in `values.yaml` ändern.
 
 ## Nutzung am Handy
 
