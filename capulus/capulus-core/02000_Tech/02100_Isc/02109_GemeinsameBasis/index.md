@@ -46,11 +46,13 @@ Jeder Bot hat `GET /pruefung` (mit API-Token). Er meldet sich mit seinem eigenen
 | News | `newsformular`, `bearbeitungsseite`, `urkundenliste`, `urkunde` |
 | Rechnungs | `seminarliste`, `teilnehmerliste`, `gebuehrenregeln`, `zahlungsziel`, `teilnehmerfinanzen` |
 
+Der Rechnungs-Bot prüft `teilnehmerfinanzen` nur an einem Teilnehmer, dem noch die Rechnung fehlt, und durchsucht dafür höchstens zehn Seminare mit Anmeldungen (kostenfreie ausgenommen). Bei bezahlten Teilnehmern fehlt das Rechnungsformular, das wäre ein Fehlalarm.
+
 Die Antwort nennt je Schritt `ok`, `fehler` oder `uebersprungen` (keine passenden Daten, zum Beispiel kein Seminar mit Anmeldungen). `blockiert` listet Zugriffe, die der Schreibschutz abgebrochen hat.
 
 ### Täglicher Lauf
 
-Der n8n-Workflow `isc-selbsttest.json` fragt alle acht Bots um 05:30 nacheinander ab und meldet nur Fehler (ntfy-Thema `isc-urkunden`, Teams-Chat `abzeichen`).
+Der n8n-Workflow `isc-selbsttest.json` fragt alle acht Bots um 05:30 nacheinander ab und meldet nur Fehler (ntfy-Thema `isc-urkunden`, Teams-Chat `betrieb`).
 
 1. In n8n importieren (Workflows → Import from File).
 2. In jedem HTTP-Knoten das Header-Auth-Credential des Bots wählen. Für News und Rechnungs vorher anlegen, falls es fehlt (`Authorization: Bearer <TOKEN>`).
