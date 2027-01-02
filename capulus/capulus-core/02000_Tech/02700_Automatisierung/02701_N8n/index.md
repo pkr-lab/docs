@@ -292,7 +292,7 @@ Teams hat keine zentrale Meldestelle mehr, die Meldungen sind nach Thema auf sie
 | `abzeichen` | Abzeichen & Schnuppertraining | `isc-abzeichen-melden`, `isc-anwesenheit-melden`, `isc-ausbildungsstunden-melden`, dazu die Meldung „Neue Mitglieder“ aus `isc-manager-bot-neue-mitglieder` |
 | `seminare` | ISC Seminarverwaltung | `isc-manager-bot-personen-anlegen`, `isc-manager-bot-sync`, `isc-rechnungs-bot-lauf` |
 | `zammad` | Zammad KI-Antworten | `zammad-tickets-verarbeiten` (DLRG Zammad - Ticket), `zammad-administration-mail-entwuerfe`, `zammad-ki-mail-formular`: KI-Mails, Freigabe- und Fehler-Pushes |
-| `news` | Automations (bestehender Teams-Chat, bisher News) | `isc-news-veroeffentlichen` |
+| `news` | Automations (bestehender Teams-Chat, bisher News) | `isc-news-veroeffentlichen`, `isc-hiorg-mitglieder-pruefung` |
 | `privat` | Privatchat mit `peter.kretzer@dlrg.org` | `morgenbericht-news` |
 
 **Direktnachricht an eine Person:** Steht in `teamsChat` eine Adresse `vorname.nachname@dlrg.org`, schickt der Flow (Action `Chat_ID`) die Karte als Flow-bot-Chat an diese Person. Andere Domains fallen auf `betrieb` zurück. Wie bei den Gruppen-Chats ersetzt Teams die Mail: `mail` muss aktiv sein, und `mailAn` ist entweder `peter.kretzer@dlrg.org` (Standard) oder dieselbe Adresse wie `teamsChat`, sonst geht nur die Mail raus. Kann Teams nicht zustellen (Adresse unbekannt), merkt Publish davon nichts, weil der Webhook mit `202` antwortet. Es gibt dann keine Rückfall-Mail, der Fehler steht nur im Ausführungsverlauf des Flows.

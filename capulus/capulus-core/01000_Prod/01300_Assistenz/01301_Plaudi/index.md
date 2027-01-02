@@ -84,11 +84,15 @@ Interne Unterlagen (Dienstanweisung WRD, Funkrufnamen) gelten nur für Plaudi. W
 ## Quellen und Bewertung
 
 - Nutzt Plaudi die Wissensdatenbank, stehen unter der Antwort die verwendeten Dateien als **Quellen**, und die Antwort wird nüchterner erzeugt (Temperatur 0,2).
-- Jede Antwort lässt sich mit Daumen hoch oder runter bewerten. Bei „runter“ sieht der Admin Frage, Antwort und Quellen ohne Namen unter **Einstellungen → Schlecht bewertete Antworten**. Mit dem Chat wird auch die Bewertung gelöscht.
+- Jede Antwort lässt sich mit Daumen hoch oder runter bewerten. Bei „runter“ sieht der Admin Frage, Antwort und Quellen ohne Namen im **Admin-Panel → Negative Antworten** (Knopf in der Seitenleiste) und kann Einträge als erledigt markieren. Mit dem Chat wird auch die Bewertung gelöscht.
 
 ## Antwortstil
 
-Plaudi bearbeitet Anfragen direkt, ohne Begrüßung und Selbstvorstellung. Seinen Namen nennt es nur auf die Frage, wer es ist.
+Plaudi bearbeitet Anfragen direkt und knapp, ohne Begrüßung und Selbstvorstellung. Seinen Namen nennt es nur auf die Frage, wer es ist.
+
+## Antworttempo
+
+`gemma3:27b-it-q8_0` passt nicht in die 12 GB Grafikspeicher (rund ein Drittel liegt auf der GPU) und schreibt 3 bis 4 Tokens pro Sekunde. Einzelheiten in `docs/ollama.md` im Chatbot-Repo.
 
 ## Nutzung am Handy
 
