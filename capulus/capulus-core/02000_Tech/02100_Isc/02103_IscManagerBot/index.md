@@ -440,7 +440,7 @@ Datei: `argocd/apps/tech/n8n/workflows/isc-hiorg-mitglieder-pruefung.json` (`act
 
 1. Der Workflow ruft `POST /mitglieder/pruefen` auf (ohne Body).
 2. Der Bot meldet sich bei HiOrg-Server an (`login.php?ov=pela`) und liest die Mitgliederliste in der Standardansicht des Benutzers.
-3. Er meldet sich einmal bei SEWOBE an und sucht jede Person mit Vor- und Nachnamen.
+3. Er meldet sich einmal bei SEWOBE an und sucht jede Person mit Vor- und Nachnamen. Ohne passenden Treffer sucht er ein zweites Mal nur mit dem Nachnamen, weil die Suche mit vollem Namen nicht alle Personen findet.
 4. Der Bericht geht über „Publish: Benachrichtigung“ mit `teamsChat` = `news` in den Teams-Chat Automations, dazu per Mail.
 
 Es wird weder in HiOrg noch in SEWOBE etwas geändert, das ISC wird nicht aufgerufen.
@@ -451,7 +451,8 @@ Es wird weder in HiOrg noch in SEWOBE etwas geändert, das ISC wird nicht aufger
 |---|---|
 | `mitglied` | Anzahl der Personen mit aktivem Treffer in SEWOBE |
 | `nichtMehr` | Name gefunden, aber kein Treffer aktiv |
-| `nichtGefunden` | Kein Treffer mit genau diesem Vor- und Nachnamen. Das heißt nicht, dass die Person ausgetreten ist: Auch eine abweichende Schreibweise landet hier |
+| `abweichend` | Ähnlicher Name in SEWOBE (zweiter Vorname, fehlender Umlaut), von Hand prüfen. Titel in Klammern, Bindestriche und `ue` statt `ü` gelten als gleicher Name |
+| `nichtGefunden` | Auch über den Nachnamen kein passender Treffer. Das heißt nicht, dass die Person ausgetreten ist |
 | `nichtGeprueft` | Suche bei dieser Person fehlgeschlagen. Nach 3 Fehlern in Folge bricht der Lauf ab |
 
 ### Einrichtung
