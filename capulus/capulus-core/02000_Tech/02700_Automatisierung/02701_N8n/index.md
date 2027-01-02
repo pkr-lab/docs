@@ -190,26 +190,26 @@ Der Workflow `dienste-ausfall-mail` („Dienste: Ausfall -> Mail“) fragt alle 
 
 Kürzere Aussetzer, „Prüfung läuft“ und „Wartung“ lösen nichts aus, auch keine Entwarnung. Die Schwelle steht als `MIN_FEHLPRUEFUNGEN` im Node `Zustand vergleichen`. Welche Dienste als ausgefallen gemeldet sind, merkt sich der Workflow in den statischen Workflow-Daten. n8n speichert sie nur bei aktiven Läufen, nicht bei manuellen Testläufen. Der erste aktive Lauf meldet nur Dienste, die gerade Down sind.
 
-### Releases per Mail mit PR-Texten
+### Releases als tägliche Sammelmail
 
-Der Workflow `releases-mail-mit-pr-texten` („Releases: Mail mit PR-Texten“) prüft stündlich zur Minute 25 die GitHub-Releases aller Repos aus `data/projects.json` der Website (`pkr-lab/website`, dieselbe Liste wie der Release-Verlauf auf pkr-docs.de). Für jedes neue Release geht eine Mail über Publish raus, Mattermost und ntfy sind aus. Die Website zeigt nur eine Kurzfassung der Release-Notes, die Mail enthält dagegen:
+Der Workflow `releases-mail-mit-pr-texten` („Releases: Mail mit PR-Texten“, der Name ist noch der alte) prüft täglich um 18:00 Uhr die GitHub-Releases aller Repos aus `data/projects.json` der Website (`pkr-lab/website`, dieselbe Liste wie der Release-Verlauf auf pkr-docs.de). Alle neuen Releases gehen gebündelt in **einer** Meldung über Publish raus (Teams-Chat `releases`, Mattermost und ntfy sind aus). Ohne neues Release kommt nichts.
 
-- Link auf das Release und die Release-Notes als Liste (Neu, Behoben, Breaking)
-- je Pull Request seit dem vorigen Release den **vollen PR-Text** mit Titel, Link, Autor und Merge-Zeit. Der Node `Mails bauen` zerlegt den Markdown selbst und baut daraus das Mail-HTML (je PR ein Kasten mit Überschriften, Listen, Code, Tabellen) und eine Teams-Karte im selben Aufbau (`teamsKarte`, etwa 22 KB, längere PR-Texte gekürzt mit Link auf GitHub)
-- Renovate- und andere Bot-PRs nur als Titel unter „Abhängigkeiten“
-- Commits, die ohne Pull Request direkt auf `main` kamen
+Je Repo steht darin:
 
-Die PRs ergeben sich aus dem Vergleich vorheriger Tag ... neuer Tag (`Merge pull request #N` bzw. `(#N)` bei Squash). Alle GitHub-Aufrufe laufen mit der Credential `GitHub PAT (Status-Schalter)`, die auch der Morgenbericht nutzt. Beim ersten aktiven Lauf merkt sich der Workflow die vorhandenen Releases je Repo, ohne zu mailen. Ein Release gilt erst nach dem Versand als gesehen: Bricht ein GitHub-Aufruf ab, kommt die Mail im nächsten Lauf. Ein neues Repo in `projects.json` wird automatisch aufgenommen.
+- die neuen Versionen mit Link auf das Release
+- die erste Zeile jedes Commits seit dem vorigen Release, ohne Merge- und `chore(release)`-Commits
+- Abhängigkeits-Updates (Renovate, Bots, `chore(deps)`/`fix(deps)`) nur als Anzahl
+
+PR-Texte, Release-Notes und Wiki-Links stehen nicht mehr darin. Die Teams-Karte hat etwa 20 KB Platz, gleich verteilt auf die Repos. Was nicht passt, wird als „N weitere in der Mail“ gezählt. Buttons je Version gibt es nur bis fünf Releases, die Links in der Karte immer. GitHub liefert je Vergleich höchstens 250 Commits, darüber steht „N weitere Commits auf GitHub“.
+
+Alle GitHub-Aufrufe laufen mit der Credential `GitHub PAT (Status-Schalter)`, die auch der Morgenbericht nutzt. Beim ersten aktiven Lauf merkt sich der Workflow die vorhandenen Releases je Repo, ohne zu mailen. Ein Release gilt erst nach dem Versand als gesehen: Bricht ein GitHub-Aufruf ab, kommt es mit der Sammelmail am nächsten Tag. Ein neues Repo in `projects.json` wird automatisch aufgenommen.
 
 | Symptom | Ursache | Abhilfe |
 |---|---|---|
-| keine Mail nach einem Release | Workflow inaktiv, erster Lauf für das Repo oder Fehler (Fehler-Handler) | Ausführungen ansehen, Node `Neue Releases` zeigt die erkannten Releases |
+| keine Mail nach einem Release | Lauf um 18:00 steht noch aus, Workflow inaktiv, erster Lauf für das Repo oder Fehler (Fehler-Handler) | Ausführungen ansehen, Node `Neue Releases` zeigt die erkannten Releases |
 | Fehler 401 oder 403 bei GitHub | PAT abgelaufen oder Rate-Limit | Credential `GitHub PAT (Status-Schalter)` erneuern ([Token-Register](../../../07000_CiCd/0700b_SkripteUndWorkflowsReferenz.md#token-register)) |
 | Ausfall-Mail kommt bei jedem Lauf | statische Daten werden nicht gespeichert (Lauf manuell gestartet) | Workflow aktivieren, nicht manuell ausführen |
-| Teams-Karte sieht aus wie früher (Text aus der Mail statt PR-Kästen) | Flow ohne Abzweig `Fertige_Karte` oder Mail ohne `[[teams-karte:` | Flow-Version prüfen, in der Mail-Quelle nach der Marke suchen |
 | Teams zeigt „Die Teams-Karte konnte nicht gepostet werden“ | Teams hat die Karte abgelehnt (zu groß, ungültiges Element) | Karte aus der Mail dekodieren und im [Adaptive Cards Designer](https://adaptivecards.microsoft.com/designer) prüfen |
-
-**Doku im Wiki.** Jede Release-Karte und -Mail verweist auf die Wiki-Seiten (`https://wiki-prod.pkr-lab.de/docs/…`), in denen die geänderten Teile stehen. Der Node `Mails bauen` lädt dazu bei jedem Lauf den Dateibaum von `pkr-lab/docs`, `PRs bestimmen` liefert die geänderten Dateien des Vergleichs. Zugeordnet wird nach dem Ordnernamen: `argocd/apps/<cluster>/<app>/…` und `roles/<rolle>/…` gehen auf die Seite mit gleichem Namen ohne Hex-Präfix (`isc-abzeichen-bot` → `02101_IscAbzeichenBot`), Workflow-Dateien auf die Seite, deren Name ihr Anfang ist (`isc-news-veroeffentlichen.json` → `IscNewsBot`, `mdm-*.json` → `Mdm`), sonst auf `N8n`. Bis zu drei Seiten stehen als Liste „Doku im Wiki“ in Karte und Mail, die wichtigste zusätzlich als Button `Doku`. Findet sich keine Seite (oder ist das erste Release ohne Vergleich), geht der Link auf die Startseite des Repos im Wiki. Ist GitHub nicht erreichbar, entfällt der Abschnitt, die Karte kommt trotzdem. Der Sammelrelease verweist auf `https://wiki-prod.pkr-lab.de/docs/releases/<Datum>`, die Seite gibt es erst nach dem Merge und dem nächsten Wiki-Sync.
 
 ### Sammelrelease alle 40 Tage
 
@@ -287,7 +287,7 @@ Teams hat keine zentrale Meldestelle mehr, die Meldungen sind nach Thema auf sie
 
 | `teamsChat` | Teams-Chat | Workflows |
 |---|---|---|
-| `releases` | Releases | `releases-mail-mit-pr-texten` (Einzel- und Sammelrelease) |
+| `releases` | Releases | `releases-mail-mit-pr-texten` (tägliche Sammelmail und Sammelrelease) |
 | `betrieb` | Betrieb & Störungen | Dienste-Ausfall, Banana-Pi, ALAMOS, Status-Hinweis, Infotafel, MDM, Instagram, WhatsApp-Prüfung, Mail-Router, ELWIS, Fehler-Handler, Watchdog, Alertmanager und alles ohne eigenen Eintrag |
 | `abzeichen` | Abzeichen & Schnuppertraining | `isc-abzeichen-melden`, `isc-anwesenheit-melden`, `isc-ausbildungsstunden-melden`, dazu die Meldung „Neue Mitglieder“ aus `isc-manager-bot-neue-mitglieder` |
 | `seminare` | ISC Seminarverwaltung | `isc-manager-bot-personen-anlegen`, `isc-manager-bot-sync`, `isc-rechnungs-bot-lauf` |
