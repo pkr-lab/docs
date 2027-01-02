@@ -22,7 +22,7 @@ plaudi ──► power-agent controlplane-0:9103 /wake ──► Wake-on-LAN ─
 | Anmeldung | Passwort (scrypt) plus 6-stelliger Mail-Code, Sperre nach 3 Fehlversuchen je IP oder 20 je Konto für 24 Stunden. Alles serverseitig in Plaudi, siehe `docs/anmeldung.md` im Chatbot-Repo |
 | Mailversand | `MAIL_TRANSPORT=webhook` gegen den [Mail-Endpunkt von ticket-gate](../../../02000_Tech/02500_Support/02502_TicketGate/index.md#mail-endpunkt-für-andere-dienste). Die SMTP-Zugangsdaten liegen nur dort |
 | Daten | SQLite in `/data`, PVC `plaudi-data` (2 Gi, `local-path`), ein Pod, Strategie `Recreate` |
-| Image | `ghcr.io/pkr-lab/plaudi`, gebaut vom Workflow `build.yml` im Chatbot-Repo (Tag `sha-<commit>`), Pull-Secret `ghcr-pull` |
+| Image | `ghcr.io/pkr-lab/plaudi`, gebaut vom Workflow `build.yml` im Chatbot-Repo (Tag `sha-<commit>`), Pull-Secret `ghcr-pull`. Der Tag wird [automatisch ausgerollt](#automatisches-update) |
 | Pod | nicht root (UID 1000), read-only Dateisystem, nur `/data` und `/tmp` beschreibbar, ohne Capabilities |
 
 Die Mail-Code-Prüfung bleibt in Plaudi. Das Bestätigungstoken von ticket-gate lässt sich nur beim Anlegen eines Zammad-Tickets einlösen und taugt deshalb nicht als zweiter Faktor für andere Dienste.
@@ -123,17 +123,33 @@ Plaudi steht immer hinten an. Der Vorrang-Proxy auf dem PC lässt eine Plaudi-An
    ```
 
 3. **Secrets versiegeln:** Zuerst die Rollen ausrollen (`make power-agent`, `make ollama-pc` in capulus-ansible) und auf controlplane-0 mit `sudo cat /etc/power-agent/wake-token` das Token lesen. `scripts/seal-plaudi.sh` fragt `OLLAMA_WAKE_TOKEN` und `ADMIN_EMAIL`, erzeugt das Relay-Token und versiegelt es zweimal: für PROD (`~/prod-sealed-secrets.pem`, Namespace `plaudi`) in `values.yaml` von Plaudi und für TECH (Namespace `ticket-gate`) als `encryptedRelayToken` in `values.yaml` von ticket-gate. Das Skript setzt `secrets.enabled: true` und `replicaCount: 1`. Der kubectl-Kontext muss TECH sein.
-4. **Image-Tag** in `argocd/apps/prod/plaudi/values.yaml` unter `image.tag` eintragen.
+4. **Image-Tag:** `image.tag` in `argocd/apps/prod/plaudi/values.yaml` setzt der Build selbst, siehe [Automatisches Update](#automatisches-update).
 5. PR mergen. ticket-gate muss mit dem Mail-Endpunkt laufen, bevor sich jemand anmeldet (`build-images.yml` baut das Image und bumpt `image.tag`, erst dieser Bump-PR aktiviert den Endpunkt).
 6. Anmelden: *Passwort vergessen* mit der `ADMIN_EMAIL` löst eine Mail zum Festlegen des Passworts aus.
 
 ## Betrieb
 
-- **Update:** Neuer Tag in `values.yaml`, die Daten bleiben im PVC.
+- **Update:** Läuft von selbst nach jedem Merge im Chatbot-Repo, siehe [Automatisches Update](#automatisches-update). Die Daten bleiben im PVC.
 - **Backup:** Alle Daten liegen in `/data/chatbot.sqlite`. Das PVC liegt auf `local-path` der prod-vm und ist **nicht** Teil eines Cluster-Backups. Sicherung: Deployment kurz auf 0 skalieren und das Verzeichnis des PVC unter `/var/lib/rancher/k3s/storage/` auf der prod-vm kopieren, danach wieder auf 1 skalieren.
 - **Nur eine Instanz:** Limits, Sperren und laufende Antworten werden nicht zwischen Instanzen geteilt.
 - **Notzugang:** Fällt der Mailversand aus, ist keine Anmeldung möglich. Dann kurzzeitig `MAIL_TRANSPORT: console` setzen und den Code aus dem Pod-Log lesen.
 - **Logs des Vorrang-Proxys:** `journalctl -u ollama-priority-proxy` auf dem PC.
+
+## Automatisches Update
+
+Ein Merge nach `main` im Chatbot-Repo geht ohne weiteren Klick nach PROD:
+
+1. `build.yml` baut und pusht `ghcr.io/pkr-lab/plaudi:sha-<commit>`.
+2. Der Job `rollout` setzt `image.tag` in `capulus-core` auf dem Branch `bump/plaudi-image` und öffnet einen PR.
+3. Er wartet auf den Workflow `ci.yml` dieses PR und mergt ihn nur bei Erfolg.
+4. ArgoCD rollt aus. Plaudi ist dabei kurz nicht erreichbar (`Recreate`), laufende Antworten brechen ab.
+
+- **Token:** Actions-Secret `PROMOTE_TOKEN` im Repo `pkr-lab/chatbot`. Fine-grained Token nur für `capulus-core` mit Contents (read/write), Pull requests (read/write) und Actions (read).
+- **CI rot oder Merge abgelehnt:** Der PR bleibt offen und der Lauf schlägt fehl. Ursache beheben, dann im Chatbot-Repo den Job neu starten.
+- **Zurück auf den alten Stand:** Den Bump-Commit in `capulus-core` per PR zurücknehmen. Der nächste Merge im Chatbot-Repo setzt wieder den neuesten Tag.
+- **Warum nicht `latest`:** ArgoCD rollt nur aus, wenn sich in Git etwas ändert. Ein gleichbleibender Tag würde das neue Image nie ziehen.
+
+---
 
 ## Rotation
 
@@ -141,11 +157,13 @@ Plaudi steht immer hinten an. Der Vorrang-Proxy auf dem PC lässt eine Plaudi-An
 |---|---|
 | Wake-Token | `/etc/power-agent/wake-token` auf controlplane-0 löschen, `make power-agent`, `scripts/seal-plaudi.sh` ausführen (erzeugt dabei auch ein neues Relay-Token), PR mergen |
 | Relay-Token | `scripts/seal-plaudi.sh` ausführen, beide `values.yaml` in einem PR mergen. Zwischen dem Rollout beider Seiten schlagen Mails mit `401` fehl, die Anmeldung ist kurz nicht möglich |
+| `PROMOTE_TOKEN` im Chatbot-Repo | Neues Fine-grained Token erzeugen (Rechte siehe [Automatisches Update](#automatisches-update)), dann `gh secret set PROMOTE_TOKEN -R pkr-lab/chatbot` |
 
 ## Fehlersuche
 
 | Symptom | Ursache | Lösung |
 |---|---|---|
+| Neue Version kommt nicht an | Job `rollout` in `build.yml` fehlgeschlagen (Token abgelaufen, CI rot) | Log des Laufs und offenen PR `bump/plaudi-image` prüfen |
 | `ImagePullBackOff` | Pull-Secret fehlt oder Tag existiert nicht | `ghcr-pull` im Namespace `plaudi` prüfen, Tag in `values.yaml` |
 | Pod startet nicht, „ADMIN_EMAIL“ fehlt | `secrets.enabled: false` | `scripts/seal-plaudi.sh` ausführen |
 | Kein Code in der Mail | ticket-gate ohne Endpunkt (`404`), Token falsch (`401`), Limit (`429`) | `kubectl -n ticket-gate logs deploy/ticket-gate` (TECH), Log von Plaudi: „Mail-Webhook antwortete mit Status …“ |
