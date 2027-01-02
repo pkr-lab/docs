@@ -316,7 +316,7 @@ Das Modell darf Preise, Links, Kontaktdaten, Zeiten und Regeln nur von dort übe
 | Instagram-DMs | alle Dateien, `eigenesThema` nur bei Treffer |
 | Mandant ohne Eintrag | alle Dateien |
 
-Ein Eintrag ist entweder das Muster als Text oder `{ "muster": "…", "nurBeiTreffer": true }`. Mit `nurBeiTreffer` stehen `15_erste_hilfe_und_anfahrt.md` und `16_einstieg_kinderschwimmen.md` drin.
+Ein Eintrag ist entweder das Muster als Text oder `{ "muster": "…", "nurBeiTreffer": true }`. Mit `nurBeiTreffer` stehen `15_erste_hilfe_und_anfahrt.md` und `16_einstieg_kinderschwimmen.md` drin. Ebenso `17_crashkurs_uni_koblenz.md`: Der Sonderkurs lädt nur bei Bezug zur Uni, weil das Modell seine Termine sonst als nächsten allgemeinen Crashkurs nannte.
 
 Mit `eigenesThema` stehen zwei Dateien zum Einsatzbereich drin, die für alle Ticketgruppen gelten:
 
