@@ -86,7 +86,7 @@ Was die Rolle tut ([Details](../../../../capulus-ansible/00000_Hardware/00300_Se
 6. Legt den Resume-Hook `/usr/lib/systemd/system-sleep/ollama-resume` an: nach jedem Aufwachen werden `nvidia-power-limit.service` und `ollama.service` neu gestartet und der Leerlauf-Zähler des Auto-Suspends zurückgesetzt.
 7. Richtet den [Auto-Suspend](#auto-suspend) ein (Timer `ollama-idle-suspend.timer`).
 8. Richtet den [Vorrang-Proxy](#vorrang-vor-plaudi) ein. UFW: SSH aus dem LAN, Port 11434 nur vom Homeserver, Port 11435 nur von der prod-vm, Standardrichtlinie `deny incoming`, UFW aktivieren.
-9. Startet Ollama, wartet auf `/api/tags` und lädt fehlende Modelle aus `ollama_pc_models` (Standard `gemma3:27b-it-q8_0`; für den Vergleich `llama3.3:70b` ergänzen).
+9. Startet Ollama, wartet auf `/api/tags` und lädt fehlende Modelle aus `ollama_pc_models` (Standard `gemma3:27b-it-q8_0` für n8n und `gemma3:12b-it-qat` für [Plaudi](../../../01000_Prod/01300_Assistenz/01301_Plaudi/index.md); für den Vergleich `llama3.3:70b` ergänzen).
 
 **Nach dem ersten Lauf einmal neu starten** und prüfen, dass die Einstellungen den Reboot überstehen:
 
@@ -425,7 +425,7 @@ Bis dahin ist die Datei-Lösung einfacher, nachvollziehbar (alles steht im Git) 
 | `ollama_pc_amdgpu_disabled` | `false` (Host: `true`) | Onboard-Grafik sperren, siehe [Rolle `ollama_pc`](../../../../capulus-ansible/00000_Hardware/00300_Server/00304_OllamaPc/index.md) |
 | `ollama_pc_idle_suspend_minutes` | `1` | Leerlauf in Minuten bis zum Ausschalten |
 | `ollama_pc_idle_suspend_max_load` | `1.0` | Lastwert (5 min), ab dem der PC als beschäftigt gilt |
-| `ollama_pc_models` | `[gemma3:27b-it-q8_0]` | Modelle, die die Rolle lädt |
+| `ollama_pc_models` | `[gemma3:27b-it-q8_0, gemma3:12b-it-qat]` | Modelle, die die Rolle lädt |
 | `ollama_pc_ufw_allowed_sources` | Homeserver-IP | erlaubte Quellen für Port 11434 |
 
 ---

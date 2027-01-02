@@ -68,6 +68,7 @@ Alle Endpunkte außer `/healthz` und `/readyz` verlangen `Authorization: Bearer 
 |---|---|
 | `POST /sync` | Eine Person abgleichen (Body siehe unten) |
 | `POST /members/new` | Neue Mitgliedsnummern in SEWOBE suchen (siehe [Neue Mitglieder erkennen](#neue-mitglieder-erkennen)) |
+| `POST /mitglieder/pruefen` | Mitgliederliste aus HiOrg gegen SEWOBE prüfen, nur lesend (siehe [HiOrg-Mitglieder jährlich prüfen](#workflow-hiorg-mitglieder-jährlich-prüfen)) |
 | `GET /healthz` | Lebenszeichen, ohne Browser, ohne Token |
 | `GET /readyz` | Bereit, wenn der Chromium-Build vorhanden ist, ohne Token |
 
@@ -246,8 +247,11 @@ ConfigMap `isc-manager-bot-config` (Werte in `values.yaml` unter `config`):
 | `SYNC_TIMEOUT_MS` | 360000 | Gesamtlauf |
 | `LOCK_WAIT_MS` | 60000 | Wartezeit auf den Mutex |
 | `MAX_BODY_BYTES` | 65536 | Größe des Request-Body |
+| `HIORG_BASE_URL` | `https://www.hiorg-server.de` | Muss mit `https://` beginnen |
+| `HIORG_OV` | `pela` | Organisationskürzel in HiOrg |
+| `PRUEFUNG_TIMEOUT_MS` | 3600000 | Gesamtlauf von `/mitglieder/pruefen` |
 
-Secret `isc-manager-bot-secrets` (nur Umgebung, nie Datei): `ISC_USERNAME`, `ISC_PASSWORD`, `SEWOBE_USERNAME`, `SEWOBE_PASSWORD`, `SEWOBE_TOTP_SECRET`, `API_TOKEN`. Ein fehlender Wert oder ein ungültiges Base32-Secret beendet den Start mit Konfigurationsfehler.
+Secret `isc-manager-bot-secrets` (nur Umgebung, nie Datei): `ISC_USERNAME`, `ISC_PASSWORD`, `SEWOBE_USERNAME`, `SEWOBE_PASSWORD`, `SEWOBE_TOTP_SECRET`, `API_TOKEN`. Ein fehlender Wert oder ein ungültiges Base32-Secret beendet den Start mit Konfigurationsfehler. `HIORG_USERNAME` und `HIORG_PASSWORD` sind freiwillig und kommen über `scripts/seal-isc-manager-bot-hiorg.sh` dazu.
 
 ---
 
@@ -425,6 +429,49 @@ Ob die bisherigen Anwesenheiten beim Entfernen oder Verschieben im ISC erhalten 
 2. Workflow importieren. Credentials zuordnen: **ISC-Anwesenheit-Bot API-Token**, **ISC-Manager-Bot API-Token**, **MDM Formulare**.
 3. Testlauf über das Formular (dauert mehrere Stunden), Bericht prüfen.
 4. Erst danach `testModus: false` setzen und aktiv lassen.
+
+---
+
+## Workflow „HiOrg-Mitglieder jährlich prüfen“
+
+Datei: `argocd/apps/tech/n8n/workflows/isc-hiorg-mitglieder-pruefung.json` (`active` ist `false`). Läuft jedes Jahr am 2. Januar um 03:00, zusätzlich per Formular `isc-hiorg-mitglieder`.
+
+### Ablauf
+
+1. Der Workflow ruft `POST /mitglieder/pruefen` auf (ohne Body).
+2. Der Bot meldet sich bei HiOrg-Server an (`login.php?ov=pela`) und liest die Mitgliederliste in der Standardansicht des Benutzers.
+3. Er meldet sich einmal bei SEWOBE an und sucht jede Person mit Vor- und Nachnamen.
+4. Der Bericht geht über „Publish: Benachrichtigung“ mit `teamsChat` = `news` in den Teams-Chat Automations, dazu per Mail.
+
+Es wird weder in HiOrg noch in SEWOBE etwas geändert, das ISC wird nicht aufgerufen.
+
+### Ergebnis
+
+| Feld | Bedeutung |
+|---|---|
+| `mitglied` | Anzahl der Personen mit aktivem Treffer in SEWOBE |
+| `nichtMehr` | Name gefunden, aber kein Treffer aktiv |
+| `nichtGefunden` | Kein Treffer mit genau diesem Vor- und Nachnamen. Das heißt nicht, dass die Person ausgetreten ist: Auch eine abweichende Schreibweise landet hier |
+| `nichtGeprueft` | Suche bei dieser Person fehlgeschlagen. Nach 3 Fehlern in Folge bricht der Lauf ab |
+
+### Einrichtung
+
+1. Zugangsdaten eines HiOrg-Benutzers ohne zweiten Faktor versiegeln. Das Skript ergänzt `values.yaml`:
+
+   ```bash
+   ./scripts/seal-isc-manager-bot-hiorg.sh
+   ```
+
+2. PR mergen und warten, bis das neue Image von `isc-manager-bot` ausgerollt ist.
+3. Workflow in n8n importieren, Credential **ISC-Manager-Bot API-Token** zuweisen.
+4. Einmal über das Formular testen und den Workflow aktivieren.
+
+Ohne Zugangsdaten startet der Bot normal, nur dieser Aufruf antwortet mit `LOGIN_FAILED`.
+
+### Grenzen
+
+- Der Lauf dauert bei rund 100 Personen etwa 30 Minuten (`pruefungTimeoutMs`, Standard 60 Minuten). In dieser Zeit antworten die anderen Aufrufe des Bots mit `BUSY`.
+- Welche Personen in der Liste stehen, bestimmt die Gruppenauswahl des HiOrg-Benutzers. Nach dem ersten Lauf die Anzahl mit der eigenen Ansicht vergleichen.
 
 ---
 
