@@ -78,7 +78,8 @@ Interne Unterlagen (Dienstanweisung WRD, Funkrufnamen) gelten nur für Plaudi. W
 - Klartext: `argocd/apps/prod/plaudi/wissen-intern/*.md`, per `.gitignore` ausgeschlossen. Er liegt nur auf dem Rechner, an dem er gepflegt wird, also dort mitsichern.
 - Nach jeder Änderung neu versiegeln und `sealedsecret-wissen.yaml` committen: `./scripts/seal-plaudi-wissen.sh` (braucht `~/prod-sealed-secrets.pem`). Das Skript versiegelt den ganzen Ordner, fehlende Dateien fallen also aus Plaudi heraus.
 - Muster je Datei in `wissen/plaudi.json` unter `intern/<dateiname>`.
-- Keine privaten Telefonnummern, Mailadressen, Zugangsdaten oder Ablageorte von Schlüsseln und Karten aufnehmen.
+- Plaudi gibt die Dienstanweisung vollständig wieder, auch die Ablageorte von Schlüsseln und Tankkarte. Keine privaten Telefonnummern, Mailadressen oder Zugangsdaten (PIN, Passwörter) aufnehmen.
+- n8n lädt diese Dateien nicht, in Zammad-Entwürfen kommen sie also nicht vor.
 - Jedes Plaudi-Konto kann diese Inhalte erfragen. Konten nur an Personen vergeben, die sie kennen dürfen.
 
 ## Quellen und Bewertung
