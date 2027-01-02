@@ -28,7 +28,7 @@ Defaults aus `defaults/main.yml`. Überschreiben in `host_vars/ollama-pc/vars.ym
 | `ollama_pc_flash_attention` | `1` | `OLLAMA_FLASH_ATTENTION` |
 | `ollama_pc_kv_cache_type` | `q8_0` | `OLLAMA_KV_CACHE_TYPE` |
 | `ollama_pc_context_length` | `16384` | `OLLAMA_CONTEXT_LENGTH` |
-| `ollama_pc_models` | `[gemma3:27b-it-q8_0]` | Modelle, die fehlende per `ollama pull` geladen werden |
+| `ollama_pc_models` | `[gemma3:27b-it-q8_0, gemma3:12b-it-qat]` | Modelle, die fehlende per `ollama pull` geladen werden |
 | `ollama_pc_pull_timeout_seconds` | `7200` | Zeitlimit für das Laden eines Modells |
 | `ollama_pc_interface` | `{{ ansible_default_ipv4.interface }}` | physische Schnittstelle (nicht die Bridge) |
 | `ollama_pc_nm_connection` | `` | NetworkManager-Verbindung, leer = aus der Schnittstelle ermittelt |

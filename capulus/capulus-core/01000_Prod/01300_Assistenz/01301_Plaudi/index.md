@@ -39,7 +39,7 @@ Die Mail-Code-Prüfung bleibt in Plaudi. Das Bestätigungstoken von ticket-gate 
 | `MAIL_TRANSPORT` / `MAIL_WEBHOOK_URL` | `webhook` / `https://ticket-gate-tech.pkr-lab.de/v1/mail` | |
 | `MAIL_FROM` | `Plaudi <info@pkr-service.de>` | wird von ticket-gate ignoriert, dort gilt `SMTP_FROM` mit `MAIL_RELAY_FROM_NAME` |
 | `OLLAMA_URL` | `http://192.168.178.66:11435` | Vorrang-Proxy auf dem PC, nicht Ollama direkt |
-| `OLLAMA_MODEL` / `OLLAMA_NUM_CTX` | `gemma3:27b-it-q8_0` / `16384` | wie bei n8n, sonst lädt Ollama das Modell bei jedem Wechsel neu |
+| `OLLAMA_MODEL` / `OLLAMA_NUM_CTX` | `gemma3:12b-it-qat` / `16384` | eigenes, kleineres Modell nur für Plaudi, siehe [Antworttempo](#antworttempo) |
 | `OLLAMA_KEEP_ALIVE` | `4m` | zusammen mit 1 Minute Leerlauf auf dem PC ergibt das etwa 5 Minuten bis zum Ausschalten |
 | `OLLAMA_WAKE_URL` / `OLLAMA_WAKE_TARGET` | `http://192.168.178.94:9103/wake` / `ollama-pc` | Nur-Wecken-Zugang des [power_agent](../../../../capulus-ansible/00000_Hardware/00100_Energie/00104_PowerAgent/index.md) |
 | `OLLAMA_WAKE_TOKEN` (Secret) | Bearer-Token | Inhalt von `/etc/power-agent/wake-token` auf controlplane-0 |
@@ -58,19 +58,46 @@ Die Mail-Code-Prüfung bleibt in Plaudi. Das Bestätigungstoken von ticket-gate 
 
 Plaudi kennt die Wissensdatenbank der DLRG OG Andernach e.V., hat aber keinen Internetzugriff. Quelle sind dieselben Dateien wie für die Mail-Entwürfe in n8n (`argocd/apps/tech/n8n/ollama-pc/knowledge/dlrg`); im Plaudi-Chart liegen nur Verweise darauf unter `argocd/apps/prod/plaudi/wissen/`. Eine Änderung dort gilt nach dem Merge für beide.
 
+Dazu kommt die Wissensdatenbank **Einsatz** unter `argocd/apps/prod/plaudi/wissen/einsatz/`. Sie gilt nur für Plaudi. Die Mail-Entwürfe in n8n haben dafür zwei kurze eigene Dateien (`alle/17_…` und `alle/18_…`, siehe [Ollama](../../../02000_Tech/02700_Automatisierung/02702_Ollama/index.md)), die Plaudi in `plaudi.json` ausschließt.
+
 - Zu jeder Frage wählt Plaudi per Stichwort nur die passenden Dateien aus (letzte zwei Nachrichten, höchstens 14.000 Zeichen).
-- Themen-Stichwörter: `knowledge-refs/themen.json` (gemeinsam mit n8n). Zusätzlich für Plaudi: `wissen/plaudi.json` (allgemeine Vereinswörter, Prävention, ausgeschlossene Dateien).
+- Themen-Stichwörter: `knowledge-refs/themen.json` (gemeinsam mit n8n). Zusätzlich für Plaudi: `wissen/plaudi.json` (allgemeine Vereinswörter, Prävention, Einsatz, ausgeschlossene Dateien).
 - Die E-Mail-Regeln `00_hinweise_fuer_die_ki.md` lädt Plaudi nicht.
-- Neue Themendatei: in `themen.json` ein Muster eintragen, sonst wird sie nicht geladen (Ausnahme: Ordner `alle/`).
+- Neue Themendatei: in `themen.json` ein Muster eintragen, sonst wird sie nicht geladen (Ausnahme: Ordner `alle/`). Einsatz-Dateien bekommen ihr Muster in `wissen/plaudi.json`.
+
+### Wissensdatenbank Einsatz
+
+Von Hand aus den Einsatz-Seiten von [andernach.dlrg.de](https://andernach.dlrg.de/mitmachen/wasserrettungsdienst/) zusammengefasst, Stand Januar 2027: Wasserrettungsdienst, Tauchen, Strömungsrettung, Bootswesen, Sanitätsdienst, Eisrettung, RUND, Fahrzeuge und Einsatztagebuch (Zahlen je Jahr, Einträge 2026).
+
+Es gibt keinen automatischen Abgleich. Ändert sich die Website oder kommen Einsätze dazu, die Dateien von Hand nachziehen. Keine Angaben zu betroffenen Personen aus Einsatzberichten übernehmen.
+
+### Interne Wissensdateien
+
+Interne Unterlagen (Dienstanweisung WRD, Funkrufnamen) gelten nur für Plaudi. Weil `capulus-core` öffentlich ist, liegen sie dort **nur verschlüsselt** im SealedSecret `plaudi-wissen-intern` (`templates/sealedsecret-wissen.yaml`). Kubernetes entschlüsselt es, Plaudi liest die Dateien zusammen mit dem übrigen Wissen unter `/wissen`.
+
+- Klartext: `argocd/apps/prod/plaudi/wissen-intern/*.md`, per `.gitignore` ausgeschlossen. Er liegt nur auf dem Rechner, an dem er gepflegt wird, also dort mitsichern.
+- Nach jeder Änderung neu versiegeln und `sealedsecret-wissen.yaml` committen: `./scripts/seal-plaudi-wissen.sh` (braucht `~/prod-sealed-secrets.pem`). Das Skript versiegelt den ganzen Ordner, fehlende Dateien fallen also aus Plaudi heraus.
+- Muster je Datei in `wissen/plaudi.json` unter `intern/<dateiname>`.
+- Plaudi gibt die Dienstanweisung vollständig wieder, auch die Ablageorte von Schlüsseln und Tankkarte. Keine privaten Telefonnummern, Mailadressen oder Zugangsdaten (PIN, Passwörter) aufnehmen.
+- n8n lädt diese Dateien nicht, in Zammad-Entwürfen kommen sie also nicht vor.
+- Plaudi liest das Wissen nur beim Start. Das SealedSecret hat deshalb `sync-wave: "-1"`: ArgoCD entschlüsselt erst und startet danach den Pod neu. Antwortet Plaudi trotzdem mit altem Stand, den Pod neu starten.
+- Wissen gibt es nur auf Befehl (`befehle` in `wissen/plaudi.json`): `/dlrg` (Verein, Ausbildung, Prävention), `/ausbildung` (Kurse), `/einsatz` (Einsatzbereich und Dienstanweisung). Er gilt für die Nachricht und die direkt folgende Rückfrage. Neue Befehle sind eine Zeile in dieser Datei.
+- Jedes Plaudi-Konto kann diese Inhalte erfragen. Konten nur an Personen vergeben, die sie kennen dürfen.
 
 ## Quellen und Bewertung
 
 - Nutzt Plaudi die Wissensdatenbank, stehen unter der Antwort die verwendeten Dateien als **Quellen**, und die Antwort wird nüchterner erzeugt (Temperatur 0,2).
-- Jede Antwort lässt sich mit Daumen hoch oder runter bewerten. Bei „runter“ sieht der Admin Frage, Antwort und Quellen ohne Namen unter **Einstellungen → Schlecht bewertete Antworten**. Mit dem Chat wird auch die Bewertung gelöscht.
+- Jede Antwort lässt sich mit Daumen hoch oder runter bewerten. Bei „runter“ sieht der Admin Frage, Antwort und Quellen ohne Namen im **Admin-Panel → Negative Antworten** (Knopf in der Seitenleiste) und kann Einträge als erledigt markieren. Mit dem Chat wird auch die Bewertung gelöscht.
 
 ## Antwortstil
 
-Plaudi bearbeitet Anfragen direkt, ohne Begrüßung und Selbstvorstellung. Seinen Namen nennt es nur auf die Frage, wer es ist.
+Plaudi bearbeitet Anfragen direkt und knapp, ohne Begrüßung und Selbstvorstellung. Seinen Namen nennt es nur auf die Frage, wer es ist.
+
+## Antworttempo
+
+Plaudi nutzt `gemma3:12b-it-qat` (8,9 GB, liegt ganz in den 12 GB Grafikspeicher, rund 74 Tokens pro Sekunde). n8n (Zammad, Nachweiserkennung usw.) bleibt bei `gemma3:27b-it-q8_0`, das nur zu etwa einem Drittel auf der GPU liegt und rund 3 Tokens pro Sekunde schreibt (gemessen am 02.01.2027).
+
+Beim Wechsel zwischen beiden lädt Ollama neu, gemessen 3 bis 4 Sekunden bei laufendem PC. Das 12B ist bei Feinheiten schwächer: Beim Umformulieren einer Mahnung ließ es im Test die angedrohte Folge weg. Zurück zum großen Modell: `OLLAMA_MODEL` in `values.yaml` ändern.
 
 ## Nutzung am Handy
 
