@@ -58,10 +58,28 @@ Die Mail-Code-Prüfung bleibt in Plaudi. Das Bestätigungstoken von ticket-gate 
 
 Plaudi kennt die Wissensdatenbank der DLRG OG Andernach e.V., hat aber keinen Internetzugriff. Quelle sind dieselben Dateien wie für die Mail-Entwürfe in n8n (`argocd/apps/tech/n8n/ollama-pc/knowledge/dlrg`); im Plaudi-Chart liegen nur Verweise darauf unter `argocd/apps/prod/plaudi/wissen/`. Eine Änderung dort gilt nach dem Merge für beide.
 
+Dazu kommt die Wissensdatenbank **Einsatz** unter `argocd/apps/prod/plaudi/wissen/einsatz/`. Sie gilt nur für Plaudi. Die Mail-Entwürfe in n8n haben dafür zwei kurze eigene Dateien (`alle/17_…` und `alle/18_…`, siehe [Ollama](../../../02000_Tech/02700_Automatisierung/02702_Ollama/index.md)), die Plaudi in `plaudi.json` ausschließt.
+
 - Zu jeder Frage wählt Plaudi per Stichwort nur die passenden Dateien aus (letzte zwei Nachrichten, höchstens 14.000 Zeichen).
-- Themen-Stichwörter: `knowledge-refs/themen.json` (gemeinsam mit n8n). Zusätzlich für Plaudi: `wissen/plaudi.json` (allgemeine Vereinswörter, Prävention, ausgeschlossene Dateien).
+- Themen-Stichwörter: `knowledge-refs/themen.json` (gemeinsam mit n8n). Zusätzlich für Plaudi: `wissen/plaudi.json` (allgemeine Vereinswörter, Prävention, Einsatz, ausgeschlossene Dateien).
 - Die E-Mail-Regeln `00_hinweise_fuer_die_ki.md` lädt Plaudi nicht.
-- Neue Themendatei: in `themen.json` ein Muster eintragen, sonst wird sie nicht geladen (Ausnahme: Ordner `alle/`).
+- Neue Themendatei: in `themen.json` ein Muster eintragen, sonst wird sie nicht geladen (Ausnahme: Ordner `alle/`). Einsatz-Dateien bekommen ihr Muster in `wissen/plaudi.json`.
+
+### Wissensdatenbank Einsatz
+
+Von Hand aus den Einsatz-Seiten von [andernach.dlrg.de](https://andernach.dlrg.de/mitmachen/wasserrettungsdienst/) zusammengefasst, Stand Januar 2027: Wasserrettungsdienst, Tauchen, Strömungsrettung, Bootswesen, Sanitätsdienst, Eisrettung, RUND, Fahrzeuge und Einsatztagebuch (Zahlen je Jahr, Einträge 2026).
+
+Es gibt keinen automatischen Abgleich. Ändert sich die Website oder kommen Einsätze dazu, die Dateien von Hand nachziehen. Keine Angaben zu betroffenen Personen aus Einsatzberichten übernehmen.
+
+### Interne Wissensdateien
+
+Interne Unterlagen (Dienstanweisung WRD, Funkrufnamen) gelten nur für Plaudi. Weil `capulus-core` öffentlich ist, liegen sie dort **nur verschlüsselt** im SealedSecret `plaudi-wissen-intern` (`templates/sealedsecret-wissen.yaml`). Kubernetes entschlüsselt es, Plaudi liest die Dateien zusammen mit dem übrigen Wissen unter `/wissen`.
+
+- Klartext: `argocd/apps/prod/plaudi/wissen-intern/*.md`, per `.gitignore` ausgeschlossen. Er liegt nur auf dem Rechner, an dem er gepflegt wird, also dort mitsichern.
+- Nach jeder Änderung neu versiegeln und `sealedsecret-wissen.yaml` committen: `./scripts/seal-plaudi-wissen.sh` (braucht `~/prod-sealed-secrets.pem`). Das Skript versiegelt den ganzen Ordner, fehlende Dateien fallen also aus Plaudi heraus.
+- Muster je Datei in `wissen/plaudi.json` unter `intern/<dateiname>`.
+- Keine privaten Telefonnummern, Mailadressen, Zugangsdaten oder Ablageorte von Schlüsseln und Karten aufnehmen.
+- Jedes Plaudi-Konto kann diese Inhalte erfragen. Konten nur an Personen vergeben, die sie kennen dürfen.
 
 ## Quellen und Bewertung
 
