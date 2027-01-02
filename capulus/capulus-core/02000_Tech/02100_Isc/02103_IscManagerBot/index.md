@@ -68,6 +68,7 @@ Alle Endpunkte außer `/healthz` und `/readyz` verlangen `Authorization: Bearer 
 |---|---|
 | `POST /sync` | Eine Person abgleichen (Body siehe unten) |
 | `POST /members/new` | Neue Mitgliedsnummern in SEWOBE suchen (siehe [Neue Mitglieder erkennen](#neue-mitglieder-erkennen)) |
+| `POST /mitglieder/pruefen` | Mitgliederliste aus HiOrg gegen SEWOBE prüfen, nur lesend (siehe [HiOrg-Mitglieder jährlich prüfen](#workflow-hiorg-mitglieder-jährlich-prüfen)) |
 | `GET /healthz` | Lebenszeichen, ohne Browser, ohne Token |
 | `GET /readyz` | Bereit, wenn der Chromium-Build vorhanden ist, ohne Token |
 
@@ -246,8 +247,11 @@ ConfigMap `isc-manager-bot-config` (Werte in `values.yaml` unter `config`):
 | `SYNC_TIMEOUT_MS` | 360000 | Gesamtlauf |
 | `LOCK_WAIT_MS` | 60000 | Wartezeit auf den Mutex |
 | `MAX_BODY_BYTES` | 65536 | Größe des Request-Body |
+| `HIORG_BASE_URL` | `https://www.hiorg-server.de` | Muss mit `https://` beginnen |
+| `HIORG_OV` | `pela` | Organisationskürzel in HiOrg |
+| `PRUEFUNG_TIMEOUT_MS` | 3600000 | Gesamtlauf von `/mitglieder/pruefen` |
 
-Secret `isc-manager-bot-secrets` (nur Umgebung, nie Datei): `ISC_USERNAME`, `ISC_PASSWORD`, `SEWOBE_USERNAME`, `SEWOBE_PASSWORD`, `SEWOBE_TOTP_SECRET`, `API_TOKEN`. Ein fehlender Wert oder ein ungültiges Base32-Secret beendet den Start mit Konfigurationsfehler.
+Secret `isc-manager-bot-secrets` (nur Umgebung, nie Datei): `ISC_USERNAME`, `ISC_PASSWORD`, `SEWOBE_USERNAME`, `SEWOBE_PASSWORD`, `SEWOBE_TOTP_SECRET`, `API_TOKEN`. Ein fehlender Wert oder ein ungültiges Base32-Secret beendet den Start mit Konfigurationsfehler. `HIORG_USERNAME` und `HIORG_PASSWORD` sind freiwillig und kommen über `scripts/seal-isc-manager-bot-hiorg.sh` dazu.
 
 ---
 
@@ -317,9 +321,9 @@ Datei: `argocd/apps/tech/n8n/workflows/isc-manager-bot-neue-mitglieder.json` (ID
 
 **Static-Data.** n8n speichert sie nur bei Läufen durch den Trigger. Manuelle Testläufe aus dem Editor merken die Nummer nicht. Ob ein Deploy per PUT ohne `staticData` die gemerkte Nummer behält, ist nicht geprüft: nach dem Einspielen `letzteNummer` kontrollieren und notfalls `startNummer` neu setzen.
 
-**Neue Mitglieder im Abzeichen-Chat.** Die Meldung „Neue Mitglieder“ (Node `Mail fuer Publisher`, `teamsChat` = `abzeichen`) geht nur in den Chat Abzeichen & Schnuppertraining, nicht in die Seminarverwaltung. Dasselbe gilt für die Fehler der Mitgliederprüfung (Node `ntfy Fehler vorbereiten`). Die Abgleich-Ergebnisse der einzelnen Personen bleiben in der Seminarverwaltung.
+**Neue Mitglieder im Abzeichen-Chat.** Die Meldung „Neue Mitglieder“ (Node `Mail fuer Publisher`, `teamsChat` = `abzeichen`) geht nur in den Chat Abzeichen & Schnuppertraining, nicht in die Seminarverwaltung. Fehler der Mitgliederprüfung (Node `ntfy Fehler vorbereiten`) gehen dagegen in den Chat Betrieb & Störungen. Die Abgleich-Ergebnisse der einzelnen Personen bleiben in der Seminarverwaltung.
 
-**Fehler und Hinweise im Chat ISC Seminarverwaltung.** Jede Meldung des Workflows geht mit `teamsChat` = `seminare` in den gleichnamigen Teams-Chat. Fehler sind rot. Hat eine Person Hinweise (zum Beispiel `GESCHLECHT_NICHT_GESETZT`, `MOBIL_UNGUELTIG`, `EMAIL_UNGUELTIG`), ist die Meldung des Abgleichs orange mit hoher Priorität und zählt die Personen „mit Hinweisen“. Beim Abgleich einer einzelnen Person (`/sync`) gilt dasselbe.
+**Hinweise im Chat ISC Seminarverwaltung, Fehler in Betrieb & Störungen.** Die Meldungen des Workflows tragen `teamsChat` = `seminare`. Fehler (rot) leitet Publish trotzdem nach Betrieb & Störungen ([Teams-Chats](../../02700_Automatisierung/02701_N8n/index.md#teams-chats)). Hat eine Person Hinweise (zum Beispiel `GESCHLECHT_NICHT_GESETZT`, `MOBIL_UNGUELTIG`, `EMAIL_UNGUELTIG`), ist die Meldung des Abgleichs orange mit hoher Priorität und zählt die Personen „mit Hinweisen“. Beim Abgleich einer einzelnen Person (`/sync`) gilt dasselbe.
 
 **Abgleich ins ISC.** Nach der Meldung überträgt der Workflow jedes **aktive** neue Mitglied einzeln per `POST /sync` (Vorname und Nachname aus „Nachname, Vorname“, dazu die Mitgliedsnummer als Filter, Timeout 420 s je Person). Die Personen laufen in einer Schleife („Je Person“, Loop Over Items mit Größe 1) nacheinander durch „Person abgleichen“, denn der Bot bearbeitet nur einen Lauf gleichzeitig und antwortet Wartenden nach `LOCK_WAIT_MS` mit `BUSY`. Die Nodes „Mitglieder aufteilen“, „Je Person“, „Person abgleichen“, „Abgleich auswerten“, „ntfy Abgleich vorbereiten“ und „ntfy Abgleich“ melden das Ergebnis je Person (`angelegt`, `ergaenzt`, `unveraendert`, `uebersprungen` mit den geänderten Feldnamen oder `FEHLER` mit Code und Schritt) über „Publish: Benachrichtigung“ (ntfy, Mattermost, Mail). Bei Fehlern ist die Priorität `high`. Im Testformular läuft der Abgleich als Dry-Run und speichert nichts, die Meldung zeigt die Felder, die ein echter Lauf ändern würde.
 
@@ -425,6 +429,49 @@ Ob die bisherigen Anwesenheiten beim Entfernen oder Verschieben im ISC erhalten 
 2. Workflow importieren. Credentials zuordnen: **ISC-Anwesenheit-Bot API-Token**, **ISC-Manager-Bot API-Token**, **MDM Formulare**.
 3. Testlauf über das Formular (dauert mehrere Stunden), Bericht prüfen.
 4. Erst danach `testModus: false` setzen und aktiv lassen.
+
+---
+
+## Workflow „HiOrg-Mitglieder jährlich prüfen“
+
+Datei: `argocd/apps/tech/n8n/workflows/isc-hiorg-mitglieder-pruefung.json` (`active` ist `false`). Läuft jedes Jahr am 2. Januar um 03:00, zusätzlich per Formular `isc-hiorg-mitglieder`.
+
+### Ablauf
+
+1. Der Workflow ruft `POST /mitglieder/pruefen` auf (ohne Body).
+2. Der Bot meldet sich bei HiOrg-Server an (`login.php?ov=pela`) und liest die Mitgliederliste in der Standardansicht des Benutzers.
+3. Er meldet sich einmal bei SEWOBE an und sucht jede Person mit Vor- und Nachnamen.
+4. Der Bericht geht über „Publish: Benachrichtigung“ mit `teamsChat` = `news` in den Teams-Chat Automations, dazu per Mail.
+
+Es wird weder in HiOrg noch in SEWOBE etwas geändert, das ISC wird nicht aufgerufen.
+
+### Ergebnis
+
+| Feld | Bedeutung |
+|---|---|
+| `mitglied` | Anzahl der Personen mit aktivem Treffer in SEWOBE |
+| `nichtMehr` | Name gefunden, aber kein Treffer aktiv |
+| `nichtGefunden` | Kein Treffer mit genau diesem Vor- und Nachnamen. Das heißt nicht, dass die Person ausgetreten ist: Auch eine abweichende Schreibweise landet hier |
+| `nichtGeprueft` | Suche bei dieser Person fehlgeschlagen. Nach 3 Fehlern in Folge bricht der Lauf ab |
+
+### Einrichtung
+
+1. Zugangsdaten eines HiOrg-Benutzers ohne zweiten Faktor versiegeln. Das Skript ergänzt `values.yaml`:
+
+   ```bash
+   ./scripts/seal-isc-manager-bot-hiorg.sh
+   ```
+
+2. PR mergen und warten, bis das neue Image von `isc-manager-bot` ausgerollt ist.
+3. Workflow in n8n importieren, Credential **ISC-Manager-Bot API-Token** zuweisen.
+4. Einmal über das Formular testen und den Workflow aktivieren.
+
+Ohne Zugangsdaten startet der Bot normal, nur dieser Aufruf antwortet mit `LOGIN_FAILED`.
+
+### Grenzen
+
+- Der Lauf dauert bei rund 100 Personen etwa 30 Minuten (`pruefungTimeoutMs`, Standard 60 Minuten). In dieser Zeit antworten die anderen Aufrufe des Bots mit `BUSY`.
+- Welche Personen in der Liste stehen, bestimmt die Gruppenauswahl des HiOrg-Benutzers. Nach dem ersten Lauf die Anzahl mit der eigenen Ansicht vergleichen.
 
 ---
 
