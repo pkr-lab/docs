@@ -81,6 +81,7 @@ Interne Unterlagen (Dienstanweisung WRD, Funkrufnamen) gelten nur für Plaudi. W
 - Plaudi gibt die Dienstanweisung vollständig wieder, auch die Ablageorte von Schlüsseln und Tankkarte. Keine privaten Telefonnummern, Mailadressen oder Zugangsdaten (PIN, Passwörter) aufnehmen.
 - n8n lädt diese Dateien nicht, in Zammad-Entwürfen kommen sie also nicht vor.
 - Plaudi liest das Wissen nur beim Start. Das SealedSecret hat deshalb `sync-wave: "-1"`: ArgoCD entschlüsselt erst und startet danach den Pod neu. Antwortet Plaudi trotzdem mit altem Stand, den Pod neu starten.
+- Wissen gibt es nur auf Befehl (`befehle` in `wissen/plaudi.json`): `/dlrg` (Verein, Ausbildung, Prävention), `/ausbildung` (Kurse), `/einsatz` (Einsatzbereich und Dienstanweisung). Er gilt für die Nachricht und die direkt folgende Rückfrage. Neue Befehle sind eine Zeile in dieser Datei.
 - Jedes Plaudi-Konto kann diese Inhalte erfragen. Konten nur an Personen vergeben, die sie kennen dürfen.
 
 ## Quellen und Bewertung
